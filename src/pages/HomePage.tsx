@@ -1,0 +1,104 @@
+import { useState } from "react";
+import { Navigate } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
+
+export function HomePage() {
+  const { user, loading, signIn, signUp } = useAuth();
+  const [mode, setMode] = useState<"in" | "up">("in");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  if (!loading && user) return <Navigate to="/library" replace />;
+
+  async function onSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    setError(null);
+    setNotice(null);
+    setBusy(true);
+    try {
+      if (mode === "in") {
+        await signIn(email.trim(), password);
+      } else {
+        const result = await signUp(email.trim(), password);
+        if (result.needsConfirm) {
+          setNotice("Check your email to confirm the account, then sign in.");
+        }
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Authentication failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mx-auto flex min-h-dvh max-w-5xl flex-col justify-center px-4 py-10">
+      <div className="grid items-center gap-8 md:grid-cols-2">
+        <section>
+          <p className="mb-3 text-sm uppercase tracking-[0.18em] text-white/60">Ainiconva</p>
+          <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
+            GitHub for your AI conversations
+          </h1>
+          <p className="mt-4 max-w-md text-white/70">
+            Push, pull, keep, merge, and export chats from any model. Continue the same
+            session later in Cursor, Claude, ChatGPT, or anywhere that reads a file.
+          </p>
+        </section>
+
+        <form className="glass rounded-[32px] p-6" onSubmit={onSubmit}>
+          <div className="mb-5 flex rounded-full bg-white/10 p-1 text-sm">
+            <button
+              type="button"
+              className={`flex-1 rounded-full py-2 ${mode === "in" ? "bg-white/18" : "text-white/60"}`}
+              onClick={() => setMode("in")}
+            >
+              Sign in
+            </button>
+            <button
+              type="button"
+              className={`flex-1 rounded-full py-2 ${mode === "up" ? "bg-white/18" : "text-white/60"}`}
+              onClick={() => setMode("up")}
+            >
+              Create account
+            </button>
+          </div>
+          <label className="mb-3 block text-sm">
+            Email
+            <input
+              className="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 outline-none"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </label>
+          <label className="mb-4 block text-sm">
+            Password
+            <input
+              className="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 outline-none"
+              type="password"
+              autoComplete={mode === "in" ? "current-password" : "new-password"}
+              minLength={8}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </label>
+          {error ? <p className="mb-3 text-sm text-rose-200">{error}</p> : null}
+          {notice ? <p className="mb-3 text-sm text-emerald-200">{notice}</p> : null}
+          <button
+            className="glass-strong w-full rounded-full py-3 text-sm font-medium disabled:opacity-60"
+            disabled={busy || loading}
+            type="submit"
+          >
+            {busy ? "Working…" : mode === "in" ? "Enter library" : "Create Ainiconva account"}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}

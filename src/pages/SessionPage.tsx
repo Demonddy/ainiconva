@@ -1,0 +1,205 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { ArrowDownToLine, CloudUpload, RefreshCcw, Star, Trash2 } from "lucide-react";
+import { ChatTranscript } from "../components/ChatTranscript";
+import {
+  downloadBlob,
+  serializeSessionFile,
+  sessionToHtml,
+  type SessionMessage,
+} from "../lib/format";
+import {
+  deleteSession,
+  getSession,
+  replaceMessages,
+  toSessionFile,
+  toggleKeep,
+  updateSessionMeta,
+} from "../lib/sessions";
+import type { SessionRow } from "../lib/database.types";
+
+export function SessionPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [session, setSession] = useState<SessionRow | null>(null);
+  const [messages, setMessages] = useState<SessionMessage[]>([]);
+  const [kept, setKept] = useState(false);
+  const [title, setTitle] = useState("");
+  const [model, setModel] = useState("");
+  const [draftRole, setDraftRole] = useState<"user" | "assistant">("user");
+  const [draft, setDraft] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function pull() {
+    if (!id) return;
+    const data = await getSession(id);
+    setSession(data.session);
+    setTitle(data.session.title);
+    setModel(data.session.source_model ?? "");
+    setKept(data.session.status === "kept");
+    setMessages(
+      data.messages.map((m) => ({
+        role: m.role as SessionMessage["role"],
+        content: m.content,
+        model: m.model ?? undefined,
+        created_at: m.created_at,
+      })),
+    );
+  }
+
+  useEffect(() => {
+    pull().catch((err: unknown) => {
+      setError(err instanceof Error ? err.message : "Could not pull session");
+    });
+  }, [id]);
+
+  async function push() {
+    if (!id || !session) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await updateSessionMeta(id, {
+        title: title.trim() || session.title,
+        source_model: model.trim() || null,
+      });
+      await replaceMessages(id, messages);
+      setNotice("Pushed to cloud");
+      await pull();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Push failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function addDraft() {
+    const content = draft.trim();
+    if (!content) return;
+    setMessages((prev) => [
+      ...prev,
+      {
+        role: draftRole,
+        content,
+        model: draftRole === "assistant" ? model || undefined : undefined,
+        created_at: new Date().toISOString(),
+      },
+    ]);
+    setDraft("");
+  }
+
+  function exportFiles() {
+    if (!session) return;
+    const file = toSessionFile(
+      { ...session, title: title.trim() || session.title, source_model: model || session.source_model },
+      messages.map((m, seq) => ({
+        id: `${seq}`,
+        session_id: session.id,
+        user_id: session.user_id,
+        role: m.role,
+        content: m.content,
+        model: m.model ?? null,
+        seq,
+        created_at: m.created_at ?? new Date().toISOString(),
+      })),
+    );
+    const base = (title.trim() || session.slug).replace(/[^\w-]+/g, "-");
+    downloadBlob(`${base}.ainiconva.json`, serializeSessionFile(file), "application/json");
+    downloadBlob(`${base}.ainiconva.html`, sessionToHtml(file), "text/html");
+  }
+
+  if (!session) {
+    return <div className="glass rounded-3xl p-8 text-white/70">{error ?? "Pulling session…"}</div>;
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="glass rounded-3xl p-4">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+          <input
+            className="flex-1 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-lg outline-none"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+          <input
+            className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 outline-none lg:w-48"
+            placeholder="Model"
+            value={model}
+            onChange={(e) => setModel(e.target.value)}
+          />
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button className="glass-strong rounded-full px-3 py-2 text-sm" disabled={busy} onClick={() => void push()}>
+            <CloudUpload className="mr-1 inline h-4 w-4" />
+            Push
+          </button>
+          <button className="glass rounded-full px-3 py-2 text-sm" onClick={() => void pull()}>
+            <RefreshCcw className="mr-1 inline h-4 w-4" />
+            Pull
+          </button>
+          <button
+            className="glass rounded-full px-3 py-2 text-sm"
+            onClick={async () => {
+              await toggleKeep(session.id, !kept);
+              setKept(!kept);
+            }}
+          >
+            <Star className={`mr-1 inline h-4 w-4 ${kept ? "fill-amber-200 text-amber-200" : ""}`} />
+            Keep
+          </button>
+          <Link className="glass rounded-full px-3 py-2 text-sm" to={`/merge?left=${session.id}`}>
+            Merge
+          </Link>
+          <button className="glass rounded-full px-3 py-2 text-sm" onClick={exportFiles}>
+            <ArrowDownToLine className="mr-1 inline h-4 w-4" />
+            Export
+          </button>
+          <button
+            className="glass rounded-full px-3 py-2 text-sm text-rose-100"
+            onClick={async () => {
+              if (!confirm("Delete this session from the cloud?")) return;
+              await deleteSession(session.id);
+              navigate("/library");
+            }}
+          >
+            <Trash2 className="mr-1 inline h-4 w-4" />
+            Delete
+          </button>
+        </div>
+        {notice ? <p className="mt-3 text-sm text-emerald-200">{notice}</p> : null}
+        {error ? <p className="mt-3 text-sm text-rose-200">{error}</p> : null}
+      </div>
+
+      <ChatTranscript messages={messages} />
+
+      <div className="glass rounded-3xl p-4">
+        <div className="mb-2 flex gap-2 text-sm">
+          <button
+            className={`rounded-full px-3 py-1.5 ${draftRole === "user" ? "bg-sky-400/25" : "bg-white/10"}`}
+            type="button"
+            onClick={() => setDraftRole("user")}
+          >
+            You
+          </button>
+          <button
+            className={`rounded-full px-3 py-1.5 ${draftRole === "assistant" ? "bg-violet-400/25" : "bg-white/10"}`}
+            type="button"
+            onClick={() => setDraftRole("assistant")}
+          >
+            AI
+          </button>
+        </div>
+        <textarea
+          className="min-h-28 w-full rounded-2xl border border-white/20 bg-white/10 px-3 py-3 outline-none"
+          placeholder={draftRole === "user" ? "Write a prompt…" : "Paste the AI response…"}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+        />
+        <button className="glass-strong mt-3 rounded-full px-4 py-2 text-sm" type="button" onClick={addDraft}>
+          Add to transcript
+        </button>
+      </div>
+    </div>
+  );
+}

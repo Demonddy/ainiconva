@@ -1,0 +1,190 @@
+import { supabase } from "./supabase";
+import { slugify, type SessionFile, type SessionMessage } from "./format";
+import type { AccessTokenRow, MessageRow, SessionListRow, SessionRow } from "./database.types";
+
+export async function requireUserId(): Promise<string> {
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) throw new Error("Sign in required");
+  return data.user.id;
+}
+
+export async function listSessions(): Promise<SessionListRow[]> {
+  const { data, error } = await supabase
+    .from("session_list")
+    .select("*")
+    .order("updated_at", { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function getSession(id: string): Promise<{ session: SessionRow; messages: MessageRow[] }> {
+  const { data: session, error: sessionError } = await supabase
+    .from("sessions")
+    .select("*")
+    .eq("id", id)
+    .single();
+  if (sessionError) throw sessionError;
+
+  const { data: messages, error: messageError } = await supabase
+    .from("messages")
+    .select("*")
+    .eq("session_id", id)
+    .order("seq", { ascending: true });
+  if (messageError) throw messageError;
+
+  return { session, messages: messages ?? [] };
+}
+
+export async function createSession(input: {
+  title: string;
+  source_platform?: string;
+  source_model?: string;
+  parent_id?: string | null;
+  messages?: SessionMessage[];
+}): Promise<SessionRow> {
+  const userId = await requireUserId();
+  const { data, error } = await supabase
+    .from("sessions")
+    .insert({
+      user_id: userId,
+      title: input.title.trim().slice(0, 200),
+      slug: slugify(input.title),
+      source_platform: input.source_platform?.slice(0, 40) || "ainiconva",
+      source_model: input.source_model?.slice(0, 80) || null,
+      parent_id: input.parent_id ?? null,
+    })
+    .select("*")
+    .single();
+  if (error) throw error;
+
+  if (input.messages?.length) {
+    await replaceMessages(data.id, input.messages);
+  }
+  return data;
+}
+
+export async function updateSessionMeta(
+  id: string,
+  patch: Partial<Pick<SessionRow, "title" | "source_platform" | "source_model" | "status" | "summary">>,
+): Promise<void> {
+  const { error } = await supabase.from("sessions").update(patch).eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteSession(id: string): Promise<void> {
+  const { error } = await supabase.from("sessions").delete().eq("id", id);
+  if (error) throw error;
+}
+
+export async function replaceMessages(sessionId: string, messages: SessionMessage[]): Promise<void> {
+  const userId = await requireUserId();
+  if (messages.length > 1000) throw new Error("Too many messages (max 1000)");
+
+  const { error: delError } = await supabase.from("messages").delete().eq("session_id", sessionId);
+  if (delError) throw delError;
+
+  if (!messages.length) return;
+
+  const rows = messages.map((m, seq) => ({
+    session_id: sessionId,
+    user_id: userId,
+    role: m.role,
+    content: m.content,
+    model: m.model ?? null,
+    seq,
+    created_at: m.created_at || new Date().toISOString(),
+  }));
+
+  const { error } = await supabase.from("messages").insert(rows);
+  if (error) throw error;
+}
+
+export async function toggleKeep(sessionId: string, kept: boolean): Promise<void> {
+  const userId = await requireUserId();
+  if (kept) {
+    const { error } = await supabase.from("keeps").insert({ user_id: userId, session_id: sessionId });
+    if (error && error.code !== "23505") throw error;
+    await updateSessionMeta(sessionId, { status: "kept" });
+    return;
+  }
+  const { error } = await supabase.from("keeps").delete().eq("session_id", sessionId).eq("user_id", userId);
+  if (error) throw error;
+  await updateSessionMeta(sessionId, { status: "active" });
+}
+
+export async function mergeSessions(
+  leftId: string,
+  rightId: string,
+  title: string,
+): Promise<SessionRow> {
+  const [left, right] = await Promise.all([getSession(leftId), getSession(rightId)]);
+  const messages: SessionMessage[] = [
+    ...left.messages.map((m) => ({
+      role: m.role as SessionMessage["role"],
+      content: m.content,
+      model: m.model ?? undefined,
+      created_at: m.created_at,
+    })),
+    ...right.messages.map((m) => ({
+      role: m.role as SessionMessage["role"],
+      content: m.content,
+      model: m.model ?? undefined,
+      created_at: m.created_at,
+    })),
+  ];
+  return createSession({
+    title,
+    source_platform: "ainiconva",
+    source_model: left.session.source_model ?? right.session.source_model ?? undefined,
+    parent_id: leftId,
+    messages,
+  });
+}
+
+export function toSessionFile(session: SessionRow, messages: MessageRow[]): SessionFile {
+  return {
+    format: "ainiconva/v1",
+    title: session.title,
+    source: {
+      platform: session.source_platform,
+      model: session.source_model ?? undefined,
+    },
+    messages: messages.map((m) => ({
+      role: m.role as SessionMessage["role"],
+      content: m.content,
+      model: m.model ?? undefined,
+      created_at: m.created_at,
+    })),
+  };
+}
+
+export async function importSessionFile(file: SessionFile): Promise<SessionRow> {
+  return createSession({
+    title: file.title,
+    source_platform: file.source?.platform ?? "import",
+    source_model: file.source?.model,
+    messages: file.messages,
+  });
+}
+
+export async function listAccessTokens(): Promise<AccessTokenRow[]> {
+  const { data, error } = await supabase
+    .from("access_tokens")
+    .select("*")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function createAccessToken(name: string): Promise<{ id: string; token: string; token_prefix: string }> {
+  const { data, error } = await supabase.rpc("create_access_token", { p_name: name });
+  if (error) throw error;
+  const rec = data as { id: string; token: string; token_prefix: string } | null;
+  if (!rec?.token) throw new Error("Token was not returned");
+  return rec;
+}
+
+export async function revokeAccessToken(id: string): Promise<void> {
+  const { error } = await supabase.rpc("revoke_access_token", { p_id: id });
+  if (error) throw error;
+}
