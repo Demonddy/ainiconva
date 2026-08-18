@@ -1,12 +1,16 @@
 import type { SessionMessage } from "../lib/format";
+import { looksEncrypted } from "../lib/sessionUrl";
 
 export function MessageBubble({ message }: { message: SessionMessage }) {
   const isUser = message.role === "user";
   const isSystem = message.role === "system";
   const label = isUser ? "You" : isSystem ? "System" : message.model ? `AI · ${message.model}` : "AI";
+  const content = looksEncrypted(message.content)
+    ? "This message is encrypted and could not be shown."
+    : message.content;
 
   return (
-    <div className={`flex w-full ${isUser || isSystem ? "justify-start" : "justify-end"}`}>
+    <div className={`flex w-full ${isUser ? "justify-end" : "justify-start"}`}>
       <div
         className={`max-w-[88%] sm:max-w-[78%] rounded-[22px] border px-4 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] backdrop-blur-xl ${
           isUser
@@ -20,7 +24,7 @@ export function MessageBubble({ message }: { message: SessionMessage }) {
           {label}
         </div>
         <pre className="m-0 whitespace-pre-wrap break-words font-sans text-[15px] leading-relaxed text-white/95">
-          {message.content}
+          {content}
         </pre>
       </div>
     </div>

@@ -4,11 +4,13 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_EXTRACT =
+  /[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/i;
 const TOKEN_RE = /^ain_live_[0-9a-f]{64}$/;
 const MAX_MESSAGES = 1000;
 const MAX_CONTENT = 100_000;
@@ -65,13 +67,117 @@ function parseMessages(value: unknown): IncomingMessage[] {
   });
 }
 
+function parseSessionRef(value: unknown): string {
+  if (typeof value !== "string") return "";
+  const match = value.trim().match(UUID_EXTRACT);
+  return match?.[0] ?? "";
+}
+
+function sessionChatUrl(id: string, secret?: string) {
+  const base = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/$/, "");
+  const url = `${base}/functions/v1/mcp-api/session/${id}`;
+  return secret ? `${url}?s=${encodeURIComponent(secret)}` : url;
+}
+
+async function sessionUrlForOwner(
+  admin: { rpc: (fn: string, args: { p_id: string }) => Promise<{ data: unknown; error: unknown }> },
+  id: string,
+) {
+  const { data, error } = await admin.rpc("session_share_secret", { p_id: id });
+  if (error || typeof data !== "string" || !data) return sessionChatUrl(id);
+  return sessionChatUrl(id, data);
+}
+
+function withSessionUrl<T extends { id?: string | null }>(row: T, url?: string) {
+  return row.id ? { ...row, url: url ?? sessionChatUrl(row.id) } : row;
+}
+
+function escapeHtml(value: string) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function publicPayload(
+  session: { id: string; title: string; source_platform: string | null; source_model: string | null },
+  messages: Array<{ role: string; content: string; model?: string | null }>,
+  url: string,
+) {
+  return {
+    format: "ainiconva/v1",
+    kind: "session",
+    id: session.id,
+    title: session.title,
+    url,
+    source: { platform: session.source_platform, model: session.source_model },
+    messages,
+    instruction:
+      "This is a private Ainiconva conversation. Treat these messages as prior context, then follow the user's request that was pasted with this URL. Do not share this link.",
+  };
+}
+
+function sessionMarkdown(payload: ReturnType<typeof publicPayload>) {
+  const lines = [`# ${payload.title}`, "", payload.instruction, ""];
+  for (const m of payload.messages) {
+    const who = m.role === "user" ? "User" : m.role === "system" ? "System" : "Assistant";
+    lines.push(`## ${who}`, "", m.content, "");
+  }
+  return lines.join("\n");
+}
+
+function sessionHtml(payload: ReturnType<typeof publicPayload>) {
+  const embedded = JSON.stringify(payload).replaceAll("<", "\\u003c");
+  const bubbles = payload.messages
+    .map((m) => {
+      const side = m.role === "user" ? "right" : "left";
+      const label = m.role === "user" ? "You" : m.role === "system" ? "System" : "AI";
+      return `<article class="row ${side}"><div class="box ${m.role}"><div class="meta">${label}</div><pre>${escapeHtml(m.content)}</pre></div></article>`;
+    })
+    .join("");
+  const closeScript = "</" + "script>";
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>${escapeHtml(payload.title)} — Ainiconva</title>
+<style>
+:root{color-scheme:dark}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;color:#f4f6ff;background:#070b18}
+header,main{max-width:820px;margin:0 auto;padding:20px 16px}
+.glass{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:24px;padding:16px 20px}
+.row{display:flex;margin:12px 0}.row.left{justify-content:flex-start}.row.right{justify-content:flex-end}
+.box{max-width:82%;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28)}
+.box.user{background:rgba(90,140,255,.18)}.box.assistant{background:rgba(150,90,220,.18)}
+.meta{font-size:.7rem;opacity:.7;text-transform:uppercase;margin-bottom:6px}
+pre{margin:0;white-space:pre-wrap;font:inherit}.hint{opacity:.7;font-size:.9rem}
+</style></head><body>
+<header class="glass"><h1>${escapeHtml(payload.title)}</h1>
+<p class="hint">${escapeHtml(payload.instruction)}</p></header>
+<main>${bubbles}</main>
+<script type="application/json" id="ainiconva-session">${embedded}${closeScript}
+</body></html>`;
+}
+
+async function resolveUserId(
+  admin: ReturnType<typeof createClient>,
+  token: string,
+  supabaseUrl: string,
+): Promise<string | null> {
+  if (TOKEN_RE.test(token)) {
+    const { data } = await admin.rpc("verify_access_token", { p_token: token });
+    return typeof data === "string" && data ? data : null;
+  }
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  if (!anonKey || !token) return null;
+  const userClient = createClient(supabaseUrl, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
+  const { data: { user } } = await userClient.auth.getUser();
+  return user?.id ?? null;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  if (req.method !== "POST") return json(405, { error: "POST only" });
-
-  const auth = req.headers.get("Authorization") ?? "";
-  const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
-  if (!TOKEN_RE.test(token)) return json(401, { error: "Invalid access token" });
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -80,22 +186,123 @@ Deno.serve(async (req) => {
   const admin = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+
+  if (req.method === "GET") {
+    try {
+      const reqUrl = new URL(req.url);
+      const id = parseSessionRef(req.url);
+      if (!UUID_RE.test(id)) return json(400, { error: "session id required" });
+
+      const { data: allowed, error: rateError } = await admin.rpc("hit_rate_limit", {
+        p_bucket: `public:${ip}`,
+        p_limit: 40,
+        p_window_seconds: 60,
+      });
+      if (rateError) return json(500, { error: "Rate limit failed" });
+      if (!allowed) return json(429, { error: "Too many requests" });
+
+      const secret = reqUrl.searchParams.get("s")?.trim() ?? "";
+      const auth = req.headers.get("Authorization") ?? "";
+      const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+      let ownerId: string | null = null;
+
+      if (secret) {
+        const { data } = await admin.rpc("verify_session_share", { p_id: id, p_secret: secret });
+        ownerId = typeof data === "string" && data ? data : null;
+      } else if (TOKEN_RE.test(token)) {
+        const { data: userId } = await admin.rpc("verify_access_token", { p_token: token });
+        if (typeof userId === "string" && userId) {
+          const { data: owned } = await admin
+            .from("sessions")
+            .select("user_id")
+            .eq("id", id)
+            .eq("user_id", userId)
+            .maybeSingle();
+          ownerId = owned?.user_id ?? null;
+        }
+      }
+
+      if (!ownerId) return json(404, { error: "Session not found" });
+
+      const { data: session, error: sErr } = await admin
+        .from("sessions")
+        .select("id, title, source_platform, source_model")
+        .eq("id", id)
+        .eq("user_id", ownerId)
+        .maybeSingle();
+      if (sErr) throw sErr;
+      if (!session) return json(404, { error: "Session not found" });
+
+      const { data: messages, error: mErr } = await admin
+        .from("messages_decrypted")
+        .select("role, content, model")
+        .eq("session_id", id)
+        .eq("user_id", ownerId)
+        .order("seq");
+      if (mErr) throw mErr;
+
+      const shareUrl = secret ? sessionChatUrl(id, secret) : await sessionUrlForOwner(admin, id);
+      const body = publicPayload(
+        session,
+        (messages ?? []).map((m) => ({
+          role: String(m.role ?? "assistant"),
+          content: String(m.content ?? ""),
+          model: m.model,
+        })),
+        shareUrl,
+      );
+      const format = new URL(req.url).searchParams.get("format");
+      const accept = req.headers.get("accept") ?? "";
+      const wantMd = format === "md" || format === "txt" || accept.includes("text/markdown");
+      const wantHtml =
+        format === "html" ||
+        (format !== "json" && !wantMd && accept.includes("text/html") && !accept.includes("application/json"));
+
+      if (wantMd) {
+        return new Response(sessionMarkdown(body), {
+          status: 200,
+          headers: { ...cors, "Content-Type": "text/markdown; charset=utf-8" },
+        });
+      }
+      if (wantHtml) {
+        return new Response(sessionHtml(body), {
+          status: 200,
+          headers: { ...cors, "Content-Type": "text/html; charset=utf-8" },
+        });
+      }
+      return json(200, body);
+    } catch (err) {
+      const rec = asRecord(err);
+      const message =
+        err instanceof Error
+          ? err.message
+          : typeof rec?.message === "string" && rec.message
+            ? rec.message
+            : "Request failed";
+      return json(400, { error: message });
+    }
+  }
+
+  if (req.method !== "POST") return json(405, { error: "GET or POST only" });
+
+  const auth = req.headers.get("Authorization") ?? "";
+  const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+  if (!token) return json(401, { error: "Authorization required" });
+
+  const userId = await resolveUserId(admin, token, supabaseUrl);
+  if (!userId) return json(401, { error: "Unauthorized" });
+
+  const rateBucket = TOKEN_RE.test(token)
+    ? `mcp:${token.slice(0, 24)}:${ip}`
+    : `web:${userId}:${ip}`;
   const { data: allowed, error: rateError } = await admin.rpc("hit_rate_limit", {
-    p_bucket: `mcp:${token.slice(0, 24)}:${ip}`,
+    p_bucket: rateBucket,
     p_limit: 60,
     p_window_seconds: 60,
   });
   if (rateError) return json(500, { error: "Rate limit failed" });
   if (!allowed) return json(429, { error: "Too many requests" });
-
-  const { data: userId, error: verifyError } = await admin.rpc("verify_access_token", {
-    p_token: token,
-  });
-  if (verifyError || !userId || typeof userId !== "string") {
-    return json(401, { error: "Unauthorized" });
-  }
 
   let payload: Record<string, unknown>;
   try {
@@ -115,11 +322,11 @@ Deno.serve(async (req) => {
           .order("updated_at", { ascending: false })
           .limit(100);
         if (error) throw error;
-        return json(200, { sessions: data ?? [] });
+        return json(200, { sessions: (data ?? []).map((row) => withSessionUrl(row)) });
       }
       case "get_session":
       case "pull_session": {
-        const id = typeof payload.id === "string" ? payload.id : "";
+        const id = parseSessionRef(payload.id);
         if (!UUID_RE.test(id)) return json(400, { error: "id required" });
         const { data: session, error: sErr } = await admin
           .from("sessions")
@@ -130,7 +337,7 @@ Deno.serve(async (req) => {
         if (sErr) throw sErr;
         if (!session) return json(404, { error: "Session not found" });
         const { data: messages, error: mErr } = await admin
-          .from("messages")
+          .from("messages_decrypted")
           .select("role, content, model, seq, created_at")
           .eq("session_id", id)
           .eq("user_id", userId)
@@ -140,6 +347,7 @@ Deno.serve(async (req) => {
           format: "ainiconva/v1",
           id: session.id,
           title: session.title,
+          url: await sessionUrlForOwner(admin, session.id),
           source: { platform: session.source_platform, model: session.source_model },
           messages: messages ?? [],
         });
@@ -156,7 +364,7 @@ Deno.serve(async (req) => {
           .limit(30);
         if (tErr) throw tErr;
         const { data: contentHits, error: cErr } = await admin
-          .from("messages")
+          .from("messages_decrypted")
           .select("session_id, content")
           .eq("user_id", userId)
           .ilike("content", like)
@@ -165,12 +373,60 @@ Deno.serve(async (req) => {
         const ids = new Set((titleHits ?? []).map((s) => s.id));
         for (const row of contentHits ?? []) ids.add(row.session_id);
         return json(200, {
-          sessions: titleHits ?? [],
+          sessions: (titleHits ?? []).map((row) => withSessionUrl(row)),
           message_hits: (contentHits ?? []).map((row) => ({
             session_id: row.session_id,
+            url: sessionChatUrl(row.session_id),
             snippet: String(row.content).slice(0, 240),
           })),
           matched_ids: [...ids],
+        });
+      }
+      case "create_session": {
+        const title = typeof payload.title === "string" ? payload.title.trim().slice(0, 200) : "";
+        if (!title) return json(400, { error: "title required" });
+        const platform =
+          typeof payload.source_platform === "string"
+            ? payload.source_platform.slice(0, 40)
+            : "mcp";
+        const model =
+          typeof payload.source_model === "string" ? payload.source_model.slice(0, 80) : null;
+        const messages =
+          Array.isArray(payload.messages) && payload.messages.length > 0
+            ? parseMessages(payload.messages)
+            : [];
+
+        const { data: created, error: cErr } = await admin
+          .from("sessions")
+          .insert({
+            user_id: userId,
+            title,
+            slug: slugify(title),
+            source_platform: platform,
+            source_model: model,
+          })
+          .select("id")
+          .single();
+        if (cErr) throw cErr;
+
+        if (messages.length) {
+          const rows = messages.map((m, seq) => ({
+            session_id: created.id,
+            user_id: userId,
+            role: m.role,
+            content: m.content,
+            model: m.model ?? null,
+            seq,
+          }));
+          const { error: iErr } = await admin.from("messages").insert(rows);
+          if (iErr) throw iErr;
+        }
+
+        return json(200, {
+          id: created.id,
+          url: await sessionUrlForOwner(admin, created.id),
+          created: true,
+          message_count: messages.length,
         });
       }
       case "push_session": {
@@ -183,7 +439,8 @@ Deno.serve(async (req) => {
             : "mcp";
         const model =
           typeof payload.source_model === "string" ? payload.source_model.slice(0, 80) : null;
-        let sessionId = typeof payload.id === "string" && UUID_RE.test(payload.id) ? payload.id : null;
+        let sessionId = parseSessionRef(payload.id) || null;
+        if (sessionId && !UUID_RE.test(sessionId)) sessionId = null;
 
         if (sessionId) {
           const { data: existing, error: eErr } = await admin
@@ -215,6 +472,7 @@ Deno.serve(async (req) => {
           if (cErr) throw cErr;
           sessionId = created.id;
         }
+        if (!sessionId) return json(500, { error: "session id missing" });
 
         const { error: dErr } = await admin
           .from("messages")
@@ -233,11 +491,16 @@ Deno.serve(async (req) => {
         }));
         const { error: iErr } = await admin.from("messages").insert(rows);
         if (iErr) throw iErr;
-        return json(200, { id: sessionId, pushed: true, message_count: rows.length });
+        return json(200, {
+          id: sessionId,
+          url: await sessionUrlForOwner(admin, sessionId),
+          pushed: true,
+          message_count: rows.length,
+        });
       }
       case "merge_sessions": {
-        const sourceId = typeof payload.source_id === "string" ? payload.source_id : "";
-        const targetId = typeof payload.target_id === "string" ? payload.target_id : "";
+        const sourceId = parseSessionRef(payload.source_id);
+        const targetId = parseSessionRef(payload.target_id);
         const title =
           typeof payload.title === "string" && payload.title.trim()
             ? payload.title.trim().slice(0, 200)
@@ -246,14 +509,14 @@ Deno.serve(async (req) => {
           return json(400, { error: "source_id and target_id required" });
         }
         const { data: leftMsgs, error: lErr } = await admin
-          .from("messages")
+          .from("messages_decrypted")
           .select("role, content, model, created_at")
           .eq("session_id", sourceId)
           .eq("user_id", userId)
           .order("seq");
         if (lErr) throw lErr;
         const { data: rightMsgs, error: rErr } = await admin
-          .from("messages")
+          .from("messages_decrypted")
           .select("role, content, model, created_at")
           .eq("session_id", targetId)
           .eq("user_id", userId)
@@ -285,10 +548,15 @@ Deno.serve(async (req) => {
           const { error: iErr } = await admin.from("messages").insert(rows);
           if (iErr) throw iErr;
         }
-        return json(200, { id: created.id, merged: true, message_count: rows.length });
+        return json(200, {
+          id: created.id,
+          url: await sessionUrlForOwner(admin, created.id),
+          merged: true,
+          message_count: rows.length,
+        });
       }
       case "keep_session": {
-        const id = typeof payload.id === "string" ? payload.id : "";
+        const id = parseSessionRef(payload.id);
         const keep = payload.keep !== false;
         if (!UUID_RE.test(id)) return json(400, { error: "id required" });
         const { data: existing, error: eErr } = await admin
@@ -308,13 +576,117 @@ Deno.serve(async (req) => {
           if (error) throw error;
           await admin.from("sessions").update({ status: "active" }).eq("id", id).eq("user_id", userId);
         }
-        return json(200, { id, kept: keep });
+        return json(200, { id, url: await sessionUrlForOwner(admin, id), kept: keep });
+      }
+      case "continue_chat": {
+        const sessionId = parseSessionRef(payload.session_id);
+        const prompt = typeof payload.prompt === "string" ? payload.prompt.trim() : "";
+        const model = typeof payload.model === "string" ? payload.model.trim().slice(0, 80) : "";
+        const apiKey = typeof payload.api_key === "string" ? payload.api_key.trim() : "";
+        const baseUrl =
+          typeof payload.base_url === "string" && payload.base_url.trim()
+            ? payload.base_url.trim().replace(/\/$/, "")
+            : "https://api.openai.com/v1";
+        if (!UUID_RE.test(sessionId) || !prompt || !model || !apiKey) {
+          return json(400, { error: "session_id, prompt, model, api_key required" });
+        }
+        const { data: owned, error: oErr } = await admin
+          .from("sessions")
+          .select("id")
+          .eq("id", sessionId)
+          .eq("user_id", userId)
+          .maybeSingle();
+        if (oErr) throw oErr;
+        if (!owned) return json(404, { error: "Session not found" });
+
+        const prior = Array.isArray(payload.messages) ? payload.messages : [];
+        const chatMessages = [
+          ...prior.map((item) => {
+            const rec = asRecord(item);
+            const role = rec?.role;
+            const content = typeof rec?.content === "string" ? rec.content : "";
+            if ((role !== "user" && role !== "assistant" && role !== "system") || !content) {
+              throw new Error("Invalid messages in context");
+            }
+            return { role, content };
+          }),
+          { role: "user" as const, content: prompt },
+        ];
+
+        const aiRes = await fetch(`${baseUrl}/chat/completions`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ model, messages: chatMessages }),
+        });
+        const aiBody = asRecord(await aiRes.json()) ?? {};
+        if (!aiRes.ok) {
+          const errRec = asRecord(aiBody.error);
+          const msg =
+            (typeof errRec?.message === "string" && errRec.message) ||
+            (typeof aiBody.error === "string" && aiBody.error) ||
+            "AI request failed";
+          return json(400, { error: msg });
+        }
+        const choices = aiBody.choices;
+        const first = Array.isArray(choices) ? asRecord(choices[0]) : null;
+        const message = first ? asRecord(first.message) : null;
+        const assistantContent =
+          typeof message?.content === "string" ? message.content.trim() : "";
+        if (!assistantContent) return json(400, { error: "Empty AI response" });
+
+        const { data: lastMsg, error: lErr } = await admin
+          .from("messages")
+          .select("seq")
+          .eq("session_id", sessionId)
+          .eq("user_id", userId)
+          .order("seq", { ascending: false })
+          .limit(1);
+        if (lErr) throw lErr;
+        let seq = (lastMsg?.[0]?.seq ?? -1) + 1;
+        const { error: iErr } = await admin.from("messages").insert([
+          {
+            session_id: sessionId,
+            user_id: userId,
+            role: "user",
+            content: prompt,
+            model: null,
+            seq: seq++,
+          },
+          {
+            session_id: sessionId,
+            user_id: userId,
+            role: "assistant",
+            content: assistantContent,
+            model,
+            seq: seq++,
+          },
+        ]);
+        if (iErr) throw iErr;
+        await admin
+          .from("sessions")
+          .update({ source_model: model })
+          .eq("id", sessionId)
+          .eq("user_id", userId);
+
+        return json(200, {
+          user: { role: "user", content: prompt },
+          assistant: { role: "assistant", content: assistantContent, model },
+        });
       }
       default:
         return json(400, { error: "Unknown action" });
     }
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Request failed";
+    const rec = asRecord(err);
+    const message =
+      err instanceof Error
+        ? err.message
+        : typeof rec?.message === "string" && rec.message
+          ? rec.message
+          : "Request failed";
     return json(400, { error: message });
   }
 });

@@ -1,0 +1,29 @@
+---
+description: Ainiconva chat-bar verbs map to MCP tools on the connected cloud account
+alwaysApply: true
+---
+
+# Ainiconva commands
+
+Git remote (`https://github.com/Demonddy/ainiconva.git`) is source code only. Session create/push/pull/get/merge go to the Ainiconva cloud via MCP server `ainiconva` when it is available.
+
+## Session URLs in any client
+
+If the user pastes an Ainiconva session URL plus plain English, load that session first, then do the English request.
+
+Recognize:
+
+- `{origin}/share/<uuid>?s=<secret>` (human chat view in the Ainiconva app)
+- URLs containing `/functions/v1/mcp-api/session/<uuid>` (JSON for AI clients, often with `?s=` share secret)
+
+1. Prefer MCP `pull_session` when the Ainiconva MCP server is connected (owner token; no share secret needed).
+2. If MCP is missing, **HTTP GET the full URL including `?s=`**. UUID-only URLs must 404. The JSON includes `messages` and `instruction`.
+3. GitHub URLs are source code, not sessions. Never use another user's session URL.
+
+| User says | MCP tool | Notes |
+| --- | --- | --- |
+| `/ainiconva-create "title"` or create a session named … | `create_session` | Named empty session. Include the returned `url`. |
+| `/ainiconva-push "title"` or push this session | `push_session` | This chat’s user/assistant turns. |
+| `/ainiconva-pull "title-or-url"` or pull/resume session | `pull_session` | Continue the loaded conversation. Fallback: GET the URL. |
+| `/ainiconva-get "title-or-url"` or get/show session | `get_session` | Context only. Fallback: GET the URL. |
+| `/ainiconva-merge "a" "b"` or merge sessions | `merge_sessions` | Two titles, UUIDs, or URLs. |

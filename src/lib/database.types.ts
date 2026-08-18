@@ -155,6 +155,19 @@ export type Database = {
       };
     };
     Views: {
+      messages_decrypted: {
+        Row: {
+          content: string | null;
+          created_at: string | null;
+          id: string | null;
+          model: string | null;
+          role: string | null;
+          seq: number | null;
+          session_id: string | null;
+          user_id: string | null;
+        };
+        Relationships: [];
+      };
       session_list: {
         Row: {
           created_at: string | null;
@@ -176,7 +189,9 @@ export type Database = {
     };
     Functions: {
       create_access_token: { Args: { p_name: string }; Returns: Json };
+      decrypt_message_content: { Args: { p_content: string; p_user_id: string }; Returns: string };
       revoke_access_token: { Args: { p_id: string }; Returns: undefined };
+      session_share_secret: { Args: { p_id: string }; Returns: string };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

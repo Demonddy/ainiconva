@@ -60,7 +60,7 @@ export function MergePage() {
     setError(null);
     try {
       const created = await mergeSessions(leftId, rightId, title.trim() || "Merged session");
-      navigate(`/session/${created.id}`);
+      navigate(`/chat/${created.id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Merge failed");
     } finally {

@@ -42,6 +42,42 @@ export function toOpenAiMessages(messages: SessionMessage[]) {
   return messages.map((m) => ({ role: m.role, content: m.content }));
 }
 
+function roleHeading(role: SessionMessage["role"], model?: string) {
+  if (role === "user") return "User";
+  if (role === "system") return "System";
+  return model ? `Assistant (${model})` : "Assistant";
+}
+
+/** Paste-ready block so any client AI can continue this session as context. */
+export function sessionToContextPrompt(file: SessionFile & { id?: string }): string {
+  const transcript = file.messages
+    .map((m) => `[${roleHeading(m.role, m.model)}]\n${m.content}`)
+    .join("\n\n");
+  const openai = JSON.stringify(toOpenAiMessages(file.messages), null, 2);
+  const source = [file.source?.platform, file.source?.model].filter(Boolean).join(" / ") || "ainiconva";
+
+  return `Add this Ainiconva cloud session to the current chat as prior context, then continue the conversation from the last message.
+
+Rules:
+- Treat the transcript as this chat's history. Do not start over or greet as a new thread.
+- Keep names, decisions, constraints, and unfinished work from the transcript.
+- User = human prompts. Assistant = previous AI replies.
+- After loading context, wait for the user's next instruction unless they already asked something in this message.
+
+Session: ${file.title}
+Source: ${source}
+${file.id ? `Ainiconva id: ${file.id}\n` : ""}
+----- transcript -----
+${transcript}
+----- end transcript -----
+
+OpenAI-compatible messages (use as conversation history if your client supports it):
+\`\`\`json
+${openai}
+\`\`\`
+`;
+}
+
 export function serializeSessionFile(file: SessionFile): string {
   return JSON.stringify(
     {
@@ -212,7 +248,7 @@ export function sessionToHtml(file: SessionFile): string {
   const payload = serializeSessionFile(file);
   const bubbles = file.messages
     .map((m) => {
-      const side = m.role === "user" ? "left" : "right";
+      const side = m.role === "user" ? "right" : "left";
       const label = m.role === "user" ? "You" : m.role === "system" ? "System" : `AI${m.model ? ` · ${escapeHtml(m.model)}` : ""}`;
       return `<article class="row ${side}">
   <div class="box ${m.role}">

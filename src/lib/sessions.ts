@@ -1,5 +1,6 @@
 import { supabase } from "./supabase";
-import { slugify, type SessionFile, type SessionMessage } from "./format";
+import { slugify, type SessionFile, type SessionMessage, sessionToContextPrompt } from "./format";
+import { looksEncrypted } from "./sessionUrl";
 import type { AccessTokenRow, MessageRow, SessionListRow, SessionRow } from "./database.types";
 
 export async function requireUserId(): Promise<string> {
@@ -26,13 +27,35 @@ export async function getSession(id: string): Promise<{ session: SessionRow; mes
   if (sessionError) throw sessionError;
 
   const { data: messages, error: messageError } = await supabase
-    .from("messages")
+    .from("messages_decrypted")
     .select("*")
     .eq("session_id", id)
     .order("seq", { ascending: true });
   if (messageError) throw messageError;
 
-  return { session, messages: messages ?? [] };
+  const userId = session.user_id;
+  const rows: MessageRow[] = await Promise.all(
+    (messages ?? []).map(async (row) => {
+      const base: MessageRow = {
+        id: row.id ?? "",
+        session_id: row.session_id ?? id,
+        user_id: row.user_id ?? userId,
+        role: row.role ?? "assistant",
+        content: row.content ?? "",
+        model: row.model,
+        seq: row.seq ?? 0,
+        created_at: row.created_at ?? new Date().toISOString(),
+      };
+      if (!looksEncrypted(base.content) || !userId) return base;
+      const { data } = await supabase.rpc("decrypt_message_content", {
+        p_user_id: userId,
+        p_content: base.content,
+      });
+      return typeof data === "string" ? { ...base, content: data } : base;
+    }),
+  );
+
+  return { session, messages: rows };
 }
 
 export async function createSession(input: {
@@ -156,6 +179,11 @@ export function toSessionFile(session: SessionRow, messages: MessageRow[]): Sess
       created_at: m.created_at,
     })),
   };
+}
+
+export async function getSessionContext(id: string): Promise<string> {
+  const { session, messages } = await getSession(id);
+  return sessionToContextPrompt({ ...toSessionFile(session, messages), id: session.id });
 }
 
 export async function importSessionFile(file: SessionFile): Promise<SessionRow> {

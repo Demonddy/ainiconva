@@ -43,8 +43,22 @@ export function SettingsPage() {
         <h1 className="text-xl font-semibold">Connect any AI model</h1>
         <p className="mt-2 text-sm text-white/70">
           Create a personal access token, then add Ainiconva as an MCP server in Cursor or Claude.
-          The model can push, pull, keep, and merge your cloud sessions.
+          In the client chat, ask: “Pull my Ainiconva session and add it to this conversation as context.”
         </p>
+      </section>
+
+      <section className="glass rounded-3xl p-5">
+        <h2 className="mb-3 font-medium">Pull a session into a client AI</h2>
+        <ol className="list-decimal space-y-2 pl-5 text-sm text-white/70">
+          <li>
+            Connect MCP below, then in Cursor or Claude say: “List my Ainiconva sessions and add [title]
+            to this chat as context.”
+          </li>
+          <li>
+            Or in the library, tap <strong>Add to AI context</strong> and paste the block into any model.
+          </li>
+          <li>The model should treat that transcript as prior history and continue from the last message.</li>
+        </ol>
       </section>
 
       <section className="glass rounded-3xl p-5">

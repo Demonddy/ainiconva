@@ -35,17 +35,23 @@ export function HomePage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-5xl flex-col justify-center px-4 py-10">
+    <div className="mx-auto flex h-full max-w-5xl flex-col justify-center overflow-y-auto px-4 py-10">
       <div className="grid items-center gap-8 md:grid-cols-2">
         <section>
           <p className="mb-3 text-sm uppercase tracking-[0.18em] text-white/60">Ainiconva</p>
           <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-            GitHub for your AI conversations
+            Your data, your conversations
           </h1>
           <p className="mt-4 max-w-md text-white/70">
-            Push, pull, keep, merge, and export chats from any model. Continue the same
-            session later in Cursor, Claude, ChatGPT, or anywhere that reads a file.
+            Gain control on Ainiconva&apos;s encrypted, secure, and reliable cloud — GitHub for AI
+            conversations. Push, pull, keep, merge, and export sessions on your computer instantly,
+            or continue in any AI model, even a local LLM, whenever you want.
           </p>
+          <ul className="mt-6 space-y-2 text-sm text-white/60">
+            <li>Encrypted cloud sessions with a glass chat UI</li>
+            <li>Export portable files for Cursor, Claude, ChatGPT, or local LLMs</li>
+            <li>Add to AI context via MCP or paste</li>
+          </ul>
         </section>
 
         <form className="glass rounded-[32px] p-6" onSubmit={onSubmit}>

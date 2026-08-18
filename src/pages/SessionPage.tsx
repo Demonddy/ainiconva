@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowDownToLine, CloudUpload, RefreshCcw, Star, Trash2 } from "lucide-react";
+import { ArrowDownToLine, CloudUpload, MessageSquarePlus, RefreshCcw, Star, Trash2 } from "lucide-react";
 import { ChatTranscript } from "../components/ChatTranscript";
+import { CopySessionUrl } from "../components/CopySessionUrl";
 import {
   downloadBlob,
   serializeSessionFile,
+  sessionToContextPrompt,
   sessionToHtml,
+  toOpenAiMessages,
   type SessionMessage,
 } from "../lib/format";
 import {
@@ -130,6 +133,7 @@ export function SessionPage() {
           />
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
+          <CopySessionUrl id={session.id} hint={false} />
           <button className="glass-strong rounded-full px-3 py-2 text-sm" disabled={busy} onClick={() => void push()}>
             <CloudUpload className="mr-1 inline h-4 w-4" />
             Push
@@ -151,6 +155,40 @@ export function SessionPage() {
           <Link className="glass rounded-full px-3 py-2 text-sm" to={`/merge?left=${session.id}`}>
             Merge
           </Link>
+          <button
+            className="glass-strong rounded-full px-3 py-2 text-sm"
+            type="button"
+            onClick={async () => {
+              const file = toSessionFile(
+                { ...session, title: title.trim() || session.title, source_model: model || session.source_model },
+                messages.map((m, seq) => ({
+                  id: `${seq}`,
+                  session_id: session.id,
+                  user_id: session.user_id,
+                  role: m.role,
+                  content: m.content,
+                  model: m.model ?? null,
+                  seq,
+                  created_at: m.created_at ?? new Date().toISOString(),
+                })),
+              );
+              await navigator.clipboard.writeText(sessionToContextPrompt({ ...file, id: session.id }));
+              setNotice("Copied for client AI. Paste it into Cursor, Claude, or ChatGPT to continue this session.");
+            }}
+          >
+            <MessageSquarePlus className="mr-1 inline h-4 w-4" />
+            Add to AI context
+          </button>
+          <button
+            className="glass rounded-full px-3 py-2 text-sm"
+            type="button"
+            onClick={async () => {
+              await navigator.clipboard.writeText(JSON.stringify(toOpenAiMessages(messages), null, 2));
+              setNotice("Copied OpenAI-style messages JSON.");
+            }}
+          >
+            Copy JSON
+          </button>
           <button className="glass rounded-full px-3 py-2 text-sm" onClick={exportFiles}>
             <ArrowDownToLine className="mr-1 inline h-4 w-4" />
             Export
@@ -169,6 +207,9 @@ export function SessionPage() {
         </div>
         {notice ? <p className="mt-3 text-sm text-emerald-200">{notice}</p> : null}
         {error ? <p className="mt-3 text-sm text-rose-200">{error}</p> : null}
+        <p className="mt-3 text-xs text-white/55">
+          Copy URL opens a chat view: your messages on the right, AI on the left.
+        </p>
       </div>
 
       <ChatTranscript messages={messages} />

@@ -1,0 +1,52 @@
+import type { SessionMessage } from "./format";
+import { mcpApiBase } from "./sessionUrl";
+import { supabase } from "./supabase";
+import type { AiPreferences } from "./aiPreferences";
+import { providerBaseUrl } from "./aiPreferences";
+
+export async function continueChat(input: {
+  sessionId: string;
+  prompt: string;
+  prefs: AiPreferences;
+  messages: SessionMessage[];
+}): Promise<{ user: SessionMessage; assistant: SessionMessage }> {
+  const { data: auth } = await supabase.auth.getSession();
+  const accessToken = auth.session?.access_token;
+  if (!accessToken) throw new Error("Sign in required");
+
+  if (!input.prefs.apiKey.trim()) {
+    throw new Error("Add your model API key to continue");
+  }
+  if (!input.prefs.model.trim()) {
+    throw new Error("Choose a model name");
+  }
+
+  const res = await fetch(mcpApiBase(), {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+      apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+    },
+    body: JSON.stringify({
+      action: "continue_chat",
+      session_id: input.sessionId,
+      prompt: input.prompt,
+      model: input.prefs.model.trim(),
+      api_key: input.prefs.apiKey.trim(),
+      provider: input.prefs.provider,
+      base_url: providerBaseUrl(input.prefs.provider, input.prefs.baseUrl),
+      messages: input.messages.map((m) => ({ role: m.role, content: m.content })),
+    }),
+  });
+
+  const body = (await res.json()) as {
+    error?: string;
+    user?: SessionMessage;
+    assistant?: SessionMessage;
+  };
+  if (!res.ok) throw new Error(body.error || "Could not continue chat");
+  if (!body.user || !body.assistant) throw new Error("Invalid response from AI");
+
+  return { user: body.user, assistant: body.assistant };
+}
