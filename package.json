@@ -7,7 +7,11 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "mcp": "tsx mcp/src/index.ts"
+    "mcp": "tsx mcp/src/index.ts",
+    "cf:login": "wrangler login",
+    "cf:whoami": "wrangler whoami",
+    "deploy": "npm run build && wrangler deploy",
+    "cf:r2": "wrangler r2 bucket create ainiconva-exports"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.17.4",
@@ -26,6 +30,7 @@
     "tailwindcss": "^4.1.12",
     "tsx": "^4.20.5",
     "typescript": "~5.9.2",
-    "vite": "^7.1.4"
+    "vite": "^7.1.4",
+    "wrangler": "^4.0.0"
   }
 }

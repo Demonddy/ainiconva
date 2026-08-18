@@ -92,21 +92,36 @@ export type Database = {
       };
       profiles: {
         Row: {
+          bio: string;
           created_at: string;
           display_name: string;
+          headline: string;
           id: string;
+          organization: string;
+          preferred_client: string;
+          preferred_model: string;
           updated_at: string;
         };
         Insert: {
+          bio?: string;
           created_at?: string;
           display_name?: string;
+          headline?: string;
           id: string;
+          organization?: string;
+          preferred_client?: string;
+          preferred_model?: string;
           updated_at?: string;
         };
         Update: {
+          bio?: string;
           created_at?: string;
           display_name?: string;
+          headline?: string;
           id?: string;
+          organization?: string;
+          preferred_client?: string;
+          preferred_model?: string;
           updated_at?: string;
         };
         Relationships: [];
@@ -202,3 +217,4 @@ export type SessionRow = Database["public"]["Tables"]["sessions"]["Row"];
 export type MessageRow = Database["public"]["Tables"]["messages"]["Row"];
 export type SessionListRow = Database["public"]["Views"]["session_list"]["Row"];
 export type AccessTokenRow = Database["public"]["Tables"]["access_tokens"]["Row"];
+export type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];

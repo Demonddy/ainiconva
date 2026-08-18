@@ -8,6 +8,7 @@ import { ChatPage } from "./pages/ChatPage";
 import { SharePage } from "./pages/SharePage";
 import { MergePage } from "./pages/MergePage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { ProfilePage } from "./pages/ProfilePage";
 
 function RedirectSessionToChat() {
   const { id } = useParams();
@@ -28,6 +29,7 @@ export default function App() {
               <Route path="/chat/:id" element={<ChatPage />} />
               <Route path="/merge" element={<MergePage />} />
               <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
             </Route>
           </Route>
         </Routes>

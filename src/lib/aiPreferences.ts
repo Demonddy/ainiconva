@@ -36,9 +36,33 @@ export function providerBaseUrl(provider: AiProvider, custom?: string) {
       return "https://openrouter.ai/api/v1";
     case "xai":
       return "https://api.x.ai/v1";
-    case "custom":
-      return (custom || "").replace(/\/$/, "");
+    case "custom": {
+      const url = (custom || "").trim().replace(/\/$/, "");
+      if (!isSafeAiBaseUrl(url)) return "";
+      return url;
+    }
     default:
       return "https://api.openai.com/v1";
+  }
+}
+
+export function isSafeAiBaseUrl(raw: string) {
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "https:") return false;
+    if (url.username || url.password) return false;
+    if (url.port && url.port !== "443") return false;
+    const host = url.hostname.toLowerCase();
+    if (host.includes(":")) return false;
+    if (
+      host === "localhost" ||
+      host.endsWith(".local") ||
+      /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[0-1])\.|169\.254\.|0\.0\.0\.0)/.test(host)
+    ) {
+      return false;
+    }
+    return /^[a-z0-9.-]+\.[a-z]{2,}$/.test(host);
+  } catch {
+    return false;
   }
 }

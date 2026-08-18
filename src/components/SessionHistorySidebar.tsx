@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { GitMerge, Library, Plus, Settings, Star } from "lucide-react";
+import { GitMerge, Library, Plus, Settings, Star, UserRound } from "lucide-react";
 import { createSession, listSessions } from "../lib/sessions";
 import type { SessionListRow } from "../lib/database.types";
 
 const navLinks = [
   { to: "/library", label: "Library", icon: Library },
   { to: "/merge", label: "Merge", icon: GitMerge },
+  { to: "/profile", label: "Profile", icon: UserRound },
   { to: "/settings", label: "Connect", icon: Settings },
 ];
 

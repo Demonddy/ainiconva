@@ -20,6 +20,10 @@ export async function continueChat(input: {
   if (!input.prefs.model.trim()) {
     throw new Error("Choose a model name");
   }
+  const baseUrl = providerBaseUrl(input.prefs.provider, input.prefs.baseUrl);
+  if (!baseUrl) {
+    throw new Error("Custom provider URL must be public HTTPS");
+  }
 
   const res = await fetch(mcpApiBase(), {
     method: "POST",
@@ -35,8 +39,10 @@ export async function continueChat(input: {
       model: input.prefs.model.trim(),
       api_key: input.prefs.apiKey.trim(),
       provider: input.prefs.provider,
-      base_url: providerBaseUrl(input.prefs.provider, input.prefs.baseUrl),
-      messages: input.messages.map((m) => ({ role: m.role, content: m.content })),
+      base_url: baseUrl,
+      messages: input.messages
+        .filter((m) => m.role === "user" || m.role === "assistant")
+        .map((m) => ({ role: m.role, content: m.content })),
     }),
   });
 

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { createAccessToken, listAccessTokens, revokeAccessToken } from "../lib/sessions";
 import type { AccessTokenRow } from "../lib/database.types";
 
@@ -44,6 +45,9 @@ export function SettingsPage() {
         <p className="mt-2 text-sm text-white/70">
           Create a personal access token, then add Ainiconva as an MCP server in Cursor or Claude.
           In the client chat, ask: “Pull my Ainiconva session and add it to this conversation as context.”
+        </p>
+        <p className="mt-3 text-sm text-white/55">
+          Display name and preferred client live in <Link className="underline decoration-white/30 underline-offset-2 hover:text-white" to="/profile">Profile</Link>.
         </p>
       </section>
 

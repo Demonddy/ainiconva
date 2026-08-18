@@ -2,6 +2,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { GitMerge, Library, LogOut, Settings } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { SessionHistorySidebar } from "./SessionHistorySidebar";
+import { UserAvatar } from "./UserAvatar";
 
 const mobileLinks = [
   { to: "/library", label: "Library", icon: Library },
@@ -10,7 +11,8 @@ const mobileLinks = [
 ];
 
 export function ChatShell() {
-  const { user, signOut } = useAuth();
+  const { user, profile, signOut } = useAuth();
+  const displayName = profile?.display_name?.trim() || user?.email?.split("@")[0] || "Profile";
   const navigate = useNavigate();
   const location = useLocation();
   const isChat = location.pathname.startsWith("/chat/");
@@ -28,9 +30,21 @@ export function ChatShell() {
           </span>
         </button>
         <div className="flex items-center gap-2">
-          <span className="hidden max-w-[180px] truncate text-xs text-white/60 sm:inline">
-            {user?.email}
-          </span>
+          <button
+            type="button"
+            className="flex items-center gap-2 rounded-2xl px-1.5 py-1 hover:bg-white/10"
+            onClick={() => navigate("/profile")}
+          >
+            <UserAvatar name={displayName} email={user?.email} size="sm" />
+            <span className="hidden min-w-0 sm:block">
+              <span className="block max-w-[160px] truncate text-left text-xs font-medium">
+                {displayName}
+              </span>
+              <span className="block max-w-[160px] truncate text-left text-[11px] text-white/55">
+                {profile?.headline || user?.email}
+              </span>
+            </span>
+          </button>
           <button
             type="button"
             className="glass-strong rounded-full px-3 py-2 text-xs"

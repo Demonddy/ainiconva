@@ -32,6 +32,18 @@ npm run dev
 
 Open `http://localhost:5173`, create an account, then push a session.
 
+## Deploy (Cloudflare + Supabase)
+
+Keep **Supabase** for auth, Postgres, encryption, and the MCP API. Host the Vite app on **Cloudflare Workers** static assets (free tier CDN, R2 available separately).
+
+1. In the **new** Cloudflare account, run `npx wrangler login`, then `npm run deploy`.
+2. Copy the printed `*.workers.dev` URL.
+3. In Supabase Auth: set Site URL to that origin, and add it under Redirect URLs.
+4. Set Edge Function secret `ALLOWED_ORIGINS` to the same origin (comma-separated if you have a custom domain too).
+5. Optional R2 bucket for later file storage: `npm run cf:r2`.
+
+For GitHub deploys, add repository **variables** `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_MCP_API_URL` and **secrets** `CLOUDFLARE_API_TOKEN` (Account / Workers Scripts / Edit) plus `CLOUDFLARE_ACCOUNT_ID`. Push to `main`.
+
 ## MCP
 
 1. In the web app, open **Connect** and create a personal access token.
