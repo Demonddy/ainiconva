@@ -9,13 +9,38 @@ import { SharePage } from "./pages/SharePage";
 import { MergePage } from "./pages/MergePage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { ProfilePage } from "./pages/ProfilePage";
+import { supabaseConfigured } from "./lib/supabase";
 
 function RedirectSessionToChat() {
   const { id } = useParams();
   return <Navigate to={`/chat/${id}`} replace />;
 }
 
+function MissingBuildEnv() {
+  return (
+    <div className="mx-auto flex h-full max-w-lg flex-col justify-center px-4">
+      <div className="glass rounded-[32px] p-6">
+        <p className="mb-2 text-sm uppercase tracking-[0.18em] text-white/60">Ainiconva</p>
+        <h1 className="text-2xl font-semibold">App env was not baked into this build</h1>
+        <p className="mt-3 text-sm text-white/70">
+          Vite inlines <code className="text-white/90">VITE_SUPABASE_URL</code> and{" "}
+          <code className="text-white/90">VITE_SUPABASE_PUBLISHABLE_KEY</code> at{" "}
+          <code className="text-white/90">npm run build</code>. Cloudflare Worker runtime
+          variables are not visible to this static bundle.
+        </p>
+        <p className="mt-3 text-sm text-white/70">
+          In GitHub → Settings → Secrets and variables → Actions, set those two plus{" "}
+          <code className="text-white/90">VITE_MCP_API_URL</code> (repository variables or
+          secrets), then re-run <strong>Deploy to Cloudflare</strong>.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
+  if (!supabaseConfigured) return <MissingBuildEnv />;
+
   return (
     <AuthProvider>
       <BrowserRouter>

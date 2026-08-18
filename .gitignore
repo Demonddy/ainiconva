@@ -12,7 +12,8 @@ dist
 dist-ssr
 *.local
 .env
-.env.*.local
+.env.*
+!.env.example
 .supabase
 supabase/.temp
 .wrangler

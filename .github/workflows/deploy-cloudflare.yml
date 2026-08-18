@@ -14,10 +14,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    env:
-      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
-      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY || secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-      VITE_MCP_API_URL: ${{ vars.VITE_MCP_API_URL || secrets.VITE_MCP_API_URL }}
     steps:
       - uses: actions/checkout@v4
 
@@ -26,17 +22,27 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Check Vite build env
+      - name: Write Vite production env
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY || vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_MCP_API_URL: ${{ secrets.VITE_MCP_API_URL || vars.VITE_MCP_API_URL }}
         run: |
           missing=0
           for name in VITE_SUPABASE_URL VITE_SUPABASE_PUBLISHABLE_KEY VITE_MCP_API_URL; do
             eval "value=\${$name}"
             if [ -z "$value" ]; then
-              echo "::error::$name is empty. Set it as a repository variable or secret."
+              echo "::error::$name is empty. GitHub → Settings → Secrets and variables → Actions. Cloudflare Worker bindings are not used at Vite build time."
               missing=1
+            else
+              echo "$name is set (${#value} chars)"
             fi
           done
-          exit $missing
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
+          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_PUBLISHABLE_KEY=%s\nVITE_MCP_API_URL=%s\n' \
+            "$VITE_SUPABASE_URL" "$VITE_SUPABASE_PUBLISHABLE_KEY" "$VITE_MCP_API_URL" > .env.production
 
       - run: npm ci
       - run: npm run build
