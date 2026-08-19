@@ -2,13 +2,14 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { createAccessToken, listAccessTokens, revokeAccessToken } from "../lib/sessions";
 import type { AccessTokenRow } from "../lib/database.types";
+import { publicEnv } from "../lib/runtimeEnv";
 
 export function SettingsPage() {
   const [tokens, setTokens] = useState<AccessTokenRow[]>([]);
   const [name, setName] = useState("Cursor");
   const [freshToken, setFreshToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const mcpUrl = import.meta.env.VITE_MCP_API_URL;
+  const mcpUrl = publicEnv().VITE_MCP_API_URL;
 
   async function refresh() {
     setTokens(await listAccessTokens());

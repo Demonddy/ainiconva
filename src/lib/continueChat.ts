@@ -3,6 +3,7 @@ import { mcpApiBase } from "./sessionUrl";
 import { supabase } from "./supabase";
 import type { AiPreferences } from "./aiPreferences";
 import { providerBaseUrl } from "./aiPreferences";
+import { publicEnv } from "./runtimeEnv";
 
 export async function continueChat(input: {
   sessionId: string;
@@ -30,7 +31,7 @@ export async function continueChat(input: {
     headers: {
       Authorization: `Bearer ${accessToken}`,
       "Content-Type": "application/json",
-      apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+      apikey: publicEnv().VITE_SUPABASE_PUBLISHABLE_KEY,
     },
     body: JSON.stringify({
       action: "continue_chat",

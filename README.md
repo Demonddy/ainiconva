@@ -42,13 +42,15 @@ Keep **Supabase** for auth, Postgres, encryption, and the MCP API. Host the Vite
 4. Set Edge Function secret `ALLOWED_ORIGINS` to the same origin (comma-separated if you have a custom domain too).
 5. Optional R2 bucket for later file storage: `npm run cf:r2`.
 
-For GitHub deploys, add **Actions** repository variables or secrets (not Cloudflare Worker runtime bindings — Vite inlines these at build time):
+For GitHub deploys, add **Actions** repository variables or secrets:
 
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_PUBLISHABLE_KEY`
 - `VITE_MCP_API_URL`
 
-Plus secrets `CLOUDFLARE_API_TOKEN` (Account / Workers Scripts / Edit) and `CLOUDFLARE_ACCOUNT_ID`. Push to `main`. If Cloudflare Workers Builds is also connected to this repo, set the same `VITE_*` values there or turn that build off so it does not overwrite GitHub Actions.
+Plus secrets `CLOUDFLARE_API_TOKEN` (Account / Workers Scripts / Edit) and `CLOUDFLARE_ACCOUNT_ID`. Push to `main`.
+
+**Or** set the same three names as **Worker variables** on the `ainiconva` Worker in Cloudflare (Settings → Variables). The Worker serves `/runtime-config.json` at request time so the SPA can read them without a rebuild.
 
 ## MCP
 

@@ -29,9 +29,10 @@ function MissingBuildEnv() {
           variables are not visible to this static bundle.
         </p>
         <p className="mt-3 text-sm text-white/70">
-          In GitHub → Settings → Secrets and variables → Actions, set those two plus{" "}
-          <code className="text-white/90">VITE_MCP_API_URL</code> (repository variables or
-          secrets), then re-run <strong>Deploy to Cloudflare</strong>.
+          Set these as <strong>Worker variables</strong> on the{" "}
+          <code className="text-white/90">ainiconva</code> Worker in Cloudflare (exact names above),
+          or as GitHub Actions repository variables/secrets so they are baked in at build time.
+          Then redeploy.
         </p>
       </div>
     </div>
