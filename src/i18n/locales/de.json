@@ -1,0 +1,291 @@
+{
+  "meta": {
+    "title": "{{brand}} — GitHub für KI-Gespräche"
+  },
+  "brand": {
+    "name": "Ainiconva",
+    "tagline": "GitHub für KI-Chats"
+  },
+  "nav": {
+    "library": "Bibliothek",
+    "merge": "Zusammenführen",
+    "settings": "Einstellungen",
+    "profile": "Profil",
+    "donate": "Spenden",
+    "signOut": "Abmelden",
+    "privacy": "Datenschutz",
+    "privacyPolicy": "Datenschutzerklärung",
+    "source": "Quellcode"
+  },
+  "language": {
+    "label": "Sprache",
+    "aria": "Anzeigesprache"
+  },
+  "common": {
+    "close": "Schließen",
+    "back": "Zurück",
+    "backHome": "Zurück zur Startseite",
+    "backLibrary": "Zurück zur Bibliothek",
+    "loading": "{{brand}} wird geladen…",
+    "actions": "Aktionen",
+    "working": "Wird ausgeführt…",
+    "copied": "Kopiert",
+    "continue": "Weiter",
+    "done": "Fertig",
+    "select": "Auswählen…",
+    "closeSearch": "Suche schließen"
+  },
+  "session": {
+    "untitled": "Unbenannte Sitzung",
+    "newChat": "Neuer Chat",
+    "newSession": "Neue Sitzung",
+    "merged": "Zusammengeführte Sitzung",
+    "imported": "Importierte Sitzung"
+  },
+  "errors": {
+    "signInRequired": "Anmeldung erforderlich",
+    "authFailed": "Authentifizierung fehlgeschlagen",
+    "couldNotLoadSessions": "Sitzungen konnten nicht geladen werden",
+    "couldNotCreateSession": "Sitzung konnte nicht erstellt werden",
+    "importFailed": "Import fehlgeschlagen",
+    "couldNotCopyContext": "Kontext konnte nicht kopiert werden",
+    "couldNotPullSession": "Sitzung konnte nicht abgerufen werden",
+    "couldNotSaveTitle": "Titel konnte nicht gespeichert werden",
+    "pushFailed": "Hochladen fehlgeschlagen",
+    "couldNotContinueChat": "Chat konnte nicht fortgesetzt werden",
+    "couldNotShare": "Privater Freigabelink konnte nicht erstellt werden",
+    "loadFailed": "Laden fehlgeschlagen",
+    "previewFailed": "Vorschau fehlgeschlagen",
+    "mergeFailed": "Zusammenführen fehlgeschlagen",
+    "pickTwoSessions": "Wähle zwei unterschiedliche Sitzungen",
+    "sessionNotFound": "Sitzung nicht gefunden",
+    "couldNotLoadSession": "Sitzung konnte nicht geladen werden",
+    "missingShareSecret": "Diesem privaten Chat-Link fehlt das Geheimnis.",
+    "couldNotLoadTokens": "Tokens konnten nicht geladen werden",
+    "couldNotCreateToken": "Token konnte nicht erstellt werden",
+    "couldNotLoadProfile": "Profil konnte nicht geladen werden",
+    "couldNotSaveProfile": "Profil konnte nicht gespeichert werden",
+    "passwordsMismatch": "Passwörter stimmen nicht überein",
+    "couldNotUpdatePassword": "Passwort konnte nicht aktualisiert werden",
+    "tooManyMessages": "Zu viele Nachrichten (max. 1000)",
+    "tokenNotReturned": "Token wurde nicht zurückgegeben",
+    "addApiKey": "Füge deinen Modell-API-Key hinzu, um fortzufahren",
+    "chooseModel": "Wähle einen Modellnamen",
+    "customHttps": "Die URL des eigenen Anbieters muss öffentliches HTTPS sein",
+    "invalidAiResponse": "Ungültige Antwort der KI",
+    "fileEmpty": "Datei ist leer",
+    "couldNotParseFile": "Datei konnte nicht gelesen werden. Verwende .ainiconva.html oder .ainiconva.json",
+    "unrecognizedFormat": "Unbekanntes Gesprächsformat"
+  },
+  "env": {
+    "title": "App-Umgebungsvariablen wurden in diesem Build nicht eingebettet",
+    "p1": "Vite bettet VITE_SUPABASE_URL und VITE_SUPABASE_PUBLISHABLE_KEY bei npm run build ein. Runtime-Variablen des Cloudflare Workers sind für dieses statische Bundle nicht sichtbar.",
+    "p2": "Lege sie als Worker-Variablen auf dem ainiconva-Worker in Cloudflare fest (exakte Namen wie oben) oder als GitHub-Actions-Repository-Variablen/Secrets, damit sie zur Build-Zeit eingebettet werden. Danach erneut bereitstellen."
+  },
+  "auth": {
+    "headline": "Deine Daten, deine Gespräche",
+    "body": "Übernimm die Kontrolle in der verschlüsselten, sicheren und zuverlässigen Cloud von {{brand}} — GitHub für KI-Gespräche. Lade Sitzungen hoch, rufe sie ab, behalte, führe sie zusammen und exportiere sie sofort auf deinem Computer — oder setze sie in jedem KI-Modell fort, auch einem lokalen LLM, wann immer du willst.",
+    "bullet1": "Verschlüsselte Cloud-Sitzungen mit einer Glas-Chat-Oberfläche",
+    "bullet2": "Portable Dateien für Cursor, Claude, ChatGPT oder lokale LLMs exportieren",
+    "bullet3": "Zum KI-Kontext per MCP oder Einfügen hinzufügen",
+    "signIn": "Anmelden",
+    "createAccount": "Konto erstellen",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "enterLibrary": "Zur Bibliothek",
+    "createAiniconva": "{{brand}}-Konto erstellen",
+    "confirmEmail": "Prüfe deine E-Mail, um das Konto zu bestätigen, und melde dich dann an.",
+    "signupLegal": "Mit dem Erstellen eines Kontos nimmst du die <privacy>Datenschutzerklärung</privacy> von {{brand}} zur Kenntnis. Wir speichern deine Sitzungen, damit du sie hochladen, abrufen und exportieren kannst — nicht, um ein Modell damit zu trainieren."
+  },
+  "library": {
+    "searchChats": "Chats durchsuchen",
+    "searchCloud": "Cloud-Sitzungen durchsuchen",
+    "newTitle": "Titel der neuen Sitzung",
+    "create": "Erstellen",
+    "pushNew": "Neue hochladen",
+    "import": "Importieren",
+    "addToContext": "Zum KI-Kontext hinzufügen",
+    "copiedContext": "Kopiert. Füge den Block in Cursor, Claude oder ChatGPT ein, um diese Sitzung als Kontext hinzuzufügen.",
+    "empty": "Noch keine Sitzungen. Lade eine neue hoch oder importiere eine Chat-Datei.",
+    "messageCount": "{{count}} Nachrichten",
+    "updated": "Aktualisiert {{when}}"
+  },
+  "chat": {
+    "pulling": "Sitzung wird abgerufen…",
+    "pushed": "In die Cloud hochgeladen",
+    "pulled": "Aus der Cloud abgerufen",
+    "copiedContext": "Für Cursor, Claude oder ChatGPT kopiert",
+    "copiedUrl": "Private Chat-URL kopiert",
+    "copiedJson": "Nachrichten-JSON kopiert",
+    "exported": "JSON und HTML exportiert",
+    "copyUrl": "URL kopieren",
+    "pull": "Abrufen",
+    "push": "Hochladen",
+    "keep": "Behalten",
+    "removeKeep": "Nicht mehr behalten",
+    "addToContext": "Zum KI-Kontext hinzufügen",
+    "merge": "Zusammenführen",
+    "copyJson": "JSON kopieren",
+    "export": "Exportieren",
+    "delete": "Löschen",
+    "deleteConfirm": "Diese Sitzung aus der Cloud löschen?",
+    "backLibrary": "Zurück zur Bibliothek",
+    "titleAria": "Sitzungstitel",
+    "model": "Modell",
+    "sourceModel": "Quellmodell",
+    "more": "Mehr",
+    "sheetTitle": "Sitzung",
+    "you": "Du",
+    "system": "System",
+    "ai": "KI",
+    "encrypted": "Diese Nachricht ist verschlüsselt und konnte nicht angezeigt werden.",
+    "empty": "Noch keine Nachrichten. Füge einen Prompt hinzu oder importiere ein Gespräch."
+  },
+  "composer": {
+    "addKey": "Schlüssel hinzufügen",
+    "modelFallback": "Modell",
+    "provider": "Anbieter",
+    "model": "Modell",
+    "apiKey": "API key (nur in diesem Browser gespeichert)",
+    "baseUrl": "Basis-URL",
+    "hint": "Dein API key bleibt in diesem Browser und wird nur gesendet, um die nächste Antwort zu erzeugen.",
+    "placeholder": "Nachricht…",
+    "send": "Senden",
+    "providers": {
+      "openai": "OpenAI",
+      "openrouter": "OpenRouter",
+      "xai": "xAI (Grok)",
+      "custom": "Eigener"
+    }
+  },
+  "copyUrl": {
+    "copy": "URL kopieren",
+    "copied": "URL kopiert",
+    "openChat": "Chat öffnen",
+    "hint": "Du rechts, die KI links. Behandle den Link wie ein Passwort."
+  },
+  "share": {
+    "fallbackTitle": "Sitzung",
+    "layout": "Du rechts · KI links",
+    "openLibrary": "In der Bibliothek öffnen",
+    "loading": "Chat wird geladen…"
+  },
+  "merge": {
+    "first": "Erste Sitzung",
+    "second": "Zweite Sitzung",
+    "title": "Titel der Zusammenführung",
+    "submit": "In neue Cloud-Sitzung zusammenführen"
+  },
+  "sidebar": {
+    "chats": "Chats"
+  },
+  "settings": {
+    "title": "Beliebiges KI-Modell verbinden",
+    "intro": "Erstelle ein persönliches Zugriffstoken und füge {{brand}} als MCP-Server in Cursor oder Claude hinzu. Im Client-Chat sag: „Rufe meine {{brand}}-Sitzung ab und füge sie diesem Gespräch als Kontext hinzu.“",
+    "profileHint": "Anzeigename und bevorzugter Client stehen unter <profile>Profil</profile>.",
+    "pullTitle": "Eine Sitzung in eine Client-KI ziehen",
+    "step1": "Verbinde MCP unten und sag dann in Cursor oder Claude: „Liste meine {{brand}}-Sitzungen auf und füge [Titel] diesem Chat als Kontext hinzu.“",
+    "step2": "Oder tippe in der Bibliothek auf <strong>Zum KI-Kontext hinzufügen</strong> und füge den Block in ein beliebiges Modell ein.",
+    "step3": "Das Modell soll dieses Transkript als vorherigen Verlauf behandeln und ab der letzten Nachricht fortfahren.",
+    "tokensTitle": "Zugriffstokens",
+    "tokenName": "Tokenname",
+    "createToken": "Token erstellen",
+    "copyToken": "Kopiere dieses Token jetzt. Es wird nicht erneut angezeigt.",
+    "revoked": "widerrufen",
+    "revoke": "Widerrufen",
+    "snippetTitle": "Cursor-MCP-Schnipsel",
+    "snippetHint": "Füge dies vom {{brand}}-Repository-Stamm in die MCP-Einstellungen von Cursor ein. Zeige args auf mcp/src/index.ts dieses Repositories.",
+    "copySnippet": "Schnipsel kopieren"
+  },
+  "profile": {
+    "account": "Konto",
+    "fallbackName": "{{brand}}-Nutzer",
+    "memberSince": "Mitglied seit {{date}}",
+    "stats": {
+      "sessions": "Sitzungen",
+      "kept": "Behalten",
+      "messages": "Nachrichten",
+      "tokens": "MCP-Tokens"
+    },
+    "identityTitle": "Berufliche Identität",
+    "identityHint": "Wird in {{brand}} angezeigt, wenn du verschlüsselte Sitzungen hochlädst, abrufst und fortsetzt.",
+    "displayName": "Anzeigename",
+    "organization": "Organisation",
+    "orgPlaceholder": "Studio, Team oder Unternehmen",
+    "headline": "Kurzbeschreibung",
+    "headlinePlaceholder": "Staff Engineer · KI-Werkzeuge",
+    "about": "Über mich",
+    "aboutPlaceholder": "Wie du {{brand}} nutzt — Forschung, Produktarbeit, lokale Modelle…",
+    "client": "Primärer KI-Client",
+    "model": "Standardmodell",
+    "modelPlaceholder": "gpt-4o, claude-sonnet, llama…",
+    "save": "Profil speichern",
+    "saved": "Profil gespeichert",
+    "passwordTitle": "Passwort",
+    "passwordHint": "Aktualisiert das Passwort für {{email}}.",
+    "newPassword": "Neues Passwort",
+    "confirm": "Bestätigen",
+    "updatePassword": "Passwort aktualisieren",
+    "passwordUpdated": "Passwort aktualisiert",
+    "mcpTokens": "MCP-Tokens",
+    "languageHint": "Wähle die Sprache für Schaltflächen, Menüs und Hilfetexte. Chat-Transkripte bleiben in ihrer Originalsprache.",
+    "clients": {
+      "cursor": "Cursor",
+      "claude": "Claude",
+      "chatgpt": "ChatGPT",
+      "local": "Lokales LLM",
+      "other": "Sonstiges"
+    }
+  },
+  "donate": {
+    "support": "{{brand}} unterstützen",
+    "ctaTitle": "Fördere unsere Initiative, damit du und eine Million anderer Freiheit und Kontrolle über ihre Daten gewinnen. KIs dürfen nur dienen.",
+    "ctaBody": "Bitte folge den Schritten, damit die Spende nicht im falschen Netzwerk verloren geht.",
+    "ctaButton": "Die Initiative fördern",
+    "steps": {
+      "read": "Lesen",
+      "network": "Netzwerk wählen",
+      "send": "Senden"
+    },
+    "stepOf": "Schritt {{current}} von {{total}}",
+    "heroTitle": "Fördere unsere Initiative, damit du und eine Million anderer Freiheit und Kontrolle über ihre Daten gewinnen. KIs dürfen nur dienen.",
+    "heroWarn": "Bitte folge den Schritten, damit die Spende nicht im falschen Netzwerk verloren geht.",
+    "heroBody": "Krypto-Spenden werden nur auf Solana, Polygon und TRON akzeptiert. Die nächsten Bildschirme lassen dich zuerst das Netzwerk wählen und zeigen dann die passende Adresse und den QR-Code.",
+    "continueNetwork": "Weiter zur Netzwerkauswahl",
+    "selectTitle": "Bitte wähle dein bevorzugtes Netzwerk.",
+    "wrongNetwork": "Senden ins falsche Netzwerk führt zum Verlust der Mittel.",
+    "accepts": "Akzeptiert: {{value}}",
+    "useAddress": "{{network}}-Adresse verwenden",
+    "sendOnly": "Nur auf {{network}} senden",
+    "confirm": "Ich bestätige, dass ich {{accepts}} im {{network}}-Netzwerk sende, nicht auf einer anderen Chain.",
+    "revealHint": "Bestätige oben das Netzwerk, um den passenden QR-Code und die Adresse anzuzeigen.",
+    "addressLabel": "{{network}}-Adresse",
+    "copyAddress": "Adresse kopieren",
+    "addressCopied": "Adresse kopiert",
+    "chooseDifferent": "Anderes Netzwerk wählen",
+    "thanksKicker": "Glückwunsch",
+    "thanksTitle": "Danke",
+    "thanksBody": "Wir danken dir. Deine Unterstützung hilft dir und einer Million anderer, Freiheit und Kontrolle über ihre Daten zu gewinnen. KIs dürfen nur dienen.",
+    "thanksSpark": "Du hast gerade eine freiere KI-Zukunft unterstützt.",
+    "networks": {
+      "solana": {
+        "name": "Solana-Netzwerk",
+        "accepts": "USDT oder USDC",
+        "warning": "Sende nur USDT oder USDC auf Solana. Jedes andere Netzwerk führt zum Verlust der Mittel.",
+        "qrAlt": "QR-Code zum Empfang von USDT oder USDC auf Solana"
+      },
+      "polygon": {
+        "name": "Polygon-Netzwerk",
+        "accepts": "USDT oder USDC",
+        "warning": "Sende nur USDT oder USDC auf Polygon. Jedes andere Netzwerk führt zum Verlust der Mittel.",
+        "qrAlt": "QR-Code zum Empfang von USDT oder USDC auf Polygon"
+      },
+      "tron": {
+        "name": "TRON-Netzwerk (TRC-20)",
+        "accepts": "Nur USDT",
+        "warning": "Sende nur USDT (TRC-20) auf TRON. Sende kein USDC und keine Token von einer anderen Chain.",
+        "qrAlt": "QR-Code zum Empfang von USDT TRC-20 auf TRON"
+      }
+    }
+  }
+}

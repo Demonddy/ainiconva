@@ -1,0 +1,291 @@
+{
+  "meta": {
+    "title": "{{brand}} — AI 会話のための GitHub"
+  },
+  "brand": {
+    "name": "Ainiconva",
+    "tagline": "AI チャットの GitHub"
+  },
+  "nav": {
+    "library": "ライブラリ",
+    "merge": "マージ",
+    "settings": "設定",
+    "profile": "プロフィール",
+    "donate": "寄付",
+    "signOut": "サインアウト",
+    "privacy": "プライバシー",
+    "privacyPolicy": "プライバシーポリシー",
+    "source": "ソース"
+  },
+  "language": {
+    "label": "言語",
+    "aria": "表示言語"
+  },
+  "common": {
+    "close": "閉じる",
+    "back": "戻る",
+    "backHome": "ホームに戻る",
+    "backLibrary": "ライブラリに戻る",
+    "loading": "{{brand}} を読み込み中…",
+    "actions": "操作",
+    "working": "処理中…",
+    "copied": "コピーしました",
+    "continue": "続ける",
+    "done": "完了",
+    "select": "選択…",
+    "closeSearch": "検索を閉じる"
+  },
+  "session": {
+    "untitled": "無題のセッション",
+    "newChat": "新しいチャット",
+    "newSession": "新しいセッション",
+    "merged": "マージしたセッション",
+    "imported": "インポートしたセッション"
+  },
+  "errors": {
+    "signInRequired": "サインインが必要です",
+    "authFailed": "認証に失敗しました",
+    "couldNotLoadSessions": "セッションを読み込めませんでした",
+    "couldNotCreateSession": "セッションを作成できませんでした",
+    "importFailed": "インポートに失敗しました",
+    "couldNotCopyContext": "コンテキストをコピーできませんでした",
+    "couldNotPullSession": "セッションをプルできませんでした",
+    "couldNotSaveTitle": "タイトルを保存できませんでした",
+    "pushFailed": "プッシュに失敗しました",
+    "couldNotContinueChat": "チャットを続けられませんでした",
+    "couldNotShare": "非公開の共有リンクを作成できませんでした",
+    "loadFailed": "読み込みに失敗しました",
+    "previewFailed": "プレビューに失敗しました",
+    "mergeFailed": "マージに失敗しました",
+    "pickTwoSessions": "異なるセッションを 2 つ選んでください",
+    "sessionNotFound": "セッションが見つかりません",
+    "couldNotLoadSession": "セッションを読み込めませんでした",
+    "missingShareSecret": "この非公開チャットリンクにはシークレットがありません。",
+    "couldNotLoadTokens": "トークンを読み込めませんでした",
+    "couldNotCreateToken": "トークンを作成できませんでした",
+    "couldNotLoadProfile": "プロフィールを読み込めませんでした",
+    "couldNotSaveProfile": "プロフィールを保存できませんでした",
+    "passwordsMismatch": "パスワードが一致しません",
+    "couldNotUpdatePassword": "パスワードを更新できませんでした",
+    "tooManyMessages": "メッセージが多すぎます（最大 1000）",
+    "tokenNotReturned": "トークンが返されませんでした",
+    "addApiKey": "続行するにはモデルの API キーを追加してください",
+    "chooseModel": "モデル名を選んでください",
+    "customHttps": "カスタムプロバイダーの URL は公開 HTTPS である必要があります",
+    "invalidAiResponse": "AI からの応答が無効です",
+    "fileEmpty": "ファイルが空です",
+    "couldNotParseFile": "ファイルを解析できませんでした。.ainiconva.html または .ainiconva.json を使用してください",
+    "unrecognizedFormat": "認識できない会話形式です"
+  },
+  "env": {
+    "title": "このビルドにはアプリ環境が埋め込まれていません",
+    "p1": "Vite は npm run build 時に VITE_SUPABASE_URL と VITE_SUPABASE_PUBLISHABLE_KEY をインライン化します。Cloudflare Worker のランタイム変数はこの静的バンドルからは見えません。",
+    "p2": "これらを Cloudflare 上の ainiconva Worker の Worker 変数として設定するか（名前は上記と完全一致）、GitHub Actions のリポジトリ変数／シークレットとして設定してビルド時に埋め込んでください。その後、再デプロイしてください。"
+  },
+  "auth": {
+    "headline": "あなたのデータ、あなたの会話",
+    "body": "{{brand}} の暗号化された安全で信頼性の高いクラウドで主導権を握りましょう——AI 会話のための GitHub。パソコン上ですぐにセッションをプッシュ、プル、キープ、マージ、エクスポートでき、好きなときに任意の AI モデル、ローカル LLM でも会話を続けられます。",
+    "bullet1": "暗号化されたクラウドセッションとガラス調のチャット UI",
+    "bullet2": "Cursor、Claude、ChatGPT、またはローカル LLM 向けのポータブルファイルをエクスポート",
+    "bullet3": "MCP または貼り付けで AI コンテキストに追加",
+    "signIn": "サインイン",
+    "createAccount": "アカウントを作成",
+    "email": "メール",
+    "password": "パスワード",
+    "enterLibrary": "ライブラリへ",
+    "createAiniconva": "{{brand}} アカウントを作成",
+    "confirmEmail": "メールを確認してアカウントを有効化したあと、サインインしてください。",
+    "signupLegal": "アカウントを作成すると、{{brand}} の<privacy>プライバシーポリシー</privacy>に同意したことになります。セッションを保存するのは、プッシュ、プル、エクスポートできるようにするためであり、モデルの学習に使うためではありません。"
+  },
+  "library": {
+    "searchChats": "チャットを検索",
+    "searchCloud": "クラウドのセッションを検索",
+    "newTitle": "新しいセッションのタイトル",
+    "create": "作成",
+    "pushNew": "新規プッシュ",
+    "import": "インポート",
+    "addToContext": "AI コンテキストに追加",
+    "copiedContext": "コピーしました。Cursor、Claude、または ChatGPT に貼り付けて、このセッションをコンテキストとして追加してください。",
+    "empty": "まだセッションがありません。新しくプッシュするか、チャットファイルをインポートしてください。",
+    "messageCount": "{{count}} 件のメッセージ",
+    "updated": "{{when}} に更新"
+  },
+  "chat": {
+    "pulling": "セッションをプル中…",
+    "pushed": "クラウドにプッシュしました",
+    "pulled": "クラウドからプルしました",
+    "copiedContext": "Cursor、Claude、ChatGPT 用にコピーしました",
+    "copiedUrl": "非公開チャット URL をコピーしました",
+    "copiedJson": "メッセージ JSON をコピーしました",
+    "exported": "JSON と HTML をエクスポートしました",
+    "copyUrl": "URL をコピー",
+    "pull": "プル",
+    "push": "プッシュ",
+    "keep": "キープ",
+    "removeKeep": "キープを解除",
+    "addToContext": "AI コンテキストに追加",
+    "merge": "マージ",
+    "copyJson": "JSON をコピー",
+    "export": "エクスポート",
+    "delete": "削除",
+    "deleteConfirm": "このセッションをクラウドから削除しますか？",
+    "backLibrary": "ライブラリに戻る",
+    "titleAria": "セッションのタイトル",
+    "model": "モデル",
+    "sourceModel": "元のモデル",
+    "more": "その他",
+    "sheetTitle": "セッション",
+    "you": "あなた",
+    "system": "システム",
+    "ai": "AI",
+    "encrypted": "このメッセージは暗号化されているため表示できません。",
+    "empty": "まだメッセージがありません。プロンプトを追加するか、会話をインポートしてください。"
+  },
+  "composer": {
+    "addKey": "キーを追加",
+    "modelFallback": "モデル",
+    "provider": "プロバイダー",
+    "model": "モデル",
+    "apiKey": "API キー（このブラウザにのみ保存）",
+    "baseUrl": "ベース URL",
+    "hint": "API キーはこのブラウザ内に留まり、次の返信を生成するときだけ送信されます。",
+    "placeholder": "メッセージ…",
+    "send": "送信",
+    "providers": {
+      "openai": "OpenAI",
+      "openrouter": "OpenRouter",
+      "xai": "xAI (Grok)",
+      "custom": "カスタム"
+    }
+  },
+  "copyUrl": {
+    "copy": "URL をコピー",
+    "copied": "URL をコピーしました",
+    "openChat": "チャットを開く",
+    "hint": "右側があなた、左側が AI。このリンクはパスワードと同じように扱ってください。"
+  },
+  "share": {
+    "fallbackTitle": "セッション",
+    "layout": "右側があなた · 左側が AI",
+    "openLibrary": "ライブラリで開く",
+    "loading": "チャットを読み込み中…"
+  },
+  "merge": {
+    "first": "1 つ目のセッション",
+    "second": "2 つ目のセッション",
+    "title": "マージ後のタイトル",
+    "submit": "新しいクラウドセッションにマージ"
+  },
+  "sidebar": {
+    "chats": "チャット"
+  },
+  "settings": {
+    "title": "任意の AI モデルを接続",
+    "intro": "個人用アクセストークンを作成し、Cursor または Claude で {{brand}} を MCP サーバーとして追加します。クライアントのチャットでこう尋ねてください。「{{brand}} のセッションをプルして、この会話のコンテキストとして追加して。」",
+    "profileHint": "表示名と優先クライアントは<profile>プロフィール</profile>にあります。",
+    "pullTitle": "セッションをクライアント AI にプルする",
+    "step1": "下で MCP を接続したあと、Cursor または Claude でこう言ってください。「{{brand}} のセッションを一覧して、[title] をこのチャットのコンテキストとして追加して。」",
+    "step2": "またはライブラリで<strong>AI コンテキストに追加</strong>をタップし、そのブロックを任意のモデルに貼り付けます。",
+    "step3": "モデルはその書き起こしを過去の履歴として扱い、最後のメッセージから続けるべきです。",
+    "tokensTitle": "アクセストークン",
+    "tokenName": "トークン名",
+    "createToken": "トークンを作成",
+    "copyToken": "今すぐこのトークンをコピーしてください。再表示されません。",
+    "revoked": "取り消済み",
+    "revoke": "取り消す",
+    "snippetTitle": "Cursor MCP スニペット",
+    "snippetHint": "{{brand}} リポジトリのルートから、これを Cursor の MCP 設定に貼り付けてください。args はこのリポジトリの mcp/src/index.ts を指すようにします。",
+    "copySnippet": "スニペットをコピー"
+  },
+  "profile": {
+    "account": "アカウント",
+    "fallbackName": "{{brand}} ユーザー",
+    "memberSince": "{{date}} からメンバー",
+    "stats": {
+      "sessions": "セッション",
+      "kept": "キープ",
+      "messages": "メッセージ",
+      "tokens": "MCP トークン"
+    },
+    "identityTitle": "プロフェッショナルな自己紹介",
+    "identityHint": "暗号化セッションをプッシュ、プル、継続するときに {{brand}} に表示されます。",
+    "displayName": "表示名",
+    "organization": "所属",
+    "orgPlaceholder": "スタジオ、チーム、または会社",
+    "headline": "肩書き",
+    "headlinePlaceholder": "スタッフエンジニア · AI ツール",
+    "about": "自己紹介",
+    "aboutPlaceholder": "{{brand}} の使い方——リサーチ、プロダクト、ローカルモデル…",
+    "client": "主な AI クライアント",
+    "model": "デフォルトモデル",
+    "modelPlaceholder": "gpt-4o、claude-sonnet、llama…",
+    "save": "プロフィールを保存",
+    "saved": "プロフィールを保存しました",
+    "passwordTitle": "パスワード",
+    "passwordHint": "{{email}} のパスワードを更新します。",
+    "newPassword": "新しいパスワード",
+    "confirm": "確認",
+    "updatePassword": "パスワードを更新",
+    "passwordUpdated": "パスワードを更新しました",
+    "mcpTokens": "MCP トークン",
+    "languageHint": "ボタン、メニュー、ヘルプテキストの言語を選びます。チャットの書き起こしは元の言語のままです。",
+    "clients": {
+      "cursor": "Cursor",
+      "claude": "Claude",
+      "chatgpt": "ChatGPT",
+      "local": "ローカル LLM",
+      "other": "その他"
+    }
+  },
+  "donate": {
+    "support": "{{brand}} を支援",
+    "ctaTitle": "あなたと 100 万人の人々がデータの自由と主導権を得られるよう、私たちの取り組みを支援してください。AI は人に仕える存在であるべきです。",
+    "ctaBody": "誤ったネットワークに資金を失わないよう、手順に従ってください。",
+    "ctaButton": "取り組みを支援する",
+    "steps": {
+      "read": "読む",
+      "network": "ネットワークを選ぶ",
+      "send": "送金"
+    },
+    "stepOf": "ステップ {{current}} / {{total}}",
+    "heroTitle": "あなたと 100 万人の人々がデータの自由と主導権を得られるよう、私たちの取り組みを支援してください。AI は人に仕える存在であるべきです。",
+    "heroWarn": "誤ったネットワークに資金を失わないよう、手順に従ってください。",
+    "heroBody": "暗号資産の寄付は Solana、Polygon、TRON のみ受け付けます。次の画面で先にネットワークを選び、対応するアドレスと QR コードを表示します。",
+    "continueNetwork": "ネットワーク選択へ進む",
+    "selectTitle": "ご希望のネットワークを選んでください。",
+    "wrongNetwork": "誤ったネットワークへ送金すると資金を失います。",
+    "accepts": "受付：{{value}}",
+    "useAddress": "{{network}} のアドレスを使う",
+    "sendOnly": "{{network}} でのみ送金",
+    "confirm": "{{accepts}} を {{network}} ネットワークで送金し、他のチェーンでは送金しないことを確認します。",
+    "revealHint": "上でネットワークを確認すると、対応する QR コードとアドレスが表示されます。",
+    "addressLabel": "{{network}} のアドレス",
+    "copyAddress": "アドレスをコピー",
+    "addressCopied": "アドレスをコピーしました",
+    "chooseDifferent": "別のネットワークを選ぶ",
+    "thanksKicker": "おめでとうございます",
+    "thanksTitle": "ありがとうございます",
+    "thanksBody": "ご支援に感謝します。あなたの支援は、あなたと 100 万人の人々がデータの自由と主導権を得る助けになります。AI は人に仕える存在であるべきです。",
+    "thanksSpark": "あなたは、より自由な AI の未来を支えました。",
+    "networks": {
+      "solana": {
+        "name": "Solana Network",
+        "accepts": "USDT または USDC",
+        "warning": "Solana 上で USDT または USDC のみ送金してください。他のネットワークでは資金を失います。",
+        "qrAlt": "Solana USDT または USDC 受取用 QR コード"
+      },
+      "polygon": {
+        "name": "Polygon Network",
+        "accepts": "USDT または USDC",
+        "warning": "Polygon 上で USDT または USDC のみ送金してください。他のネットワークでは資金を失います。",
+        "qrAlt": "Polygon USDT または USDC 受取用 QR コード"
+      },
+      "tron": {
+        "name": "TRON Network (TRC-20)",
+        "accepts": "USDT のみ",
+        "warning": "TRON 上で USDT (TRC-20) のみ送金してください。USDC や他チェーンのトークンは送らないでください。",
+        "qrAlt": "TRON USDT TRC-20 受取用 QR コード"
+      }
+    }
+  }
+}

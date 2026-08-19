@@ -9,12 +9,13 @@
 html,
 body,
 #root {
-  height: 100dvh;
-  overflow: hidden;
+  min-height: 100dvh;
+  background-color: var(--bg);
 }
 
 body {
   margin: 0;
+  overflow-x: hidden;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
   color: var(--text);
   background:
@@ -26,11 +27,59 @@ body {
 }
 
 button,
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
+a.rounded-full,
+a.rounded-2xl,
+a.rounded-xl,
+a.rounded-3xl,
+a.rounded-\[32px\] {
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.18s ease,
+    color 0.18s ease,
+    opacity 0.18s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  button:not(:disabled):hover,
+  input[type="button"]:not(:disabled):hover,
+  input[type="submit"]:not(:disabled):hover,
+  input[type="reset"]:not(:disabled):hover,
+  a.rounded-full:hover,
+  a.rounded-2xl:hover,
+  a.rounded-xl:hover,
+  a.rounded-3xl:hover,
+  a.rounded-\[32px\]:hover {
+    transform: translateY(-2px);
+  }
+
+  button:not(:disabled):active,
+  input[type="button"]:not(:disabled):active,
+  input[type="submit"]:not(:disabled):active,
+  input[type="reset"]:not(:disabled):active,
+  a.rounded-full:active,
+  a.rounded-2xl:active,
+  a.rounded-xl:active,
+  a.rounded-3xl:active,
+  a.rounded-\[32px\]:active {
+    transform: translateY(0);
+  }
+}
+
+button,
 input,
 textarea,
 select {
   font: inherit;
   touch-action: manipulation;
+}
+
+select,
+option {
+  color: var(--text);
+  background-color: #10162a;
 }
 
 .glass {
@@ -55,11 +104,15 @@ select {
 }
 
 .safe-top {
-  padding-top: max(8px, env(safe-area-inset-top));
+  padding-top: max(16px, env(safe-area-inset-top));
 }
 
 .tab-bar {
   padding-bottom: max(6px, env(safe-area-inset-bottom));
+}
+
+.app-bg {
+  background-color: var(--bg);
 }
 
 .sheet-up {

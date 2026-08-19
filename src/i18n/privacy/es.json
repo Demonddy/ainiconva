@@ -1,0 +1,150 @@
+{
+  "kicker": "Legal",
+  "title": "Política de privacidad",
+  "effective": "Vigente {{date}} · Última actualización {{date}}",
+  "officialNotice": "La versión en inglés es el texto legal oficial. Los demás idiomas se ofrecen por comodidad.",
+  "intro": "{{brand}} existe para que puedas mantener el control de tus conversaciones de IA: guardarlas en una biblioteca en la nube cifrada, exportarlas, compartirlas a propósito y continuarlas en el modelo que elijas. Esta política explica qué recopilamos, por qué y cómo puedes actuar al respecto. Describe el servicio tal como funciona hoy.",
+  "contents": "Índice",
+  "contentsAria": "Índice",
+  "sections": {
+    "who-we-are": "1. Quiénes somos",
+    "promise": "2. Lo que no haremos",
+    "collect": "3. Información que recopilamos",
+    "use": "4. Cómo usamos la información",
+    "encryption": "5. Cifrado y acceso",
+    "sharing": "6. Cuándo compartimos información",
+    "storage": "7. Cookies y almacenamiento local",
+    "retention": "8. Conservación",
+    "transfers": "9. Tratamiento internacional",
+    "rights": "10. Tus opciones y derechos",
+    "children": "11. Menores",
+    "security": "12. Seguridad",
+    "changes": "13. Cambios",
+    "contact": "14. Contacto"
+  },
+  "who": {
+    "p1": "{{brand}} («nosotros», «nos», «nuestro») opera los sitios web, las API y las herramientas del Model Context Protocol (MCP) de {{brand}} (el «Servicio»). {{brand}} es un servicio de software independiente. Esta política se aplica cuando creas una cuenta, almacenas sesiones, conectas un cliente de IA, abres un enlace para compartir, donas o usas el Servicio de cualquier otro modo.",
+    "p2": "Si usas {{brand}} dentro de Cursor, Claude u otro cliente, ese cliente tiene su propia política de privacidad. Este documento cubre solo {{brand}}."
+  },
+  "promise": {
+    "intro": "Estos compromisos coinciden con cómo está construido el producto:",
+    "items": [
+      "No vendemos tu información personal ni la compartimos con fines publicitarios.",
+      "No usamos las transcripciones de tus conversaciones para entrenar nuestros propios modelos. {{brand}} es una biblioteca, no un proveedor de modelos.",
+      "No ejecutamos redes publicitarias de terceros, píxeles de marketing ni rastreadores entre sitios en el Servicio.",
+      "No exigimos una tarjeta de crédito. Las donaciones opcionales las envías tú en blockchains públicas; no recopilamos números de tarjeta en la aplicación."
+    ]
+  },
+  "collect": {
+    "account": "Cuenta",
+    "accountP1": "Al registrarte, recopilamos tu dirección de correo y una contraseña. Las contraseñas las gestiona nuestro proveedor de autenticación (Supabase Auth) y se almacenan con hash, no en texto plano. Enviamos un correo de confirmación para que puedas activar la cuenta.",
+    "accountP2": "Si rellenas un perfil, guardamos los datos que elijas: nombre visible, titular, texto «acerca de», organización, cliente de IA preferido y nombre del modelo predeterminado. Estos campos son opcionales salvo el nombre visible.",
+    "sessions": "Sesiones y mensajes",
+    "sessionsIntro": "Para operar la biblioteca almacenamos:",
+    "sessionsItems": [
+      "Títulos de sesión, slugs, estado (por ejemplo, conservada o activa), plataforma de origen y nombres de modelo, resúmenes, enlaces de origen/fusión y marcas de tiempo",
+      "Rol del mensaje, secuencia, etiqueta opcional de modelo, marcas de tiempo y contenido del mensaje",
+      "Si marcaste una sesión como conservada"
+    ],
+    "sessionsEncrypt": "El cuerpo de los mensajes y los resúmenes de sesión se cifran en reposo antes de escribirse en la base de datos. Consulta <enc>Cifrado y acceso</enc>.",
+    "tokens": "Tokens de acceso",
+    "tokensP": "Si creas un token MCP, almacenamos su nombre, un prefijo corto, la hora de creación, la última vez que se usó y un hash del secreto. El token completo se muestra una vez al crearlo. Después no almacenamos el token en crudo.",
+    "continue": "Continuar un chat en la aplicación web",
+    "continueP": "Si continúas una sesión desde la aplicación web de {{brand}}, indicas un proveedor, un nombre de modelo y una API key. Esos valores se quedan en tu navegador (almacenamiento local). En cada petición de continuar, la clave y los mensajes recientes se envían a nuestra API para que podamos llamar al proveedor que elegiste. No guardamos tu API key en nuestra base de datos.",
+    "tech": "Datos técnicos y de seguridad",
+    "techItems": [
+      "Dirección IP usada con limitación de frecuencia cuando llamas a nuestra API",
+      "Información de sesión de autenticación en tu navegador para que permanezcas conectado",
+      "Registros operativos de nuestros proveedores de alojamiento y base de datos (Cloudflare y Supabase), que pueden incluir metadatos de la petición como ruta, estado y tiempos"
+    ],
+    "donations": "Donaciones",
+    "donationsP": "El flujo de donación muestra direcciones de red y códigos QR. La aplicación no recopila tu dirección de cartera, el hash de la transacción ni el importe. Las blockchains públicas son públicas; una transferencia que hagas puede verla cualquiera que inspeccione esa cadena.",
+    "notCollect": "Lo que no recopilamos",
+    "notCollectP": "No pedimos documento de identidad, tarjetas de pago, ubicación GPS precisa, contactos ni acceso al micrófono o la cámara. No usamos el Servicio para perfilarte con fines publicitarios."
+  },
+  "use": {
+    "intro": "Usamos la información anterior para:",
+    "items": [
+      "Crear y proteger tu cuenta, y enviar correos de la cuenta",
+      "Almacenar, recuperar, fusionar, conservar, exportar y mostrar tus sesiones",
+      "Cifrar y descifrar contenido para el acceso autorizado",
+      "Emitir, verificar y revocar tokens MCP",
+      "Crear enlaces de compartir privados cuando los pides",
+      "Reenviar peticiones de continuar el chat al proveedor de IA que elegiste",
+      "Prevenir abusos (límites de frecuencia, tokens no válidos, cargas excesivas)",
+      "Operar, depurar y proteger el Servicio"
+    ],
+    "basis": "Cuando la normativa de protección de datos exige una base jurídica, nos basamos en: la ejecución del contrato para prestar el Servicio que solicitaste; nuestros intereses legítimos en la seguridad y un funcionamiento fiable; y tus instrucciones cuando introduces datos opcionales del perfil o continúas un chat con un modelo de terceros."
+  },
+  "encryption": {
+    "p1": "El contenido de las conversaciones se cifra en reposo con una clave de datos por cuenta. Esa clave se envuelve con una clave maestra del servicio guardada en el entorno de nuestra base de datos. El cifrado ocurre al escribir; el descifrado ocurre en el servidor cuando una petición autorizada necesita el texto en claro — por ejemplo, cuando abres una sesión con la sesión iniciada, cuando MCP trae una sesión con tu token, o cuando alguien abre una URL de compartir que incluye el secreto.",
+    "p2": "Esto es cifrado a nivel de aplicación en reposo. No es cifrado de conocimiento cero. Personas o sistemas con acceso operativo a las claves del servicio podrían, en la práctica, descifrar contenido para ejecutar, mantener o restaurar el Servicio. Diseñamos el acceso para que otros usuarios no puedan leer tus sesiones adivinando un ID. Las URL de compartir requieren un secreto; trata ese enlace como una contraseña.",
+    "p3": "Los datos en tránsito entre tu navegador o cliente MCP y nuestro Servicio se protegen con TLS."
+  },
+  "sharing": {
+    "youChoose": "Tú eliges compartir",
+    "shareLinksTitle": "Enlaces de compartir privados.",
+    "shareLinks": "Cualquiera que tenga la URL completa, incluido el secreto, puede leer esa sesión. No podemos recuperar un secreto que hayas publicado en público.",
+    "mcpTitle": "MCP y «añadir al contexto».",
+    "mcp": "Cuando traes una sesión a Cursor, Claude, ChatGPT u otro cliente, ese cliente y su proveedor de modelo reciben la transcripción que pediste.",
+    "continueTitle": "Continuar en la aplicación web.",
+    "continue": "Enviamos el prompt y los mensajes anteriores a OpenAI, OpenRouter, xAI o el endpoint HTTPS personalizado que configuraste, usando tu clave. Esos proveedores tratan el contenido según sus propias condiciones.",
+    "exportsTitle": "Exportaciones.",
+    "exports": "Los archivos que descargas (por ejemplo .ainiconva.html o .ainiconva.json) dejan de estar bajo nuestro control una vez están en tu dispositivo.",
+    "processors": "Encargados del tratamiento que nos ayudan a operar {{brand}}",
+    "supabaseTitle": "Supabase.",
+    "supabase": "Autenticación, almacenamiento en Postgres, funciones de cifrado y la API de MCP (Edge Functions), incluido el correo transaccional de la cuenta.",
+    "cloudflareTitle": "Cloudflare.",
+    "cloudflare": "Alojamiento, entrega de contenido y registros de peticiones del Worker usados para operar el sitio.",
+    "processorsP": "Estos proveedores tratan datos siguiendo nuestras instrucciones para prestar el Servicio. Pueden almacenar datos en Estados Unidos y en otros países donde operan.",
+    "legal": "Legal y seguridad",
+    "legalP": "Podemos divulgar información si lo exige la ley, para proteger el Servicio o a los usuarios frente a fraude o abuso, o en relación con una fusión, adquisición u operación similar, en cuyo caso esta política seguiría aplicándose o se te notificaría una política sucesora.",
+    "noSell": "No vendemos información personal."
+  },
+  "storage": {
+    "intro": "{{brand}} es una aplicación web. Usamos el almacenamiento del navegador necesario para ejecutarla:",
+    "sessionTitle": "Sesión de inicio de sesión.",
+    "session": "Supabase Auth persiste tu sesión en el navegador (normalmente en el almacenamiento local) y la renueva para que no tengas que iniciar sesión en cada visita.",
+    "prefsTitle": "Preferencias de IA.",
+    "prefs": "El proveedor, el modelo, la URL personalizada opcional y la API key se almacenan localmente en tu dispositivo bajo una clave como ainiconva:ai-preferences. Borrar los datos del sitio los elimina. Cualquiera con acceso a ese navegador puede leer una clave almacenada.",
+    "outro": "No establecemos cookies publicitarias ni usamos un banner de cookies para cookies de marketing opcionales porque no las usamos. Puedes cerrar sesión, revocar tokens y borrar los datos del navegador en cualquier momento."
+  },
+  "retention": {
+    "items": [
+      "La cuenta, el perfil, las sesiones, los mensajes y las marcas de conservación se mantienen hasta que elimines la sesión correspondiente o eliminemos la cuenta a tu petición.",
+      "Puedes eliminar sesiones individuales en la biblioteca. Las sesiones eliminadas se quitan del Servicio; las copias de seguridad y los registros pueden persistir durante un periodo operativo limitado.",
+      "Los tokens de acceso revocados permanecen como registros revocados para que el secreto no pueda reutilizarse.",
+      "Los registros de limitación de frecuencia son de corta duración.",
+      "Los registros de infraestructura se conservan según los valores predeterminados de Cloudflare y Supabase, solo el tiempo necesario para la seguridad y la fiabilidad."
+    ]
+  },
+  "transfers": {
+    "p1": "{{brand}} puede usarse desde cualquier lugar. Nuestros encargados del tratamiento (incluidos Supabase y Cloudflare) pueden tratar información personal en Estados Unidos y otras jurisdicciones. Si accedes al Servicio desde el Espacio Económico Europeo, el Reino Unido u regiones similares, tu información puede transferirse a países que no tienen las mismas leyes de protección de datos que tu país. Nos basamos en las salvaguardas que ofrecen esos proveedores para tales transferencias, como las cláusulas contractuales tipo cuando procedan."
+  },
+  "rights": {
+    "intro": "Puedes:",
+    "items": [
+      "Acceder y actualizar los datos del perfil en Perfil",
+      "Exportar sesiones como archivos portátiles desde la vista de una sesión",
+      "Eliminar las sesiones que ya no quieras almacenar",
+      "Revocar tokens MCP en Conectar",
+      "Cambiar tu contraseña y cerrar sesión",
+      "Borrar las preferencias locales de IA borrando los datos del sitio en el navegador"
+    ],
+    "p2": "Según dónde vivas, también puedes tener derechos a acceder, corregir, eliminar o exportar información personal, a oponerte o limitar determinados tratamientos, y a presentar una reclamación ante una autoridad de control. Los residentes de California pueden tener derechos a conocer, eliminar y optar por no vender ni compartir información personal. No vendemos ni compartimos información personal en el sentido de la CCPA/CPRA, y no usamos información personal sensible con fines publicitarios.",
+    "p3": "Para solicitar la eliminación de la cuenta o una copia de los datos personales que conservamos, usa los datos de contacto de abajo. Tendremos que verificar que la petición procede del titular de la cuenta. Podemos conservar registros limitados cuando la ley lo exija (por ejemplo, para demostrar que se revocó un token)."
+  },
+  "children": {
+    "p1": "{{brand}} no está dirigido a menores de 16 años y no recopilamos a sabiendas su información personal. Si crees que un menor ha creado una cuenta, contáctanos y la eliminaremos."
+  },
+  "security": {
+    "p1": "Protegemos el Servicio con TLS en tránsito, cifrado en reposo del contenido de los mensajes, controles de acceso a nivel de fila para que los usuarios no puedan leer las bibliotecas ajenas, tokens de acceso con hash, secretos en los enlaces para compartir, límites de tamaño de las peticiones y limitación de frecuencia. Ningún método de transmisión o almacenamiento es perfectamente seguro. Tú ayudas a proteger tu cuenta eligiendo una contraseña sólida, manteniendo privados los tokens MCP y tratando las URL de compartir como secretos."
+  },
+  "changes": {
+    "p1": "Si cambiamos esta política de forma sustancial, actualizaremos esta página y la fecha de «Última actualización». Seguir usando el Servicio después de la actualización implica que aceptas la política revisada. En cambios significativos que afecten a tus derechos, daremos un aviso adicional cuando sea razonablemente posible, como un aviso en la aplicación o un correo a la dirección de tu cuenta."
+  },
+  "contact": {
+    "p1": "Preguntas de privacidad, solicitudes de acceso y de eliminación: abre una issue en el repositorio de código de {{brand}} y titúlala de forma que podamos ver que es una solicitud de privacidad.",
+    "p3": "Si más adelante publicamos un correo dedicado a privacidad, lo indicaremos aquí. Hasta entonces, GitHub es el canal oficial."
+  }
+}

@@ -1,15 +1,18 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Check, Copy, HeartHandshake, PartyPopper, ShieldAlert, Sparkles } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../hooks/useAuth";
+import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import { LegalLinks } from "../components/LegalLinks";
+import { BRAND } from "../i18n/brand";
 import {
   DONATION_NETWORKS,
   getDonationNetwork,
   type DonationNetworkId,
 } from "../lib/donations";
 
-const steps = ["Read", "Choose network", "Send"] as const;
+const stepKeys = ["donate.steps.read", "donate.steps.network", "donate.steps.send"] as const;
 
 const burstDots = [
   { top: "8%", left: "12%", background: "#7dd3fc", delay: "0s" },
@@ -22,6 +25,7 @@ const burstDots = [
 ];
 
 export function DonatePage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
@@ -32,6 +36,7 @@ export function DonatePage() {
 
   const network = getDonationNetwork(networkId);
   const backTo = user ? "/library" : "/";
+  const backLabel = user ? t("common.backLibrary") : t("common.backHome");
 
   async function copyAddress() {
     if (!network) return;
@@ -59,23 +64,26 @@ export function DonatePage() {
             onClick={exitStepThree}
           >
             <ArrowLeft className="h-4 w-4" />
-            {user ? "Back to library" : "Back home"}
+            {backLabel}
           </button>
         ) : (
           <Link className="glass inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm" to={backTo}>
             <ArrowLeft className="h-4 w-4" />
-            {user ? "Back to library" : "Back home"}
+            {backLabel}
           </Link>
         )}
-        <span className="text-sm font-semibold tracking-tight">Ainiconva</span>
+        <div className="flex items-center gap-2">
+          <LanguageSwitcher compact />
+          <span className="text-sm font-semibold tracking-tight">{BRAND}</span>
+        </div>
       </header>
 
       <div className="mb-6 flex items-center gap-2">
-        {steps.map((label, index) => {
+        {stepKeys.map((key, index) => {
           const done = index < step;
           const active = index === step;
           return (
-            <div key={label} className="flex min-w-0 flex-1 items-center gap-2">
+            <div key={key} className="flex min-w-0 flex-1 items-center gap-2">
               <div
                 className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-semibold ${
                   done ? "bg-emerald-400/25 text-emerald-100" : active ? "glass-strong" : "bg-white/10 text-white/50"
@@ -84,9 +92,9 @@ export function DonatePage() {
                 {done ? <Check className="h-4 w-4" /> : index + 1}
               </div>
               <span className={`hidden truncate text-xs sm:inline ${active ? "text-white" : "text-white/50"}`}>
-                {label}
+                {t(key)}
               </span>
-              {index < steps.length - 1 ? <span className="h-px flex-1 bg-white/15" /> : null}
+              {index < stepKeys.length - 1 ? <span className="h-px flex-1 bg-white/15" /> : null}
             </div>
           );
         })}
@@ -94,36 +102,30 @@ export function DonatePage() {
 
       {step === 0 ? (
         <section className="glass space-y-4 rounded-[32px] p-6">
-          <p className="text-xs uppercase tracking-[0.16em] text-white/50">Step 1 of 3</p>
+          <p className="text-xs uppercase tracking-[0.16em] text-white/50">{t("donate.stepOf", { current: 1, total: 3 })}</p>
           <h1 className="flex items-start gap-3 text-2xl font-semibold tracking-tight sm:text-3xl">
             <HeartHandshake className="mt-1 h-7 w-7 shrink-0 text-rose-200" />
-            Fund our initiative to help you and a million others to gain freedom and control on
-            their data. Als must serve only.
+            {t("donate.heroTitle")}
           </h1>
-          <p className="rounded-2xl bg-amber-400/12 px-4 py-3 text-sm text-amber-50">
-            Kindly follow the steps so we don&apos;t lose the fund to the wrong network.
-          </p>
-          <p className="text-sm text-white/70">
-            Crypto donations are accepted on Solana, Polygon, and TRON only. The next screens make
-            you pick the network first, then show the matching address and QR code.
-          </p>
+          <p className="rounded-2xl bg-amber-400/12 px-4 py-3 text-sm text-amber-50">{t("donate.heroWarn")}</p>
+          <p className="text-sm text-white/70">{t("donate.heroBody")}</p>
           <button
             className="glass-strong rounded-full px-5 py-3 text-sm font-medium"
             type="button"
             onClick={() => setStep(1)}
           >
-            Continue to network selection
+            {t("donate.continueNetwork")}
           </button>
         </section>
       ) : null}
 
       {step === 1 ? (
         <section className="glass space-y-4 rounded-[32px] p-6">
-          <p className="text-xs uppercase tracking-[0.16em] text-white/50">Step 2 of 3</p>
-          <h1 className="text-2xl font-semibold tracking-tight">Please select your preferred network.</h1>
+          <p className="text-xs uppercase tracking-[0.16em] text-white/50">{t("donate.stepOf", { current: 2, total: 3 })}</p>
+          <h1 className="text-2xl font-semibold tracking-tight">{t("donate.selectTitle")}</h1>
           <p className="flex items-start gap-2 text-sm text-rose-100">
             <ShieldAlert className="mt-0.5 h-4 w-4" />
-            Sending to the wrong network will result in lost funds.
+            {t("donate.wrongNetwork")}
           </p>
           <div className="grid gap-3">
             {DONATION_NETWORKS.map((item) => {
@@ -131,7 +133,7 @@ export function DonatePage() {
               return (
                 <button
                   key={item.id}
-                  className={`rounded-3xl border px-4 py-4 text-left transition ${
+                  className={`rounded-3xl border px-4 py-4 text-start transition ${
                     selected
                       ? "border-white/50 bg-white/16"
                       : "border-white/15 bg-white/6 hover:bg-white/10"
@@ -142,15 +144,17 @@ export function DonatePage() {
                     setConfirmed(false);
                   }}
                 >
-                  <span className="block text-base font-medium">{item.name}</span>
-                  <span className="mt-1 block text-sm text-white/65">Accepts: {item.accepts}</span>
+                  <span className="block text-base font-medium">{t(`donate.networks.${item.id}.name`)}</span>
+                  <span className="mt-1 block text-sm text-white/65">
+                    {t("donate.accepts", { value: t(`donate.networks.${item.id}.accepts`) })}
+                  </span>
                 </button>
               );
             })}
           </div>
           <div className="flex flex-wrap gap-2">
             <button className="glass rounded-full px-4 py-2.5 text-sm" type="button" onClick={() => setStep(0)}>
-              Back
+              {t("common.back")}
             </button>
             <button
               className="glass-strong rounded-full px-5 py-2.5 text-sm font-medium disabled:opacity-50"
@@ -158,7 +162,7 @@ export function DonatePage() {
               type="button"
               onClick={() => setStep(2)}
             >
-              Use {network?.shortName ?? "selected"} address
+              {t("donate.useAddress", { network: network?.shortName ?? t("common.select") })}
             </button>
           </div>
         </section>
@@ -166,12 +170,16 @@ export function DonatePage() {
 
       {step === 2 && network ? (
         <section className="glass space-y-4 rounded-[32px] p-6">
-          <p className="text-xs uppercase tracking-[0.16em] text-white/50">Step 3 of 3 · {network.name}</p>
-          <h1 className="text-2xl font-semibold tracking-tight">Send on {network.shortName} only</h1>
-          <p className="text-sm text-white/70">
-            Accepts: <strong className="text-white">{network.accepts}</strong>
+          <p className="text-xs uppercase tracking-[0.16em] text-white/50">
+            {t("donate.stepOf", { current: 3, total: 3 })} · {t(`donate.networks.${network.id}.name`)}
           </p>
-          <p className="rounded-2xl bg-rose-400/12 px-4 py-3 text-sm text-rose-50">{network.warning}</p>
+          <h1 className="text-2xl font-semibold tracking-tight">{t("donate.sendOnly", { network: network.shortName })}</h1>
+          <p className="text-sm text-white/70">
+            {t("donate.accepts", { value: t(`donate.networks.${network.id}.accepts`) })}
+          </p>
+          <p className="rounded-2xl bg-rose-400/12 px-4 py-3 text-sm text-rose-50">
+            {t(`donate.networks.${network.id}.warning`)}
+          </p>
 
           <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-white/8 px-4 py-3 text-sm">
             <input
@@ -181,19 +189,21 @@ export function DonatePage() {
               onChange={(event) => setConfirmed(event.target.checked)}
             />
             <span>
-              I confirm I will send {network.accepts} on the {network.shortName} network, not any
-              other chain.
+              {t("donate.confirm", {
+                accepts: t(`donate.networks.${network.id}.accepts`),
+                network: network.shortName,
+              })}
             </span>
           </label>
 
           {confirmed ? (
             <div className="space-y-4">
               <div className="mx-auto max-w-xs overflow-hidden rounded-3xl bg-black/30 p-2">
-                <img alt={network.qrAlt} className="block w-full rounded-2xl" src={network.qrSrc} />
+                <img alt={t(`donate.networks.${network.id}.qrAlt`)} className="block w-full rounded-2xl" src={network.qrSrc} />
               </div>
               <div>
                 <p className="text-xs uppercase tracking-[0.14em] text-white/50">
-                  {network.shortName} address
+                  {t("donate.addressLabel", { network: network.shortName })}
                 </p>
                 <p className="mt-2 break-all font-mono text-sm text-sky-100">{network.address}</p>
                 <button
@@ -202,14 +212,12 @@ export function DonatePage() {
                   onClick={() => void copyAddress()}
                 >
                   <Copy className="h-4 w-4" />
-                  {copied ? "Address copied" : "Copy address"}
+                  {copied ? t("donate.addressCopied") : t("donate.copyAddress")}
                 </button>
               </div>
             </div>
           ) : (
-            <p className="text-sm text-white/55">
-              Confirm the network above to reveal the matching QR code and address.
-            </p>
+            <p className="text-sm text-white/55">{t("donate.revealHint")}</p>
           )}
 
           <div className="flex flex-wrap gap-2">
@@ -221,14 +229,14 @@ export function DonatePage() {
                 setStep(1);
               }}
             >
-              Choose a different network
+              {t("donate.chooseDifferent")}
             </button>
             <button
               className="glass-strong rounded-full px-5 py-2.5 text-sm font-medium"
               type="button"
               onClick={exitStepThree}
             >
-              Done
+              {t("common.done")}
             </button>
           </div>
         </section>
@@ -255,22 +263,19 @@ export function DonatePage() {
             <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-emerald-300/20 text-emerald-100">
               <PartyPopper className="h-8 w-8" />
             </div>
-            <p className="text-xs uppercase tracking-[0.2em] text-emerald-100/80">Congratulations</p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight">Thank you</h2>
-            <p className="mt-3 text-sm leading-relaxed text-white/75">
-              We appreciate you. Your support helps you and a million others gain freedom and
-              control of their data. Als must serve only.
-            </p>
+            <p className="text-xs uppercase tracking-[0.2em] text-emerald-100/80">{t("donate.thanksKicker")}</p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight">{t("donate.thanksTitle")}</h2>
+            <p className="mt-3 text-sm leading-relaxed text-white/75">{t("donate.thanksBody")}</p>
             <p className="mt-3 inline-flex items-center gap-1 text-sm text-amber-100">
               <Sparkles className="h-4 w-4" />
-              You just backed a freer AI future.
+              {t("donate.thanksSpark")}
             </p>
             <button
               className="glass-strong mt-6 w-full rounded-full px-5 py-3 text-sm font-medium"
               type="button"
               onClick={finishThanks}
             >
-              Continue
+              {t("common.continue")}
             </button>
           </div>
         </div>

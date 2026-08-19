@@ -1,0 +1,150 @@
+{
+  "kicker": "Rechtliches",
+  "title": "Datenschutzerklärung",
+  "effective": "Gültig ab {{date}} · Zuletzt aktualisiert {{date}}",
+  "officialNotice": "Die englische Fassung ist der verbindliche Rechtstext. Andere Sprachen dienen der Orientierung.",
+  "intro": "{{brand}} gibt es, damit du KI-Gespräche unter deiner Kontrolle behältst: sie in einer verschlüsselten Cloud-Bibliothek speichern, exportieren, gezielt teilen und im Modell deiner Wahl fortsetzen. Diese Erklärung beschreibt, was wir erheben, warum, und welche Möglichkeiten du hast. Sie beschreibt den Dienst so, wie er heute funktioniert.",
+  "contents": "Inhalt",
+  "contentsAria": "Inhalt",
+  "sections": {
+    "who-we-are": "1. Wer wir sind",
+    "promise": "2. Was wir nicht tun",
+    "collect": "3. Welche Informationen wir erheben",
+    "use": "4. Wie wir Informationen verwenden",
+    "encryption": "5. Verschlüsselung und Zugriff",
+    "sharing": "6. Wann wir Informationen weitergeben",
+    "storage": "7. Cookies und lokaler Speicher",
+    "retention": "8. Aufbewahrung",
+    "transfers": "9. Internationale Verarbeitung",
+    "rights": "10. Deine Wahlmöglichkeiten und Rechte",
+    "children": "11. Kinder",
+    "security": "12. Sicherheit",
+    "changes": "13. Änderungen",
+    "contact": "14. Kontakt"
+  },
+  "who": {
+    "p1": "{{brand}} („wir“, „uns“, „unser“) betreibt die Websites, APIs und Model-Context-Protocol-(MCP)-Werkzeuge von {{brand}} (der „Dienst“). {{brand}} ist ein unabhängiger Softwaredienst. Diese Erklärung gilt, wenn du ein Konto erstellst, Sitzungen speicherst, einen KI-Client verbindest, einen Freigabelink öffnest, spendest oder den Dienst anderweitig nutzt.",
+    "p2": "Wenn du {{brand}} in Cursor, Claude oder einem anderen Client verwendest, gilt dessen eigene Datenschutzerklärung. Dieses Dokument betrifft nur {{brand}}."
+  },
+  "promise": {
+    "intro": "Diese Zusagen entsprechen der Art, wie das Produkt gebaut ist:",
+    "items": [
+      "Wir verkaufen deine personenbezogenen Daten nicht und geben sie nicht für Werbung weiter.",
+      "Wir nutzen deine Gesprächstranskripte nicht, um eigene Modelle zu trainieren. {{brand}} ist eine Bibliothek, kein Modellanbieter.",
+      "Wir betreiben im Dienst keine Werbenetze Dritter, Marketing-Pixel oder seitenübergreifende Tracker.",
+      "Wir verlangen keine Kreditkarte. Optionale Spenden sendest du selbst über öffentliche Blockchains; wir erfassen in der App keine Kartennummern."
+    ]
+  },
+  "collect": {
+    "account": "Konto",
+    "accountP1": "Bei der Registrierung erheben wir deine E-Mail-Adresse und ein Passwort. Passwörter werden von unserem Authentifizierungsanbieter (Supabase Auth) verarbeitet und gehasht gespeichert, nicht im Klartext. Wir senden eine Bestätigungs-E-Mail, damit du das Konto aktivieren kannst.",
+    "accountP2": "Wenn du ein Profil ausfüllst, speichern wir die Angaben, die du wählst: Anzeigename, Kurzbeschreibung, Über-mich-Text, Organisation, bevorzugter KI-Client und Standard-Modellname. Diese Felder sind optional, außer dem Anzeigenamen.",
+    "sessions": "Sitzungen und Nachrichten",
+    "sessionsIntro": "Um die Bibliothek zu betreiben, speichern wir:",
+    "sessionsItems": [
+      "Sitzungstitel, Slugs, Status (z. B. behalten oder aktiv), Quellplattform und Modellnamen, Zusammenfassungen, Eltern-/Merge-Verknüpfungen und Zeitstempel",
+      "Nachrichtenrolle, Reihenfolge, optionales Modell-Label, Zeitstempel und Nachrichteninhalt",
+      "Ob du eine Sitzung als behalten markiert hast"
+    ],
+    "sessionsEncrypt": "Nachrichtentexte und Sitzungszusammenfassungen werden vor dem Schreiben in die Datenbank im Ruhezustand verschlüsselt. Siehe <enc>Verschlüsselung und Zugriff</enc>.",
+    "tokens": "Zugriffstokens",
+    "tokensP": "Wenn du ein MCP-Token erstellst, speichern wir seinen Namen, ein kurzes Präfix, Erstellungszeit, letzte Nutzung und einen Hash des Geheimnisses. Das vollständige Token wird einmal bei der Erstellung angezeigt. Danach speichern wir das Roh-Token nicht.",
+    "continue": "Einen Chat in der Web-App fortsetzen",
+    "continueP": "Wenn du eine Sitzung in der {{brand}}-Web-App fortsetzt, gibst du einen Anbieter, einen Modellnamen und einen API key an. Diese Werte bleiben in deinem Browser (lokaler Speicher). Bei jeder Fortsetzungsanfrage werden der Schlüssel und die letzten Nachrichten an unsere API gesendet, damit wir den gewählten Anbieter aufrufen können. Wir speichern deinen API key nicht in unserer Datenbank.",
+    "tech": "Technische und Sicherheitsdaten",
+    "techItems": [
+      "IP-Adresse, die bei Aufrufen unserer API mit Ratenbegrenzung verwendet wird",
+      "Auth-Sitzungsinformationen in deinem Browser, damit du angemeldet bleibst",
+      "Betriebsprotokolle unserer Hosting- und Datenbankanbieter (Cloudflare und Supabase), die Anfragemetadaten wie Pfad, Status und Zeitangaben enthalten können"
+    ],
+    "donations": "Spenden",
+    "donationsP": "Der Spendenablauf zeigt Netzwerkadressen und QR-Codes. Die App erfasst weder deine Wallet-Adresse noch den Transaktions-Hash oder den Spendenbetrag. Öffentliche Blockchains sind öffentlich; eine von dir getätigte Überweisung kann jeder sehen, der diese Chain prüft.",
+    "notCollect": "Was wir nicht erheben",
+    "notCollectP": "Wir fragen nicht nach Ausweis, Zahlungskarten, genauer GPS-Position, Kontakten oder Mikrofon- bzw. Kamerazugriff. Wir nutzen den Dienst nicht, um dich für Werbung zu profilieren."
+  },
+  "use": {
+    "intro": "Wir verwenden die oben genannten Informationen, um:",
+    "items": [
+      "Dein Konto zu erstellen und zu sichern sowie Konto-E-Mails zu senden",
+      "Deine Sitzungen zu speichern, abzurufen, zusammenzuführen, zu behalten, zu exportieren und anzuzeigen",
+      "Inhalte für autorisierten Zugriff zu ver- und entschlüsseln",
+      "MCP-Tokens auszustellen, zu prüfen und zu widerrufen",
+      "Private Freigabelinks zu erstellen, wenn du sie anforderst",
+      "Fortsetzungsanfragen an den von dir gewählten KI-Anbieter weiterzuleiten",
+      "Missbrauch zu verhindern (Ratenlimits, ungültige Tokens, zu große Nutzlasten)",
+      "Den Dienst zu betreiben, zu debuggen und zu schützen"
+    ],
+    "basis": "Soweit das Datenschutzrecht eine Rechtsgrundlage verlangt, stützen wir uns auf: Vertragserfüllung zur Bereitstellung des von dir angeforderten Dienstes; unsere berechtigten Interessen an Sicherheit und zuverlässigem Betrieb; sowie deine Anweisungen, wenn du optionale Profildaten eingibst oder einen Chat mit einem Drittanbieter-Modell fortsetzt."
+  },
+  "encryption": {
+    "p1": "Gesprächsinhalte werden im Ruhezustand mit einem datensatzbezogenen Schlüssel pro Konto verschlüsselt. Dieser Schlüssel wird mit einem Dienst-Masterschlüssel umhüllt, der in unserer Datenbankumgebung liegt. Die Verschlüsselung erfolgt beim Schreiben; die Entschlüsselung erfolgt auf dem Server, wenn eine autorisierte Anfrage den Klartext braucht — zum Beispiel, wenn du angemeldet eine Sitzung öffnest, wenn MCP eine Sitzung mit deinem Token abruft, oder wenn jemand eine Freigabe-URL mit dem Geheimnis öffnet.",
+    "p2": "Das ist anwendungsbezogene Verschlüsselung im Ruhezustand. Es ist keine Zero-Knowledge-Verschlüsselung. Personen oder Systeme mit operativem Zugriff auf die Dienstschlüssel könnten Inhalte technisch entschlüsseln, um den Dienst zu betreiben, zu warten oder wiederherzustellen. Wir gestalten den Zugriff so, dass andere Nutzer deine Sitzungen nicht durch Raten einer ID lesen können. Freigabe-URLs erfordern ein Geheimnis; behandle diesen Link wie ein Passwort.",
+    "p3": "Daten auf dem Weg zwischen deinem Browser oder MCP-Client und unserem Dienst werden mit TLS geschützt."
+  },
+  "sharing": {
+    "youChoose": "Du entscheidest dich zu teilen",
+    "shareLinksTitle": "Private Freigabelinks.",
+    "shareLinks": "Jeder, der die vollständige URL einschließlich des Geheimnisses hat, kann diese Sitzung lesen. Wir können ein öffentlich gepostetes Geheimnis nicht zurückholen.",
+    "mcpTitle": "MCP und „Zum Kontext hinzufügen“.",
+    "mcp": "Wenn du eine Sitzung in Cursor, Claude, ChatGPT oder einen anderen Client ziehst, erhalten dieser Client und sein Modellanbieter das angeforderte Transkript.",
+    "continueTitle": "In der Web-App fortsetzen.",
+    "continue": "Wir senden den Prompt und frühere Nachrichten mit deinem Schlüssel an OpenAI, OpenRouter, xAI oder den von dir konfigurierten eigenen HTTPS-Endpunkt. Diese Anbieter verarbeiten die Inhalte nach ihren eigenen Bedingungen.",
+    "exportsTitle": "Exporte.",
+    "exports": "Dateien, die du herunterlädst (z. B. .ainiconva.html oder .ainiconva.json), verlassen unsere Kontrolle, sobald sie auf deinem Gerät sind.",
+    "processors": "Auftragsverarbeiter, die uns beim Betrieb von {{brand}} helfen",
+    "supabaseTitle": "Supabase.",
+    "supabase": "Authentifizierung, Postgres-Speicher, Verschlüsselungsfunktionen und die MCP-API (Edge Functions), einschließlich transaktionaler Konto-E-Mails.",
+    "cloudflareTitle": "Cloudflare.",
+    "cloudflare": "Hosting, Content Delivery und Worker-Anfrageprotokolle zum Betrieb der Website.",
+    "processorsP": "Diese Anbieter verarbeiten Daten nach unseren Weisungen, um den Dienst bereitzustellen. Sie können Daten in den Vereinigten Staaten und in anderen Ländern speichern, in denen sie tätig sind.",
+    "legal": "Recht und Sicherheit",
+    "legalP": "Wir können Informationen offenlegen, wenn das Gesetz es verlangt, um den Dienst oder Nutzer vor Betrug oder Missbrauch zu schützen, oder im Zusammenhang mit einer Fusion, Übernahme oder ähnlichen Transaktion; in diesem Fall gilt diese Erklärung weiter oder du wirst über eine Nachfolgeerklärung informiert.",
+    "noSell": "Wir verkaufen keine personenbezogenen Daten."
+  },
+  "storage": {
+    "intro": "{{brand}} ist eine Webanwendung. Wir nutzen den Browserspeicher, der für den Betrieb nötig ist:",
+    "sessionTitle": "Anmeldesitzung.",
+    "session": "Supabase Auth speichert deine Sitzung im Browser (in der Regel im lokalen Speicher) und erneuert sie, damit du dich nicht bei jedem Besuch neu anmelden musst.",
+    "prefsTitle": "KI-Einstellungen.",
+    "prefs": "Anbieter, Modell, optionale eigene URL und API key werden lokal auf deinem Gerät unter einem Schlüssel wie ainiconva:ai-preferences gespeichert. Das Löschen der Website-Daten entfernt sie. Jeder mit Zugriff auf diesen Browser kann einen gespeicherten Schlüssel lesen.",
+    "outro": "Wir setzen keine Werbe-Cookies und verwenden kein Cookie-Banner für optionale Marketing-Cookies, weil wir sie nicht nutzen. Du kannst dich jederzeit abmelden, Tokens widerrufen und Browserdaten löschen."
+  },
+  "retention": {
+    "items": [
+      "Konto, Profil, Sitzungen, Nachrichten und Behalten-Markierungen bleiben, bis du die betreffende Sitzung löschst oder wir das Konto auf deine Anfrage löschen.",
+      "Du kannst einzelne Sitzungen in der Bibliothek löschen. Gelöschte Sitzungen werden aus dem Dienst entfernt; Backups und Protokolle können für einen begrenzten Betriebszeitraum bestehen bleiben.",
+      "Widerrufene Zugriffstokens bleiben als widerrufene Einträge bestehen, damit das Geheimnis nicht erneut verwendet werden kann.",
+      "Ratenlimit-Einträge sind kurzlebig.",
+      "Infrastrukturprotokolle werden gemäß den Vorgaben von Cloudflare und Supabase nur so lange aufbewahrt, wie es für Sicherheit und Zuverlässigkeit nötig ist."
+    ]
+  },
+  "transfers": {
+    "p1": "{{brand}} kann von überall genutzt werden. Unsere Auftragsverarbeiter (einschließlich Supabase und Cloudflare) können personenbezogene Daten in den Vereinigten Staaten und anderen Rechtsordnungen verarbeiten. Wenn du den Dienst aus dem Europäischen Wirtschaftsraum, dem Vereinigten Königreich oder ähnlichen Regionen aufrufst, können deine Daten in Länder übertragen werden, die nicht dieselben Datenschutzgesetze haben wie dein Heimatland. Wir stützen uns auf die von diesen Anbietern für solche Übermittlungen angebotenen Schutzmaßnahmen, etwa Standardvertragsklauseln, soweit sie gelten."
+  },
+  "rights": {
+    "intro": "Du kannst:",
+    "items": [
+      "Profildetails unter Profil einsehen und aktualisieren",
+      "Sitzungen als portable Dateien aus einer Sitzungsansicht exportieren",
+      "Sitzungen löschen, die du nicht mehr speichern möchtest",
+      "MCP-Tokens unter Verbinden widerrufen",
+      "Dein Passwort ändern und dich abmelden",
+      "Lokale KI-Einstellungen löschen, indem du Website-Daten im Browser löschst"
+    ],
+    "p2": "Je nach Wohnort kannst du außerdem Rechte haben, personenbezogene Daten einzusehen, zu berichtigen, zu löschen oder zu exportieren, bestimmter Verarbeitung zu widersprechen oder sie einzuschränken und eine Beschwerde bei einer Aufsichtsbehörde einzureichen. Einwohner Kaliforniens können Rechte auf Auskunft, Löschung und Widerspruch gegen Verkauf oder Weitergabe personenbezogener Daten haben. Wir verkaufen oder teilen personenbezogene Daten nicht im Sinne der CCPA/CPRA und nutzen keine sensiblen personenbezogenen Daten für Werbung.",
+    "p3": "Um die Kontolöschung oder eine Kopie der bei uns gespeicherten personenbezogenen Daten zu verlangen, nutze die Kontaktdaten unten. Wir müssen prüfen, dass die Anfrage vom Kontoinhaber stammt. Wir können begrenzte Aufzeichnungen behalten, soweit das Gesetz es verlangt (z. B. um zu belegen, dass ein Token widerrufen wurde)."
+  },
+  "children": {
+    "p1": "{{brand}} richtet sich nicht an Kinder unter 16 Jahren, und wir erheben wissentlich keine personenbezogenen Daten von ihnen. Wenn du glaubst, dass ein Kind ein Konto erstellt hat, kontaktiere uns, und wir löschen es."
+  },
+  "security": {
+    "p1": "Wir schützen den Dienst mit TLS bei der Übertragung, Verschlüsselung im Ruhezustand für Nachrichteninhalte, zeilenbezogenen Zugriffskontrollen, damit Nutzer nicht die Bibliotheken anderer lesen können, gehashten Zugriffstokens, Geheimnissen in Freigabelinks, Größenbegrenzungen für Anfragen und Ratenbegrenzung. Keine Übertragung oder Speicherung ist vollkommen sicher. Du schützt dein Konto, indem du ein starkes Passwort wählst, MCP-Tokens geheim hältst und Freigabe-URLs wie Geheimnisse behandelst."
+  },
+  "changes": {
+    "p1": "Wenn wir diese Erklärung wesentlich ändern, aktualisieren wir diese Seite und das Datum „Zuletzt aktualisiert“. Die weitere Nutzung des Dienstes nach der Aktualisierung bedeutet, dass du die geänderte Erklärung akzeptierst. Bei wesentlichen Änderungen, die deine Rechte betreffen, geben wir nach Möglichkeit zusätzlichen Hinweis, etwa in der App oder per E-Mail an die Adresse deines Kontos."
+  },
+  "contact": {
+    "p1": "Datenschutzfragen, Auskunfts- und Löschanfragen: Eröffne ein Issue im {{brand}}-Quellcode-Repository und betitle es so, dass wir erkennen, dass es eine Datenschutzanfrage ist.",
+    "p3": "Falls wir später eine eigene Datenschutz-E-Mail veröffentlichen, listen wir sie hier. Bis dahin ist GitHub der offizielle Kanal."
+  }
+}

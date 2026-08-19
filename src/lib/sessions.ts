@@ -2,11 +2,22 @@ import { supabase } from "./supabase";
 import { slugify, type SessionFile, type SessionMessage, sessionToContextPrompt } from "./format";
 import { looksEncrypted } from "./sessionUrl";
 import type { AccessTokenRow, MessageRow, SessionListRow, SessionRow } from "./database.types";
+import { isPlaceholderSessionTitle } from "../i18n/displayTitle";
+import i18n from "../i18n";
 
 export async function requireUserId(): Promise<string> {
   const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) throw new Error("Sign in required");
+  if (error || !data.user) throw new Error(i18n.t("errors.signInRequired"));
   return data.user.id;
+}
+
+function currentOpenSessionId() {
+  if (typeof window === "undefined") return null;
+  return window.location.pathname.match(/^\/(?:chat|session)\/([^/]+)/)?.[1] ?? null;
+}
+
+function isEmptyUntitledSession(row: SessionListRow) {
+  return (row.message_count ?? 0) === 0 && isPlaceholderSessionTitle(row.title);
 }
 
 export async function listSessions(): Promise<SessionListRow[]> {
@@ -15,7 +26,16 @@ export async function listSessions(): Promise<SessionListRow[]> {
     .select("*")
     .order("updated_at", { ascending: false });
   if (error) throw error;
-  return data ?? [];
+  const rows = data ?? [];
+  const keepId = currentOpenSessionId();
+  const staleIds = rows
+    .filter((row) => row.id && row.id !== keepId && isEmptyUntitledSession(row))
+    .map((row) => row.id!);
+  if (!staleIds.length) return rows;
+
+  const { error: deleteError } = await supabase.from("sessions").delete().in("id", staleIds);
+  if (deleteError) throw deleteError;
+  return rows.filter((row) => !row.id || !staleIds.includes(row.id));
 }
 
 export async function getSession(id: string): Promise<{ session: SessionRow; messages: MessageRow[] }> {
@@ -101,7 +121,7 @@ export async function deleteSession(id: string): Promise<void> {
 
 export async function replaceMessages(sessionId: string, messages: SessionMessage[]): Promise<void> {
   const userId = await requireUserId();
-  if (messages.length > 1000) throw new Error("Too many messages (max 1000)");
+  if (messages.length > 1000) throw new Error(i18n.t("errors.tooManyMessages"));
 
   const { error: delError } = await supabase.from("messages").delete().eq("session_id", sessionId);
   if (delError) throw delError;
@@ -208,7 +228,7 @@ export async function createAccessToken(name: string): Promise<{ id: string; tok
   const { data, error } = await supabase.rpc("create_access_token", { p_name: name });
   if (error) throw error;
   const rec = data as { id: string; token: string; token_prefix: string } | null;
-  if (!rec?.token) throw new Error("Token was not returned");
+  if (!rec?.token) throw new Error(i18n.t("errors.tokenNotReturned"));
   return rec;
 }
 

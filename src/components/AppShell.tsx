@@ -8,6 +8,12 @@ const links = [
   { to: "/settings", label: "Settings", icon: Settings },
 ];
 
+const mobileLinks = [
+  { to: "/merge", label: "Merge", icon: GitMerge },
+  { to: "/settings", label: "Settings", icon: Settings },
+  { to: "/library", label: "Library", icon: Library },
+];
+
 export function AppShell() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
@@ -69,7 +75,7 @@ export function AppShell() {
       </div>
 
       <nav className="glass safe-bottom fixed inset-x-3 bottom-3 z-20 grid grid-cols-3 rounded-3xl p-1 md:hidden">
-        {links.map((link) => (
+        {mobileLinks.map((link) => (
           <NavLink
             key={link.to}
             to={link.to}

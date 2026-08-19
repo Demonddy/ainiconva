@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { MessageSquarePlus, Plus, Search, Star, Upload, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { CopySessionUrl } from "../components/CopySessionUrl";
 import { useCompactOnScroll } from "../hooks/useCompactOnScroll";
 import { parseSessionInput } from "../lib/format";
 import { createSession, getSessionContext, importSessionFile, listSessions } from "../lib/sessions";
 import type { SessionListRow } from "../lib/database.types";
+import { displaySessionTitle } from "../i18n/displayTitle";
 
 export function LibraryPage() {
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -32,9 +35,9 @@ export function LibraryPage() {
 
   useEffect(() => {
     refresh().catch((err: unknown) => {
-      setError(err instanceof Error ? err.message : "Could not load sessions");
+      setError(err instanceof Error ? err.message : t("errors.couldNotLoadSessions"));
     });
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 767px)");
@@ -72,7 +75,7 @@ export function LibraryPage() {
       const session = await createSession({ title: title.trim() });
       navigate(`/chat/${session.id}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not create session");
+      setError(err instanceof Error ? err.message : t("errors.couldNotCreateSession"));
     } finally {
       setBusy(false);
     }
@@ -87,7 +90,7 @@ export function LibraryPage() {
       const session = await importSessionFile(parsed);
       navigate(`/chat/${session.id}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Import failed");
+      setError(err instanceof Error ? err.message : t("errors.importFailed"));
     } finally {
       setBusy(false);
     }
@@ -101,29 +104,29 @@ export function LibraryPage() {
         }`}
       >
         {collapsed ? (
-          <div className="toolbar-rise flex w-full items-center justify-between px-1">
+          <div className="toolbar-rise glass flex w-full items-center justify-between rounded-3xl px-2 py-1.5">
             <button
-              className="glass grid h-11 w-11 place-items-center rounded-full text-white hover:bg-white/18"
-              title="New session"
+              className="grid h-11 w-11 place-items-center rounded-2xl text-white hover:bg-white/18"
+              title={t("session.newSession")}
               type="button"
               onClick={() => setOpenTool("new")}
             >
               <Plus className="h-4 w-4" />
             </button>
             <button
-              className="glass relative grid h-11 w-11 place-items-center rounded-full hover:bg-white/18"
-              title="Search chats"
+              className="relative grid h-11 w-11 place-items-center rounded-2xl hover:bg-white/18"
+              title={t("library.searchChats")}
               type="button"
               onClick={() => setOpenTool("search")}
             >
               <Search className="h-4 w-4" />
               {query ? (
-                <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-sky-300" />
+                <span className="absolute end-2 top-2 h-1.5 w-1.5 rounded-full bg-sky-300" />
               ) : null}
             </button>
             <button
-              className="glass grid h-11 w-11 place-items-center rounded-full hover:bg-white/18"
-              title="Import"
+              className="grid h-11 w-11 place-items-center rounded-2xl hover:bg-white/18"
+              title={t("library.import")}
               type="button"
               onClick={() => fileRef.current?.click()}
             >
@@ -131,18 +134,18 @@ export function LibraryPage() {
             </button>
           </div>
         ) : openTool === "search" ? (
-          <div className="toolbar-rise glass flex items-center gap-2 rounded-full px-2 py-1.5">
-            <Search className="ml-2 h-4 w-4 shrink-0 text-white/55" />
+          <div className="toolbar-rise glass flex items-center gap-2 rounded-3xl px-2 py-1.5">
+            <Search className="ms-2 h-4 w-4 shrink-0 text-white/55" />
             <input
               ref={searchRef}
               className="min-w-0 flex-1 bg-transparent py-2 outline-none"
-              placeholder="Search chats"
+              placeholder={t("library.searchChats")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
             <button
-              className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/12"
-              title="Close"
+              className="grid h-9 w-9 place-items-center rounded-2xl hover:bg-white/12"
+              title={t("common.close")}
               type="button"
               onClick={() => setOpenTool(null)}
             >
@@ -150,21 +153,21 @@ export function LibraryPage() {
             </button>
           </div>
         ) : openTool === "new" ? (
-          <form className="toolbar-rise glass flex items-center gap-2 rounded-full p-1.5" onSubmit={onCreate}>
-            <Plus className="ml-2 h-4 w-4 shrink-0 text-white/55" />
+          <form className="toolbar-rise glass flex items-center gap-2 rounded-3xl p-1.5" onSubmit={onCreate}>
+            <Plus className="ms-2 h-4 w-4 shrink-0 text-white/55" />
             <input
               ref={titleRef}
               className="min-w-0 flex-1 bg-transparent py-2 outline-none"
-              placeholder="New session title"
+              placeholder={t("library.newTitle")}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
             <button className="glass-strong rounded-full px-3 py-2 text-xs" disabled={busy} type="submit">
-              Create
+              {t("library.create")}
             </button>
             <button
-              className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/12"
-              title="Close"
+              className="grid h-9 w-9 place-items-center rounded-2xl hover:bg-white/12"
+              title={t("common.close")}
               type="button"
               onClick={() => setOpenTool(null)}
             >
@@ -176,7 +179,7 @@ export function LibraryPage() {
             <form className="glass flex flex-col gap-3 rounded-3xl p-3 sm:flex-row sm:items-center" onSubmit={onCreate}>
               <input
                 className="flex-1 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 outline-none"
-                placeholder="New session title"
+                placeholder={t("library.newTitle")}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
               />
@@ -187,7 +190,7 @@ export function LibraryPage() {
                   type="submit"
                 >
                   <Plus className="h-4 w-4" />
-                  Push new
+                  {t("library.pushNew")}
                 </button>
                 <button
                   className="glass flex items-center gap-2 rounded-full px-4 py-3 text-sm"
@@ -195,15 +198,15 @@ export function LibraryPage() {
                   onClick={() => fileRef.current?.click()}
                 >
                   <Upload className="h-4 w-4" />
-                  Import
+                  {t("library.import")}
                 </button>
               </div>
             </form>
-            <div className="glass flex items-center gap-2 rounded-full px-4 py-1">
+            <div className="glass flex items-center gap-2 rounded-3xl px-4 py-1">
               <Search className="h-4 w-4 shrink-0 text-white/45" />
               <input
                 className="w-full bg-transparent py-2.5 outline-none"
-                placeholder="Search your cloud sessions"
+                placeholder={t("library.searchCloud")}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -235,31 +238,38 @@ export function LibraryPage() {
             >
               <Link to={`/chat/${session.id}`} className="block">
                 <div className="mb-2 flex items-start justify-between gap-3">
-                  <h2 className="line-clamp-2 text-lg font-medium leading-snug">{session.title}</h2>
+                  <h2 className="line-clamp-2 text-lg font-medium leading-snug">
+                    {displaySessionTitle(session.title, t)}
+                  </h2>
                   {session.kept ? <Star className="h-4 w-4 shrink-0 fill-amber-200 text-amber-200" /> : null}
                 </div>
                 <p className="text-sm text-white/65">
                   {session.source_platform}
-                  {session.source_model ? ` · ${session.source_model}` : ""} · {session.message_count ?? 0} messages
+                  {session.source_model ? ` · ${session.source_model}` : ""} ·{" "}
+                  {t("library.messageCount", { count: session.message_count ?? 0 })}
                 </p>
                 <p className="mt-2 text-xs text-white/45">
-                  Updated {session.updated_at ? new Date(session.updated_at).toLocaleString() : "—"}
+                  {t("library.updated", {
+                    when: session.updated_at
+                      ? new Date(session.updated_at).toLocaleString(i18n.language)
+                      : "—",
+                  })}
                 </p>
               </Link>
               {session.id ? (
                 <div className="mt-2 flex items-center gap-1">
                   <CopySessionUrl id={session.id} hint={false} variant="icon" showOpenChat={false} />
                   <button
-                    className="grid h-11 w-11 place-items-center rounded-full bg-white/10 hover:bg-white/16 md:h-9 md:w-9"
+                    className="grid h-11 w-11 place-items-center rounded-2xl bg-white/10 hover:bg-white/16 md:h-9 md:w-9"
                     type="button"
-                    title="Add to AI context"
+                    title={t("library.addToContext")}
                     onClick={async () => {
                       try {
                         const context = await getSessionContext(session.id!);
                         await navigator.clipboard.writeText(context);
-                        setNotice("Copied. Paste into Cursor, Claude, or ChatGPT to add this session as context.");
+                        setNotice(t("library.copiedContext"));
                       } catch (err) {
-                        setError(err instanceof Error ? err.message : "Could not copy context");
+                        setError(err instanceof Error ? err.message : t("errors.couldNotCopyContext"));
                       }
                     }}
                   >
@@ -272,9 +282,7 @@ export function LibraryPage() {
         </div>
 
         {!filtered.length ? (
-          <div className="glass rounded-3xl px-6 py-16 text-center text-white/65">
-            No sessions yet. Push a new one or import a chat file.
-          </div>
+          <div className="glass rounded-3xl px-6 py-16 text-center text-white/65">{t("library.empty")}</div>
         ) : null}
       </div>
     </div>

@@ -1,0 +1,291 @@
+{
+  "meta": {
+    "title": "{{brand}} — GitHub pour les conversations d’IA"
+  },
+  "brand": {
+    "name": "Ainiconva",
+    "tagline": "GitHub pour les chats d’IA"
+  },
+  "nav": {
+    "library": "Bibliothèque",
+    "merge": "Fusionner",
+    "settings": "Paramètres",
+    "profile": "Profil",
+    "donate": "Faire un don",
+    "signOut": "Se déconnecter",
+    "privacy": "Confidentialité",
+    "privacyPolicy": "Politique de confidentialité",
+    "source": "Code source"
+  },
+  "language": {
+    "label": "Langue",
+    "aria": "Langue d’affichage"
+  },
+  "common": {
+    "close": "Fermer",
+    "back": "Retour",
+    "backHome": "Retour à l’accueil",
+    "backLibrary": "Retour à la bibliothèque",
+    "loading": "Chargement d’{{brand}}…",
+    "actions": "Actions",
+    "working": "En cours…",
+    "copied": "Copié",
+    "continue": "Continuer",
+    "done": "Terminé",
+    "select": "Sélectionner…",
+    "closeSearch": "Fermer la recherche"
+  },
+  "session": {
+    "untitled": "Session sans titre",
+    "newChat": "Nouveau chat",
+    "newSession": "Nouvelle session",
+    "merged": "Session fusionnée",
+    "imported": "Session importée"
+  },
+  "errors": {
+    "signInRequired": "Connexion requise",
+    "authFailed": "Échec de l’authentification",
+    "couldNotLoadSessions": "Impossible de charger les sessions",
+    "couldNotCreateSession": "Impossible de créer la session",
+    "importFailed": "Échec de l’import",
+    "couldNotCopyContext": "Impossible de copier le contexte",
+    "couldNotPullSession": "Impossible de récupérer la session",
+    "couldNotSaveTitle": "Impossible d’enregistrer le titre",
+    "pushFailed": "Échec de l’envoi",
+    "couldNotContinueChat": "Impossible de continuer le chat",
+    "couldNotShare": "Impossible de créer un lien de partage privé",
+    "loadFailed": "Échec du chargement",
+    "previewFailed": "Échec de l’aperçu",
+    "mergeFailed": "Échec de la fusion",
+    "pickTwoSessions": "Choisissez deux sessions différentes",
+    "sessionNotFound": "Session introuvable",
+    "couldNotLoadSession": "Impossible de charger la session",
+    "missingShareSecret": "Il manque le secret à ce lien de chat privé.",
+    "couldNotLoadTokens": "Impossible de charger les tokens",
+    "couldNotCreateToken": "Impossible de créer le token",
+    "couldNotLoadProfile": "Impossible de charger le profil",
+    "couldNotSaveProfile": "Impossible d’enregistrer le profil",
+    "passwordsMismatch": "Les mots de passe ne correspondent pas",
+    "couldNotUpdatePassword": "Impossible de mettre à jour le mot de passe",
+    "tooManyMessages": "Trop de messages (maximum 1000)",
+    "tokenNotReturned": "Le token n’a pas été renvoyé",
+    "addApiKey": "Ajoutez votre API key de modèle pour continuer",
+    "chooseModel": "Choisissez un nom de modèle",
+    "customHttps": "L’URL du fournisseur personnalisé doit être en HTTPS public",
+    "invalidAiResponse": "Réponse de l’IA non valide",
+    "fileEmpty": "Le fichier est vide",
+    "couldNotParseFile": "Impossible d’analyser le fichier. Utilisez .ainiconva.html ou .ainiconva.json",
+    "unrecognizedFormat": "Format de conversation non reconnu"
+  },
+  "env": {
+    "title": "Les variables d’environnement n’ont pas été intégrées à cette compilation",
+    "p1": "Vite intègre VITE_SUPABASE_URL et VITE_SUPABASE_PUBLISHABLE_KEY lors de npm run build. Les variables d’exécution du Worker Cloudflare ne sont pas visibles pour ce bundle statique.",
+    "p2": "Définissez-les comme variables du Worker sur le Worker ainiconva dans Cloudflare (noms exacts ci-dessus), ou comme variables/secrets GitHub Actions du dépôt pour qu’elles soient intégrées à la compilation. Puis redéployez."
+  },
+  "auth": {
+    "headline": "Vos données, vos conversations",
+    "body": "Reprenez le contrôle sur le cloud chiffré, sécurisé et fiable d’{{brand}} — GitHub pour les conversations d’IA. Envoyez, récupérez, conservez, fusionnez et exportez des sessions sur votre ordinateur instantanément, ou continuez dans n’importe quel modèle d’IA, même un LLM local, quand vous le souhaitez.",
+    "bullet1": "Sessions cloud chiffrées avec une interface de chat en verre",
+    "bullet2": "Exportez des fichiers portables pour Cursor, Claude, ChatGPT ou des LLM locaux",
+    "bullet3": "Ajoutez au contexte de l’IA via MCP ou par collage",
+    "signIn": "Se connecter",
+    "createAccount": "Créer un compte",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "enterLibrary": "Entrer dans la bibliothèque",
+    "createAiniconva": "Créer un compte {{brand}}",
+    "confirmEmail": "Vérifiez votre e-mail pour confirmer le compte, puis connectez-vous.",
+    "signupLegal": "En créant un compte, vous reconnaissez la <privacy>Politique de confidentialité</privacy> d’{{brand}}. Nous stockons vos sessions pour que vous puissiez les envoyer, les récupérer et les exporter — pas pour entraîner un modèle avec elles."
+  },
+  "library": {
+    "searchChats": "Rechercher des chats",
+    "searchCloud": "Rechercher dans vos sessions cloud",
+    "newTitle": "Titre de la nouvelle session",
+    "create": "Créer",
+    "pushNew": "Envoyer une nouvelle",
+    "import": "Importer",
+    "addToContext": "Ajouter au contexte de l’IA",
+    "copiedContext": "Copié. Collez dans Cursor, Claude ou ChatGPT pour ajouter cette session comme contexte.",
+    "empty": "Pas encore de sessions. Envoyez-en une nouvelle ou importez un fichier de chat.",
+    "messageCount": "{{count}} messages",
+    "updated": "Mis à jour {{when}}"
+  },
+  "chat": {
+    "pulling": "Récupération de la session…",
+    "pushed": "Envoyée dans le cloud",
+    "pulled": "Récupérée depuis le cloud",
+    "copiedContext": "Copié pour Cursor, Claude ou ChatGPT",
+    "copiedUrl": "URL de chat privé copiée",
+    "copiedJson": "JSON des messages copié",
+    "exported": "JSON et HTML exportés",
+    "copyUrl": "Copier l’URL",
+    "pull": "Récupérer",
+    "push": "Envoyer",
+    "keep": "Conserver",
+    "removeKeep": "Ne plus conserver",
+    "addToContext": "Ajouter au contexte de l’IA",
+    "merge": "Fusionner",
+    "copyJson": "Copier le JSON",
+    "export": "Exporter",
+    "delete": "Supprimer",
+    "deleteConfirm": "Supprimer cette session du cloud ?",
+    "backLibrary": "Retour à la bibliothèque",
+    "titleAria": "Titre de la session",
+    "model": "Modèle",
+    "sourceModel": "Modèle source",
+    "more": "Plus",
+    "sheetTitle": "Session",
+    "you": "Vous",
+    "system": "Système",
+    "ai": "IA",
+    "encrypted": "Ce message est chiffré et n’a pas pu être affiché.",
+    "empty": "Pas encore de messages. Ajoutez un prompt ou importez une conversation."
+  },
+  "composer": {
+    "addKey": "ajouter une clé",
+    "modelFallback": "modèle",
+    "provider": "Fournisseur",
+    "model": "Modèle",
+    "apiKey": "API key (stockée uniquement dans ce navigateur)",
+    "baseUrl": "URL de base",
+    "hint": "Votre API key reste dans ce navigateur et n’est envoyée que pour générer la réponse suivante.",
+    "placeholder": "Message…",
+    "send": "Envoyer",
+    "providers": {
+      "openai": "OpenAI",
+      "openrouter": "OpenRouter",
+      "xai": "xAI (Grok)",
+      "custom": "Personnalisé"
+    }
+  },
+  "copyUrl": {
+    "copy": "Copier l’URL",
+    "copied": "URL copiée",
+    "openChat": "Ouvrir le chat",
+    "hint": "Vous à droite, l’IA à gauche. Traitez le lien comme un mot de passe."
+  },
+  "share": {
+    "fallbackTitle": "Session",
+    "layout": "Vous à droite · IA à gauche",
+    "openLibrary": "Ouvrir dans la bibliothèque",
+    "loading": "Chargement du chat…"
+  },
+  "merge": {
+    "first": "Première session",
+    "second": "Deuxième session",
+    "title": "Titre de la fusion",
+    "submit": "Fusionner dans une nouvelle session cloud"
+  },
+  "sidebar": {
+    "chats": "Chats"
+  },
+  "settings": {
+    "title": "Connectez n’importe quel modèle d’IA",
+    "intro": "Créez un token d’accès personnel, puis ajoutez {{brand}} comme serveur MCP dans Cursor ou Claude. Dans le chat du client, demandez : « Récupère ma session {{brand}} et ajoute-la à cette conversation comme contexte. »",
+    "profileHint": "Le nom d’affichage et le client préféré se trouvent dans <profile>Profil</profile>.",
+    "pullTitle": "Récupérer une session dans une IA cliente",
+    "step1": "Connectez MCP ci-dessous, puis dans Cursor ou Claude dites : « Liste mes sessions {{brand}} et ajoute [titre] à ce chat comme contexte. »",
+    "step2": "Ou, dans la bibliothèque, appuyez sur <strong>Ajouter au contexte de l’IA</strong> et collez le bloc dans n’importe quel modèle.",
+    "step3": "Le modèle doit traiter cette transcription comme un historique antérieur et continuer à partir du dernier message.",
+    "tokensTitle": "Tokens d’accès",
+    "tokenName": "Nom du token",
+    "createToken": "Créer un token",
+    "copyToken": "Copiez ce token maintenant. Il ne sera plus affiché.",
+    "revoked": "révoqué",
+    "revoke": "Révoquer",
+    "snippetTitle": "Extrait MCP Cursor",
+    "snippetHint": "Depuis la racine du dépôt {{brand}}, collez ceci dans les paramètres MCP de Cursor. Pointez args vers mcp/src/index.ts de ce dépôt.",
+    "copySnippet": "Copier l’extrait"
+  },
+  "profile": {
+    "account": "Compte",
+    "fallbackName": "Utilisateur {{brand}}",
+    "memberSince": "Membre depuis {{date}}",
+    "stats": {
+      "sessions": "Sessions",
+      "kept": "Conservées",
+      "messages": "Messages",
+      "tokens": "Tokens MCP"
+    },
+    "identityTitle": "Identité professionnelle",
+    "identityHint": "Affiché dans {{brand}} lorsque vous envoyez, récupérez et continuez des sessions chiffrées.",
+    "displayName": "Nom d’affichage",
+    "organization": "Organisation",
+    "orgPlaceholder": "Studio, équipe ou entreprise",
+    "headline": "Accroche",
+    "headlinePlaceholder": "Ingénieur staff · Outils d’IA",
+    "about": "À propos",
+    "aboutPlaceholder": "Comment vous utilisez {{brand}} — recherche, produit, modèles locaux…",
+    "client": "Client d’IA principal",
+    "model": "Modèle par défaut",
+    "modelPlaceholder": "gpt-4o, claude-sonnet, llama…",
+    "save": "Enregistrer le profil",
+    "saved": "Profil enregistré",
+    "passwordTitle": "Mot de passe",
+    "passwordHint": "Met à jour le mot de passe de {{email}}.",
+    "newPassword": "Nouveau mot de passe",
+    "confirm": "Confirmer",
+    "updatePassword": "Mettre à jour le mot de passe",
+    "passwordUpdated": "Mot de passe mis à jour",
+    "mcpTokens": "Tokens MCP",
+    "languageHint": "Choisissez la langue des boutons, menus et textes d’aide. Les transcriptions de chat restent dans leur langue d’origine.",
+    "clients": {
+      "cursor": "Cursor",
+      "claude": "Claude",
+      "chatgpt": "ChatGPT",
+      "local": "LLM local",
+      "other": "Autre"
+    }
+  },
+  "donate": {
+    "support": "Soutenir {{brand}}",
+    "ctaTitle": "Financez notre initiative pour que vous et un million d’autres personnes gagniez liberté et contrôle sur leurs données. Les IA ne doivent que servir.",
+    "ctaBody": "Suivez les étapes avec soin pour ne pas perdre le don sur le mauvais réseau.",
+    "ctaButton": "Financer l’initiative",
+    "steps": {
+      "read": "Lire",
+      "network": "Choisir le réseau",
+      "send": "Envoyer"
+    },
+    "stepOf": "Étape {{current}} sur {{total}}",
+    "heroTitle": "Financez notre initiative pour que vous et un million d’autres personnes gagniez liberté et contrôle sur leurs données. Les IA ne doivent que servir.",
+    "heroWarn": "Suivez les étapes avec soin pour ne pas perdre le don sur le mauvais réseau.",
+    "heroBody": "Les dons en crypto sont acceptés uniquement sur Solana, Polygon et TRON. Les écrans suivants vous font d’abord choisir le réseau, puis affichent l’adresse et le code QR correspondants.",
+    "continueNetwork": "Continuer vers le choix du réseau",
+    "selectTitle": "Veuillez sélectionner votre réseau préféré.",
+    "wrongNetwork": "Envoyer sur le mauvais réseau entraînera la perte des fonds.",
+    "accepts": "Accepte : {{value}}",
+    "useAddress": "Utiliser l’adresse {{network}}",
+    "sendOnly": "Envoyer uniquement sur {{network}}",
+    "confirm": "Je confirme que j’enverrai {{accepts}} sur le réseau {{network}}, et sur aucune autre chaîne.",
+    "revealHint": "Confirmez le réseau ci-dessus pour afficher le code QR et l’adresse correspondants.",
+    "addressLabel": "Adresse {{network}}",
+    "copyAddress": "Copier l’adresse",
+    "addressCopied": "Adresse copiée",
+    "chooseDifferent": "Choisir un autre réseau",
+    "thanksKicker": "Félicitations",
+    "thanksTitle": "Merci",
+    "thanksBody": "Nous vous en sommes reconnaissants. Votre soutien aide vous et un million d’autres personnes à gagner liberté et contrôle sur leurs données. Les IA ne doivent que servir.",
+    "thanksSpark": "Vous venez de soutenir un avenir de l’IA plus libre.",
+    "networks": {
+      "solana": {
+        "name": "Réseau Solana",
+        "accepts": "USDT ou USDC",
+        "warning": "Envoyez uniquement de l’USDT ou de l’USDC sur Solana. Tout autre réseau fera perdre les fonds.",
+        "qrAlt": "Code QR de réception USDT ou USDC sur Solana"
+      },
+      "polygon": {
+        "name": "Réseau Polygon",
+        "accepts": "USDT ou USDC",
+        "warning": "Envoyez uniquement de l’USDT ou de l’USDC sur Polygon. Tout autre réseau fera perdre les fonds.",
+        "qrAlt": "Code QR de réception USDT ou USDC sur Polygon"
+      },
+      "tron": {
+        "name": "Réseau TRON (TRC-20)",
+        "accepts": "USDT uniquement",
+        "warning": "Envoyez uniquement de l’USDT (TRC-20) sur TRON. N’envoyez pas d’USDC ni de tokens d’une autre chaîne.",
+        "qrAlt": "Code QR de réception USDT TRC-20 sur TRON"
+      }
+    }
+  }
+}

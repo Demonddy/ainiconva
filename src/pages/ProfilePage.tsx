@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { KeyRound, LogOut } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { UserAvatar } from "../components/UserAvatar";
+import { LanguageSwitcher } from "../components/LanguageSwitcher";
+import { DarkSelect } from "../components/DarkSelect";
 import { useAuth } from "../hooks/useAuth";
 import {
   getProfile,
@@ -25,6 +28,7 @@ const emptyDraft: ProfileDraft = {
 };
 
 export function ProfilePage() {
+  const { t, i18n } = useTranslation();
   const { user, signOut, updatePassword, refreshProfile } = useAuth();
   const navigate = useNavigate();
   const [profile, setProfile] = useState<ProfileRow | null>(null);
@@ -51,9 +55,9 @@ export function ProfilePage() {
         });
       })
       .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : "Could not load profile");
+        setError(err instanceof Error ? err.message : t("errors.couldNotLoadProfile"));
       });
-  }, []);
+  }, [t]);
 
   async function onSave(event: React.FormEvent) {
     event.preventDefault();
@@ -64,9 +68,9 @@ export function ProfilePage() {
       const saved = await updateProfile(draft);
       setProfile(saved);
       await refreshProfile();
-      setNotice("Profile saved");
+      setNotice(t("profile.saved"));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save profile");
+      setError(err instanceof Error ? err.message : t("errors.couldNotSaveProfile"));
     } finally {
       setBusy(false);
     }
@@ -75,7 +79,7 @@ export function ProfilePage() {
   async function onPassword(event: React.FormEvent) {
     event.preventDefault();
     if (password !== confirm) {
-      setError("Passwords do not match");
+      setError(t("errors.passwordsMismatch"));
       return;
     }
     setBusy(true);
@@ -85,39 +89,42 @@ export function ProfilePage() {
       await updatePassword(password);
       setPassword("");
       setConfirm("");
-      setNotice("Password updated");
+      setNotice(t("profile.passwordUpdated"));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not update password");
+      setError(err instanceof Error ? err.message : t("errors.couldNotUpdatePassword"));
     } finally {
       setBusy(false);
     }
   }
 
-  const name = draft.display_name.trim() || user?.email?.split("@")[0] || "Ainiconva user";
+  const name = draft.display_name.trim() || user?.email?.split("@")[0] || t("profile.fallbackName");
 
   return (
     <div className="space-y-3 pb-2 sm:space-y-4">
       <section className="glass rounded-3xl p-4 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
           <UserAvatar name={name} email={user?.email} size="lg" />
-          <div className="min-w-0 flex-1">
-            <p className="text-xs uppercase tracking-[0.16em] text-white/50">Account</p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight">{name}</h1>
-            {draft.headline ? <p className="mt-1 text-sm text-white/75">{draft.headline}</p> : null}
-            <p className="mt-2 text-sm text-white/55">
+          <div className="min-w-0 flex-1 overflow-hidden">
+            <p className="text-xs uppercase tracking-[0.16em] text-white/50">{t("profile.account")}</p>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">{name}</h1>
+            {draft.headline ? (
+              <p className="mt-1 text-sm text-white/75 [overflow-wrap:anywhere]">{draft.headline}</p>
+            ) : null}
+            <p className="mt-2 truncate text-sm text-white/55" title={user?.email ?? undefined}>
               {user?.email}
               {draft.organization ? ` · ${draft.organization}` : ""}
             </p>
             <p className="mt-1 text-xs text-white/45">
-              Member since{" "}
-              {profile?.created_at
-                ? new Date(profile.created_at).toLocaleDateString(undefined, {
-                    year: "numeric",
-                    month: "short",
-                    day: "numeric",
-                  })
-                : "—"}
-              {` · ${preferredClientLabel(draft.preferred_client)}`}
+              {t("profile.memberSince", {
+                date: profile?.created_at
+                  ? new Date(profile.created_at).toLocaleDateString(i18n.language, {
+                      year: "numeric",
+                      month: "short",
+                      day: "numeric",
+                    })
+                  : "—",
+              })}
+              {` · ${preferredClientLabel(draft.preferred_client, t)}`}
               {draft.preferred_model ? ` · ${draft.preferred_model}` : ""}
             </p>
             {draft.bio ? <p className="mt-3 max-w-2xl text-sm text-white/70">{draft.bio}</p> : null}
@@ -128,10 +135,10 @@ export function ProfilePage() {
       {stats ? (
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
-            { label: "Sessions", value: stats.sessions },
-            { label: "Kept", value: stats.kept },
-            { label: "Messages", value: stats.messages },
-            { label: "MCP tokens", value: stats.tokens },
+            { label: t("profile.stats.sessions"), value: stats.sessions },
+            { label: t("profile.stats.kept"), value: stats.kept },
+            { label: t("profile.stats.messages"), value: stats.messages },
+            { label: t("profile.stats.tokens"), value: stats.tokens },
           ].map((item) => (
             <div key={item.label} className="glass rounded-3xl px-4 py-4">
               <p className="text-2xl font-semibold tabular-nums">{item.value}</p>
@@ -141,16 +148,22 @@ export function ProfilePage() {
         </section>
       ) : null}
 
+      <section className="glass space-y-3 rounded-3xl p-4 sm:p-5">
+        <div>
+          <h2 className="font-medium">{t("language.label")}</h2>
+          <p className="mt-1 text-sm text-white/60">{t("profile.languageHint")}</p>
+        </div>
+        <LanguageSwitcher />
+      </section>
+
       <form className="glass space-y-4 rounded-3xl p-4 sm:p-5" onSubmit={onSave}>
         <div>
-          <h2 className="font-medium">Professional identity</h2>
-          <p className="mt-1 text-sm text-white/60">
-            Shown in Ainiconva when you push, pull, and continue encrypted sessions.
-          </p>
+          <h2 className="font-medium">{t("profile.identityTitle")}</h2>
+          <p className="mt-1 text-sm text-white/60">{t("profile.identityHint")}</p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-sm">
-            Display name
+            {t("profile.displayName")}
             <input
               className="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 outline-none"
               maxLength={80}
@@ -160,77 +173,77 @@ export function ProfilePage() {
             />
           </label>
           <label className="block text-sm">
-            Organization
+            {t("profile.organization")}
             <input
               className="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 outline-none"
               maxLength={80}
-              placeholder="Studio, team, or company"
+              placeholder={t("profile.orgPlaceholder")}
               value={draft.organization}
               onChange={(e) => setDraft((d) => ({ ...d, organization: e.target.value }))}
             />
           </label>
         </div>
         <label className="block text-sm">
-          Headline
+          {t("profile.headline")}
           <input
             className="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 outline-none"
             maxLength={120}
-            placeholder="Staff engineer · AI tooling"
+            placeholder={t("profile.headlinePlaceholder")}
             value={draft.headline}
             onChange={(e) => setDraft((d) => ({ ...d, headline: e.target.value }))}
           />
         </label>
         <label className="block text-sm">
-          About
+          {t("profile.about")}
           <textarea
             className="mt-1 min-h-[96px] w-full rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 outline-none"
             maxLength={500}
-            placeholder="How you use Ainiconva — research, product work, local models…"
+            placeholder={t("profile.aboutPlaceholder")}
             value={draft.bio}
             onChange={(e) => setDraft((d) => ({ ...d, bio: e.target.value }))}
           />
         </label>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-sm">
-            Primary AI client
-            <select
-              className="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 outline-none"
+        <div className="relative z-10 grid gap-3 sm:grid-cols-2">
+          <label className="block min-w-0 text-sm">
+            {t("profile.client")}
+            <DarkSelect
+              ariaLabel={t("profile.client")}
               value={draft.preferred_client}
-              onChange={(e) =>
-                setDraft((d) => ({ ...d, preferred_client: e.target.value as PreferredClient }))
+              options={PREFERRED_CLIENTS.map((client) => ({
+                value: client.id,
+                label: t(`profile.clients.${client.id}`),
+              }))}
+              onChange={(value) =>
+                setDraft((d) => ({ ...d, preferred_client: value as PreferredClient }))
               }
-            >
-              {PREFERRED_CLIENTS.map((client) => (
-                <option key={client.id} value={client.id}>
-                  {client.label}
-                </option>
-              ))}
-            </select>
+            />
           </label>
           <label className="block text-sm">
-            Default model
+            {t("profile.model")}
             <input
               className="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 outline-none"
               maxLength={80}
-              placeholder="gpt-4o, claude-sonnet, llama…"
+              placeholder={t("profile.modelPlaceholder")}
               value={draft.preferred_model}
               onChange={(e) => setDraft((d) => ({ ...d, preferred_model: e.target.value }))}
             />
           </label>
         </div>
         <button className="glass-strong rounded-full px-5 py-2.5 text-sm disabled:opacity-60" disabled={busy} type="submit">
-          Save profile
+          {t("profile.save")}
         </button>
       </form>
 
       <form className="glass space-y-4 rounded-3xl p-4 sm:p-5" onSubmit={onPassword}>
         <div>
-          <h2 className="font-medium">Password</h2>
-          <p className="mt-1 text-sm text-white/60">Updates the password for {user?.email}.</p>
+          <h2 className="font-medium">{t("profile.passwordTitle")}</h2>
+          <p className="mt-1 min-w-0 truncate text-sm text-white/55" title={user?.email ?? undefined}>
+            {user?.email}
+          </p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-sm">
-            New password
+            {t("profile.newPassword")}
             <input
               className="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 outline-none"
               type="password"
@@ -242,7 +255,7 @@ export function ProfilePage() {
             />
           </label>
           <label className="block text-sm">
-            Confirm
+            {t("profile.confirm")}
             <input
               className="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 outline-none"
               type="password"
@@ -255,20 +268,20 @@ export function ProfilePage() {
           </label>
         </div>
         <button className="glass-strong rounded-full px-5 py-2.5 text-sm disabled:opacity-60" disabled={busy} type="submit">
-          <KeyRound className="mr-1 inline h-3.5 w-3.5" />
-          Update password
+          <KeyRound className="me-1 inline h-3.5 w-3.5" />
+          {t("profile.updatePassword")}
         </button>
       </form>
 
       <section className="flex flex-wrap items-center gap-2">
         <Link className="glass rounded-full px-4 py-2 text-sm" to="/donate">
-          Donate
+          {t("nav.donate")}
         </Link>
         <Link className="glass rounded-full px-4 py-2 text-sm" to="/privacy">
-          Privacy
+          {t("nav.privacy")}
         </Link>
         <Link className="glass rounded-full px-4 py-2 text-sm" to="/settings">
-          MCP tokens
+          {t("profile.mcpTokens")}
         </Link>
         <button
           type="button"
@@ -278,8 +291,8 @@ export function ProfilePage() {
             navigate("/");
           }}
         >
-          <LogOut className="mr-1 inline h-3.5 w-3.5" />
-          Sign out
+          <LogOut className="me-1 inline h-3.5 w-3.5" />
+          {t("nav.signOut")}
         </button>
       </section>
 

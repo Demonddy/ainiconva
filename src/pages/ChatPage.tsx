@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   ArrowDownToLine,
   ChevronLeft,
@@ -40,6 +41,7 @@ import { supabase } from "../lib/supabase";
 import type { SessionRow } from "../lib/database.types";
 
 export function ChatPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const [session, setSession] = useState<SessionRow | null>(null);
@@ -89,11 +91,12 @@ export function ChatPage() {
 
   useEffect(() => {
     pull().catch((err: unknown) => {
-      flash(err instanceof Error ? err.message : "Could not pull session", "err");
+      flash(err instanceof Error ? err.message : t("errors.couldNotPullSession"), "err");
     });
     return () => {
       if (toastTimer.current) window.clearTimeout(toastTimer.current);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload when the session id changes
   }, [id]);
 
   useEffect(() => {
@@ -113,7 +116,7 @@ export function ChatPage() {
       await updateSessionMeta(id, { title: next });
       setSession({ ...session, title: next });
     } catch (err) {
-      flash(err instanceof Error ? err.message : "Could not save title", "err");
+      flash(err instanceof Error ? err.message : t("errors.couldNotSaveTitle"), "err");
     }
   }
 
@@ -126,10 +129,10 @@ export function ChatPage() {
         source_model: model.trim() || null,
       });
       await replaceMessages(id, messages);
-      flash("Pushed to cloud");
+      flash(t("chat.pushed"));
       await pull();
     } catch (err) {
-      flash(err instanceof Error ? err.message : "Push failed", "err");
+      flash(err instanceof Error ? err.message : t("errors.pushFailed"), "err");
     } finally {
       setBusy(false);
     }
@@ -151,7 +154,7 @@ export function ChatPage() {
       await updateSessionMeta(id, { source_model: prefs.model });
       await replaceMessages(id, next);
     } catch (err) {
-      flash(err instanceof Error ? err.message : "Could not continue chat", "err");
+      flash(err instanceof Error ? err.message : t("errors.couldNotContinueChat"), "err");
     } finally {
       setContinuing(false);
     }
@@ -186,37 +189,41 @@ export function ChatPage() {
     const file = sessionFile();
     if (!session || !file) return;
     await navigator.clipboard.writeText(sessionToContextPrompt({ ...file, id: session.id }));
-    flash("Copied for Cursor, Claude, or ChatGPT");
+    flash(t("chat.copiedContext"));
   }
 
   async function copyShareUrl() {
     if (!session) return;
     const { data, error: rpcError } = await supabase.rpc("session_share_secret", { p_id: session.id });
     if (rpcError || typeof data !== "string" || !data) {
-      flash("Could not create a private share link", "err");
+      flash(t("errors.couldNotShare"), "err");
       return;
     }
     await navigator.clipboard.writeText(sessionViewUrl(session.id, data));
-    flash("Copied private chat URL");
+    flash(t("chat.copiedUrl"));
   }
 
   async function copyJson() {
     await navigator.clipboard.writeText(JSON.stringify(toOpenAiMessages(messages), null, 2));
-    flash("Copied messages JSON");
+    flash(t("chat.copiedJson"));
   }
 
   if (!session) {
-    return <div className="grid h-full place-items-center px-6 text-sm text-white/70">{error ?? "Pulling session…"}</div>;
+    return (
+      <div className="grid h-full place-items-center px-6 text-sm text-white/70">
+        {error ?? t("chat.pulling")}
+      </div>
+    );
   }
 
   const iconBtn =
-    "grid h-11 w-11 place-items-center rounded-full text-white/85 transition hover:bg-white/12 disabled:opacity-50 md:h-9 md:w-9";
+    "grid h-11 w-11 place-items-center rounded-2xl text-white/85 transition hover:bg-white/12 disabled:opacity-50 md:h-9 md:w-9";
 
   const sheetActions = (
     <>
       <ActionSheetItem
         icon={LinkIcon}
-        label="Copy URL"
+        label={t("chat.copyUrl")}
         onClick={() => {
           setMoreOpen(false);
           void copyShareUrl();
@@ -224,15 +231,15 @@ export function ChatPage() {
       />
       <ActionSheetItem
         icon={RefreshCcw}
-        label="Pull"
+        label={t("chat.pull")}
         onClick={() => {
           setMoreOpen(false);
-          void pull().then(() => flash("Pulled from cloud"));
+          void pull().then(() => flash(t("chat.pulled")));
         }}
       />
       <ActionSheetItem
         icon={Star}
-        label={kept ? "Remove keep" : "Keep"}
+        label={kept ? t("chat.removeKeep") : t("chat.keep")}
         onClick={async () => {
           await toggleKeep(session.id, !kept);
           setKept(!kept);
@@ -241,7 +248,7 @@ export function ChatPage() {
       />
       <ActionSheetItem
         icon={MessageSquarePlus}
-        label="Add to AI context"
+        label={t("chat.addToContext")}
         onClick={() => {
           setMoreOpen(false);
           void copyContext();
@@ -249,7 +256,7 @@ export function ChatPage() {
       />
       <ActionSheetItem
         icon={GitMerge}
-        label="Merge"
+        label={t("chat.merge")}
         onClick={() => {
           setMoreOpen(false);
           navigate(`/merge?left=${session.id}`);
@@ -257,7 +264,7 @@ export function ChatPage() {
       />
       <ActionSheetItem
         icon={FileJson}
-        label="Copy JSON"
+        label={t("chat.copyJson")}
         onClick={() => {
           setMoreOpen(false);
           void copyJson();
@@ -265,19 +272,19 @@ export function ChatPage() {
       />
       <ActionSheetItem
         icon={ArrowDownToLine}
-        label="Export"
+        label={t("chat.export")}
         onClick={() => {
           exportFiles();
           setMoreOpen(false);
-          flash("Exported JSON and HTML");
+          flash(t("chat.exported"));
         }}
       />
       <ActionSheetItem
         icon={Trash2}
-        label="Delete"
+        label={t("chat.delete")}
         danger
         onClick={async () => {
-          if (!confirm("Delete this session from the cloud?")) return;
+          if (!confirm(t("chat.deleteConfirm"))) return;
           await deleteSession(session.id);
           navigate("/library");
         }}
@@ -292,7 +299,7 @@ export function ChatPage() {
         <button
           className={`${iconBtn} md:hidden`}
           type="button"
-          aria-label="Back to library"
+          aria-label={t("chat.backLibrary")}
           onClick={() => navigate("/library")}
         >
           <ChevronLeft className="h-6 w-6" />
@@ -303,25 +310,25 @@ export function ChatPage() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             onBlur={() => void saveTitle()}
-            aria-label="Session title"
+            aria-label={t("chat.titleAria")}
           />
         </div>
         <input
           className="hidden w-[9.5rem] shrink-0 rounded-full bg-white/10 px-3 py-1.5 text-xs text-white/80 outline-none md:block"
-          placeholder="Model"
+          placeholder={t("chat.model")}
           value={model}
           onChange={(e) => setModel(e.target.value)}
-          aria-label="Source model"
+          aria-label={t("chat.sourceModel")}
         />
-        <button className={`${iconBtn} hidden md:grid`} disabled={busy} title="Push" type="button" onClick={() => void push()}>
+        <button className={`${iconBtn} hidden md:grid`} disabled={busy} title={t("chat.push")} type="button" onClick={() => void push()}>
           <CloudUpload className="h-4 w-4" />
         </button>
-        <button className={`${iconBtn} hidden md:grid`} title="Pull" type="button" onClick={() => void pull()}>
+        <button className={`${iconBtn} hidden md:grid`} title={t("chat.pull")} type="button" onClick={() => void pull()}>
           <RefreshCcw className="h-4 w-4" />
         </button>
         <button
           className={`${iconBtn} hidden md:grid`}
-          title="Keep"
+          title={t("chat.keep")}
           type="button"
           onClick={async () => {
             await toggleKeep(session.id, !kept);
@@ -330,13 +337,13 @@ export function ChatPage() {
         >
           <Star className={`h-4 w-4 ${kept ? "fill-amber-200 text-amber-200" : ""}`} />
         </button>
-        <button className={`${iconBtn} md:hidden`} disabled={busy} title="Push" type="button" onClick={() => void push()}>
+        <button className={`${iconBtn} md:hidden`} disabled={busy} title={t("chat.push")} type="button" onClick={() => void push()}>
           <CloudUpload className="h-5 w-5" />
         </button>
         <div className="relative" ref={moreRef}>
           <button
             className={iconBtn}
-            title="More"
+            title={t("chat.more")}
             type="button"
             aria-haspopup="menu"
             aria-expanded={moreOpen}
@@ -345,7 +352,7 @@ export function ChatPage() {
             <Ellipsis className="h-5 w-5 md:h-4 md:w-4" />
           </button>
           {moreOpen ? (
-            <div className="glass absolute right-0 z-20 mt-2 hidden w-52 overflow-hidden rounded-2xl p-1 text-sm md:block">
+            <div className="glass absolute end-0 z-20 mt-2 hidden w-52 overflow-hidden rounded-2xl p-1 text-sm md:block">
               <button
                 className="flex w-full items-center gap-2 rounded-xl px-3 py-2 hover:bg-white/10"
                 type="button"
@@ -355,7 +362,7 @@ export function ChatPage() {
                 }}
               >
                 <LinkIcon className="h-4 w-4" />
-                Copy URL
+                {t("chat.copyUrl")}
               </button>
               <button
                 className="flex w-full items-center gap-2 rounded-xl px-3 py-2 hover:bg-white/10"
@@ -366,7 +373,7 @@ export function ChatPage() {
                 }}
               >
                 <MessageSquarePlus className="h-4 w-4" />
-                Add to AI context
+                {t("chat.addToContext")}
               </button>
               <Link
                 className="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-white/10"
@@ -374,7 +381,7 @@ export function ChatPage() {
                 onClick={() => setMoreOpen(false)}
               >
                 <GitMerge className="h-4 w-4" />
-                Merge
+                {t("chat.merge")}
               </Link>
               <button
                 className="flex w-full items-center gap-2 rounded-xl px-3 py-2 hover:bg-white/10"
@@ -385,7 +392,7 @@ export function ChatPage() {
                 }}
               >
                 <Copy className="h-4 w-4" />
-                Copy JSON
+                {t("chat.copyJson")}
               </button>
               <button
                 className="flex w-full items-center gap-2 rounded-xl px-3 py-2 hover:bg-white/10"
@@ -396,19 +403,19 @@ export function ChatPage() {
                 }}
               >
                 <ArrowDownToLine className="h-4 w-4" />
-                Export
+                {t("chat.export")}
               </button>
               <button
                 className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-rose-100 hover:bg-white/10"
                 type="button"
                 onClick={async () => {
-                  if (!confirm("Delete this session from the cloud?")) return;
+                  if (!confirm(t("chat.deleteConfirm"))) return;
                   await deleteSession(session.id);
                   navigate("/library");
                 }}
               >
                 <Trash2 className="h-4 w-4" />
-                Delete
+                {t("chat.delete")}
               </button>
             </div>
           ) : null}
@@ -432,7 +439,7 @@ export function ChatPage() {
 
       <ChatComposer busy={continuing} onContinue={handleContinue} />
 
-      <ActionSheet open={moreOpen} title="Session" onClose={() => setMoreOpen(false)}>
+      <ActionSheet open={moreOpen} title={t("chat.sheetTitle")} onClose={() => setMoreOpen(false)}>
         {sheetActions}
       </ActionSheet>
     </div>

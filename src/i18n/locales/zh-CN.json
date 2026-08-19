@@ -1,0 +1,291 @@
+{
+  "meta": {
+    "title": "{{brand}} — AI 对话的 GitHub"
+  },
+  "brand": {
+    "name": "Ainiconva",
+    "tagline": "AI 聊天的 GitHub"
+  },
+  "nav": {
+    "library": "资料库",
+    "merge": "合并",
+    "settings": "设置",
+    "profile": "个人资料",
+    "donate": "捐赠",
+    "signOut": "退出登录",
+    "privacy": "隐私",
+    "privacyPolicy": "隐私政策",
+    "source": "源码"
+  },
+  "language": {
+    "label": "语言",
+    "aria": "显示语言"
+  },
+  "common": {
+    "close": "关闭",
+    "back": "返回",
+    "backHome": "返回首页",
+    "backLibrary": "返回资料库",
+    "loading": "正在加载 {{brand}}…",
+    "actions": "操作",
+    "working": "处理中…",
+    "copied": "已复制",
+    "continue": "继续",
+    "done": "完成",
+    "select": "请选择…",
+    "closeSearch": "关闭搜索"
+  },
+  "session": {
+    "untitled": "未命名会话",
+    "newChat": "新对话",
+    "newSession": "新会话",
+    "merged": "已合并会话",
+    "imported": "已导入会话"
+  },
+  "errors": {
+    "signInRequired": "需要登录",
+    "authFailed": "身份验证失败",
+    "couldNotLoadSessions": "无法加载会话",
+    "couldNotCreateSession": "无法创建会话",
+    "importFailed": "导入失败",
+    "couldNotCopyContext": "无法复制上下文",
+    "couldNotPullSession": "无法拉取会话",
+    "couldNotSaveTitle": "无法保存标题",
+    "pushFailed": "推送失败",
+    "couldNotContinueChat": "无法继续对话",
+    "couldNotShare": "无法创建私密分享链接",
+    "loadFailed": "加载失败",
+    "previewFailed": "预览失败",
+    "mergeFailed": "合并失败",
+    "pickTwoSessions": "请选择两个不同的会话",
+    "sessionNotFound": "找不到该会话",
+    "couldNotLoadSession": "无法加载会话",
+    "missingShareSecret": "此私密聊天链接缺少密钥。",
+    "couldNotLoadTokens": "无法加载令牌",
+    "couldNotCreateToken": "无法创建令牌",
+    "couldNotLoadProfile": "无法加载个人资料",
+    "couldNotSaveProfile": "无法保存个人资料",
+    "passwordsMismatch": "两次输入的密码不一致",
+    "couldNotUpdatePassword": "无法更新密码",
+    "tooManyMessages": "消息过多（最多 1000 条）",
+    "tokenNotReturned": "未返回令牌",
+    "addApiKey": "请添加模型 API 密钥后继续",
+    "chooseModel": "请选择模型名称",
+    "customHttps": "自定义提供方 URL 必须是可公开访问的 HTTPS",
+    "invalidAiResponse": "AI 返回的响应无效",
+    "fileEmpty": "文件为空",
+    "couldNotParseFile": "无法解析文件。请使用 .ainiconva.html 或 .ainiconva.json",
+    "unrecognizedFormat": "无法识别的对话格式"
+  },
+  "env": {
+    "title": "此构建未写入应用环境变量",
+    "p1": "Vite 会在 npm run build 时内联 VITE_SUPABASE_URL 和 VITE_SUPABASE_PUBLISHABLE_KEY。Cloudflare Worker 运行时变量对此静态包不可见。",
+    "p2": "请将这些变量设为 Cloudflare 上 ainiconva Worker 的 Worker 变量（名称须与上文完全一致），或设为 GitHub Actions 仓库变量/密钥，以便在构建时写入。然后重新部署。"
+  },
+  "auth": {
+    "headline": "你的数据，你的对话",
+    "body": "在 {{brand}} 加密、安全、可靠的云上掌控一切——AI 对话的 GitHub。随时在电脑上推送、拉取、收藏、合并和导出会话，或在任意 AI 模型中继续，包括本地 LLM。",
+    "bullet1": "加密云会话，搭配通透的聊天界面",
+    "bullet2": "导出可移植文件，用于 Cursor、Claude、ChatGPT 或本地 LLM",
+    "bullet3": "通过 MCP 或粘贴加入 AI 上下文",
+    "signIn": "登录",
+    "createAccount": "创建账户",
+    "email": "邮箱",
+    "password": "密码",
+    "enterLibrary": "进入资料库",
+    "createAiniconva": "创建 {{brand}} 账户",
+    "confirmEmail": "请查收邮件以确认账户，然后再登录。",
+    "signupLegal": "创建账户即表示你已知悉 {{brand}} 的<privacy>隐私政策</privacy>。我们存储你的会话，是为了让你能够推送、拉取和导出它们——而不是用它们来训练模型。"
+  },
+  "library": {
+    "searchChats": "搜索对话",
+    "searchCloud": "搜索云端会话",
+    "newTitle": "新会话标题",
+    "create": "创建",
+    "pushNew": "推送新建",
+    "import": "导入",
+    "addToContext": "添加到 AI 上下文",
+    "copiedContext": "已复制。粘贴到 Cursor、Claude 或 ChatGPT，即可将会话加入上下文。",
+    "empty": "还没有会话。推送一个新会话，或导入聊天文件。",
+    "messageCount": "{{count}} 条消息",
+    "updated": "更新于 {{when}}"
+  },
+  "chat": {
+    "pulling": "正在拉取会话…",
+    "pushed": "已推送到云端",
+    "pulled": "已从云端拉取",
+    "copiedContext": "已复制，可用于 Cursor、Claude 或 ChatGPT",
+    "copiedUrl": "已复制私密聊天 URL",
+    "copiedJson": "已复制消息 JSON",
+    "exported": "已导出 JSON 和 HTML",
+    "copyUrl": "复制 URL",
+    "pull": "拉取",
+    "push": "推送",
+    "keep": "收藏",
+    "removeKeep": "取消收藏",
+    "addToContext": "添加到 AI 上下文",
+    "merge": "合并",
+    "copyJson": "复制 JSON",
+    "export": "导出",
+    "delete": "删除",
+    "deleteConfirm": "从云端删除此会话？",
+    "backLibrary": "返回资料库",
+    "titleAria": "会话标题",
+    "model": "模型",
+    "sourceModel": "来源模型",
+    "more": "更多",
+    "sheetTitle": "会话",
+    "you": "你",
+    "system": "系统",
+    "ai": "AI",
+    "encrypted": "此消息已加密，无法显示。",
+    "empty": "还没有消息。添加提示词，或导入一段对话。"
+  },
+  "composer": {
+    "addKey": "添加密钥",
+    "modelFallback": "模型",
+    "provider": "提供方",
+    "model": "模型",
+    "apiKey": "API 密钥（仅保存在此浏览器）",
+    "baseUrl": "基础 URL",
+    "hint": "你的 API 密钥只留在此浏览器中，仅在生成下一条回复时发送。",
+    "placeholder": "输入消息…",
+    "send": "发送",
+    "providers": {
+      "openai": "OpenAI",
+      "openrouter": "OpenRouter",
+      "xai": "xAI (Grok)",
+      "custom": "自定义"
+    }
+  },
+  "copyUrl": {
+    "copy": "复制 URL",
+    "copied": "已复制 URL",
+    "openChat": "打开对话",
+    "hint": "你在右侧，AI 在左侧。请像对待密码一样保管此链接。"
+  },
+  "share": {
+    "fallbackTitle": "会话",
+    "layout": "你在右侧 · AI 在左侧",
+    "openLibrary": "在资料库中打开",
+    "loading": "正在加载对话…"
+  },
+  "merge": {
+    "first": "第一个会话",
+    "second": "第二个会话",
+    "title": "合并后的标题",
+    "submit": "合并为新的云端会话"
+  },
+  "sidebar": {
+    "chats": "对话"
+  },
+  "settings": {
+    "title": "连接任意 AI 模型",
+    "intro": "创建个人访问令牌，然后在 Cursor 或 Claude 中将 {{brand}} 添加为 MCP 服务器。在客户端对话中可以说：「拉取我的 {{brand}} 会话，并作为上下文加入这次对话。」",
+    "profileHint": "显示名称和首选客户端在<profile>个人资料</profile>中。",
+    "pullTitle": "将会话拉取到客户端 AI",
+    "step1": "先按下方连接 MCP，然后在 Cursor 或 Claude 中说：「列出我的 {{brand}} 会话，并把 [title] 作为上下文加入这次对话。」",
+    "step2": "或者在资料库中点<strong>添加到 AI 上下文</strong>，再把内容块粘贴到任意模型。",
+    "step3": "模型应将这段记录视为先前历史，并从最后一条消息继续。",
+    "tokensTitle": "访问令牌",
+    "tokenName": "令牌名称",
+    "createToken": "创建令牌",
+    "copyToken": "请立即复制此令牌。之后将无法再次查看。",
+    "revoked": "已吊销",
+    "revoke": "吊销",
+    "snippetTitle": "Cursor MCP 代码片段",
+    "snippetHint": "在 {{brand}} 仓库根目录，将此片段粘贴到 Cursor MCP 设置中。请将 args 指向本仓库的 mcp/src/index.ts。",
+    "copySnippet": "复制片段"
+  },
+  "profile": {
+    "account": "账户",
+    "fallbackName": "{{brand}} 用户",
+    "memberSince": "{{date}} 起成为会员",
+    "stats": {
+      "sessions": "会话",
+      "kept": "已收藏",
+      "messages": "消息",
+      "tokens": "MCP 令牌"
+    },
+    "identityTitle": "职业身份",
+    "identityHint": "当你推送、拉取并继续加密会话时，会显示在 {{brand}} 中。",
+    "displayName": "显示名称",
+    "organization": "组织",
+    "orgPlaceholder": "工作室、团队或公司",
+    "headline": "头衔",
+    "headlinePlaceholder": "资深工程师 · AI 工具",
+    "about": "简介",
+    "aboutPlaceholder": "你如何使用 {{brand}}——研究、产品工作、本地模型…",
+    "client": "主要 AI 客户端",
+    "model": "默认模型",
+    "modelPlaceholder": "gpt-4o、claude-sonnet、llama…",
+    "save": "保存资料",
+    "saved": "资料已保存",
+    "passwordTitle": "密码",
+    "passwordHint": "将更新 {{email}} 的密码。",
+    "newPassword": "新密码",
+    "confirm": "确认",
+    "updatePassword": "更新密码",
+    "passwordUpdated": "密码已更新",
+    "mcpTokens": "MCP 令牌",
+    "languageHint": "选择按钮、菜单和帮助文本的语言。聊天记录仍保持原始语言。",
+    "clients": {
+      "cursor": "Cursor",
+      "claude": "Claude",
+      "chatgpt": "ChatGPT",
+      "local": "本地 LLM",
+      "other": "其他"
+    }
+  },
+  "donate": {
+    "support": "支持 {{brand}}",
+    "ctaTitle": "资助我们的倡议，帮助你和上百万人获得数据自由与掌控权。AI 只应服务于人。",
+    "ctaBody": "请按步骤操作，以免资金因选错网络而丢失。",
+    "ctaButton": "资助这项倡议",
+    "steps": {
+      "read": "阅读",
+      "network": "选择网络",
+      "send": "发送"
+    },
+    "stepOf": "第 {{current}} 步，共 {{total}} 步",
+    "heroTitle": "资助我们的倡议，帮助你和上百万人获得数据自由与掌控权。AI 只应服务于人。",
+    "heroWarn": "请按步骤操作，以免资金因选错网络而丢失。",
+    "heroBody": "仅接受 Solana、Polygon 和 TRON 上的加密捐赠。接下来会先让你选择网络，再显示对应地址和 QR 码。",
+    "continueNetwork": "继续选择网络",
+    "selectTitle": "请选择你偏好的网络。",
+    "wrongNetwork": "发送到错误的网络将导致资金丢失。",
+    "accepts": "接受：{{value}}",
+    "useAddress": "使用 {{network}} 地址",
+    "sendOnly": "仅在 {{network}} 上发送",
+    "confirm": "我确认将发送 {{accepts}}（仅在 {{network}} 网络上），而不是其他链。",
+    "revealHint": "请先确认上方网络，以显示对应的 QR 码和地址。",
+    "addressLabel": "{{network}} 地址",
+    "copyAddress": "复制地址",
+    "addressCopied": "地址已复制",
+    "chooseDifferent": "选择其他网络",
+    "thanksKicker": "恭喜",
+    "thanksTitle": "谢谢你",
+    "thanksBody": "感谢你的支持。你的支持帮助你和上百万人获得数据自由与掌控权。AI 只应服务于人。",
+    "thanksSpark": "你刚刚支持了一个更自由的 AI 未来。",
+    "networks": {
+      "solana": {
+        "name": "Solana 网络",
+        "accepts": "USDT 或 USDC",
+        "warning": "请仅在 Solana 上发送 USDT 或 USDC。使用其他网络将导致资金丢失。",
+        "qrAlt": "Solana USDT 或 USDC 收款 QR 码"
+      },
+      "polygon": {
+        "name": "Polygon 网络",
+        "accepts": "USDT 或 USDC",
+        "warning": "请仅在 Polygon 上发送 USDT 或 USDC。使用其他网络将导致资金丢失。",
+        "qrAlt": "Polygon USDT 或 USDC 收款 QR 码"
+      },
+      "tron": {
+        "name": "TRON 网络 (TRC-20)",
+        "accepts": "仅 USDT",
+        "warning": "请仅在 TRON 上发送 USDT (TRC-20)。请勿发送 USDC 或其他链上的代币。",
+        "qrAlt": "TRON USDT TRC-20 收款 QR 码"
+      }
+    }
+  }
+}

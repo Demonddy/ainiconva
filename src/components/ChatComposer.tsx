@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, ChevronUp, Send } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import {
   loadAiPreferences,
   saveAiPreferences,
@@ -12,12 +13,7 @@ type Props = {
   onContinue: (prompt: string, prefs: AiPreferences) => void | Promise<void>;
 };
 
-const providers: { id: AiProvider; label: string }[] = [
-  { id: "openai", label: "OpenAI" },
-  { id: "openrouter", label: "OpenRouter" },
-  { id: "xai", label: "xAI (Grok)" },
-  { id: "custom", label: "Custom" },
-];
+const providerIds: AiProvider[] = ["openai", "openrouter", "xai", "custom"];
 
 function ProviderMenu({
   value,
@@ -26,9 +22,10 @@ function ProviderMenu({
   value: AiProvider;
   onChange: (id: AiProvider) => void;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const current = providers.find((p) => p.id === value) ?? providers[0];
+  const currentLabel = t(`composer.providers.${value}`);
 
   useEffect(() => {
     function onPointer(event: MouseEvent) {
@@ -51,34 +48,34 @@ function ProviderMenu({
         type="button"
         aria-expanded={open}
         aria-haspopup="listbox"
-        className="flex min-h-11 w-full items-center justify-between rounded-xl border border-white/15 bg-white/8 px-3 py-2 text-left text-sm text-white outline-none hover:bg-white/12"
+        className="flex min-h-11 w-full items-center justify-between rounded-xl border border-white/15 bg-white/8 px-3 py-2 text-start text-sm text-white outline-none hover:bg-white/12"
         onClick={() => setOpen((v) => !v)}
       >
-        {current.label}
+        {currentLabel}
         <ChevronDown className={`h-4 w-4 text-white/55 transition ${open ? "rotate-180" : ""}`} />
       </button>
       {open ? (
         <ul
-          className="glass-strong absolute bottom-[calc(100%+8px)] left-0 z-50 w-full overflow-hidden rounded-2xl p-1 shadow-[0_16px_40px_rgba(0,0,0,0.45)]"
+          className="glass-strong absolute bottom-[calc(100%+8px)] start-0 z-50 w-full overflow-hidden rounded-2xl p-1 shadow-[0_16px_40px_rgba(0,0,0,0.45)]"
           role="listbox"
         >
-          {providers.map((provider) => {
-            const selected = provider.id === value;
+          {providerIds.map((provider) => {
+            const selected = provider === value;
             return (
-              <li key={provider.id}>
+              <li key={provider}>
                 <button
                   type="button"
                   role="option"
                   aria-selected={selected}
-                  className={`flex min-h-11 w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm ${
+                  className={`flex min-h-11 w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-sm ${
                     selected ? "bg-white/16 text-white" : "text-white/80 hover:bg-white/10"
                   }`}
                   onClick={() => {
-                    onChange(provider.id);
+                    onChange(provider);
                     setOpen(false);
                   }}
                 >
-                  {provider.label}
+                  {t(`composer.providers.${provider}`)}
                   {selected ? <Check className="h-3.5 w-3.5 text-sky-200" /> : null}
                 </button>
               </li>
@@ -91,6 +88,7 @@ function ProviderMenu({
 }
 
 export function ChatComposer({ busy, onContinue }: Props) {
+  const { t } = useTranslation();
   const [prompt, setPrompt] = useState("");
   const [prefs, setPrefs] = useState<AiPreferences>(() => loadAiPreferences());
   const [showKeys, setShowKeys] = useState(false);
@@ -114,19 +112,19 @@ export function ChatComposer({ busy, onContinue }: Props) {
     await onContinue(text, prefs);
   }
 
-  const providerLabel = providers.find((p) => p.id === prefs.provider)?.label ?? "OpenAI";
+  const providerLabel = t(`composer.providers.${prefs.provider}`);
 
   return (
     <div className="safe-bottom shrink-0 overflow-visible border-t border-white/10 bg-[#070b18]/80 px-2 pt-2 backdrop-blur-xl md:bg-black/10 md:p-3">
-      <div className="overflow-visible rounded-[22px] bg-white/8 ring-1 ring-white/12 md:glass-strong md:rounded-[28px] md:border md:border-white/15 md:bg-transparent md:p-2 md:shadow-[0_8px_32px_rgba(0,0,0,0.25)]">
+      <div className="glass-strong overflow-visible rounded-[22px] border border-white/15 p-2 md:rounded-[28px]">
         <button
           type="button"
-          className="flex min-h-9 w-full items-center justify-between px-3 py-1.5 text-left text-[11px] text-white/50 hover:bg-white/5 md:mb-1 md:rounded-2xl md:px-3 md:py-2 md:text-xs md:text-white/60"
+          className="flex min-h-9 w-full items-center justify-between rounded-2xl px-3 py-1.5 text-start text-[11px] text-white/50 hover:bg-white/5 md:mb-1 md:px-3 md:py-2 md:text-xs md:text-white/60"
           onClick={() => setShowKeys((v) => !v)}
         >
           <span className="truncate">
-            {providerLabel} · {prefs.model || "model"}
-            {prefs.apiKey ? "" : " · add key"}
+            {providerLabel} · {prefs.model || t("composer.modelFallback")}
+            {prefs.apiKey ? "" : ` · ${t("composer.addKey")}`}
           </span>
           {showKeys ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
         </button>
@@ -134,14 +132,14 @@ export function ChatComposer({ busy, onContinue }: Props) {
         {showKeys ? (
           <div className="mb-2 grid gap-2 overflow-visible border-b border-white/10 px-2 pb-3 sm:grid-cols-2">
             <div className="text-xs text-white/55">
-              Provider
+              {t("composer.provider")}
               <ProviderMenu
                 value={prefs.provider}
                 onChange={(provider) => setPrefs((p) => ({ ...p, provider }))}
               />
             </div>
             <label className="text-xs text-white/55">
-              Model
+              {t("composer.model")}
               <input
                 className="mt-1 min-h-11 w-full rounded-xl border border-white/15 bg-white/8 px-3 py-2 text-sm outline-none"
                 placeholder="gpt-4o-mini"
@@ -150,7 +148,7 @@ export function ChatComposer({ busy, onContinue }: Props) {
               />
             </label>
             <label className="text-xs text-white/55 sm:col-span-2">
-              API key (stored only in this browser)
+              {t("composer.apiKey")}
               <input
                 className="mt-1 min-h-11 w-full rounded-xl border border-white/15 bg-white/8 px-3 py-2 text-sm outline-none"
                 type="password"
@@ -162,7 +160,7 @@ export function ChatComposer({ busy, onContinue }: Props) {
             </label>
             {prefs.provider === "custom" ? (
               <label className="text-xs text-white/55 sm:col-span-2">
-                Base URL
+                {t("composer.baseUrl")}
                 <input
                   className="mt-1 min-h-11 w-full rounded-xl border border-white/15 bg-white/8 px-3 py-2 text-sm outline-none"
                   placeholder="https://api.example.com/v1"
@@ -171,9 +169,7 @@ export function ChatComposer({ busy, onContinue }: Props) {
                 />
               </label>
             ) : null}
-            <p className="text-[11px] leading-relaxed text-white/40 sm:col-span-2">
-              Your API key stays in this browser and is sent only to generate the next reply.
-            </p>
+            <p className="text-[11px] leading-relaxed text-white/40 sm:col-span-2">{t("composer.hint")}</p>
           </div>
         ) : null}
 
@@ -181,7 +177,7 @@ export function ChatComposer({ busy, onContinue }: Props) {
           <textarea
             ref={textRef}
             className="max-h-36 min-h-[40px] flex-1 resize-none bg-transparent px-3 py-2.5 text-[16px] leading-snug outline-none placeholder:text-white/40 md:min-h-[52px] md:py-3 md:text-[15px] md:leading-relaxed"
-            placeholder="Message…"
+            placeholder={t("composer.placeholder")}
             rows={1}
             value={prompt}
             disabled={busy}
@@ -195,10 +191,10 @@ export function ChatComposer({ busy, onContinue }: Props) {
           />
           <button
             type="button"
-            className="mb-0.5 grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sky-400/30 text-sky-50 ring-1 ring-sky-200/30 disabled:opacity-35"
+            className="mb-0.5 grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-sky-400/30 text-sky-50 ring-1 ring-sky-200/30 disabled:opacity-35"
             disabled={busy || !prompt.trim()}
             onClick={() => void submit()}
-            aria-label="Send"
+            aria-label={t("composer.send")}
           >
             <Send className="h-4 w-4" />
           </button>

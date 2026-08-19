@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { Trans, useTranslation } from "react-i18next";
 import { createAccessToken, listAccessTokens, revokeAccessToken } from "../lib/sessions";
 import type { AccessTokenRow } from "../lib/database.types";
 import { publicEnv } from "../lib/runtimeEnv";
 
 export function SettingsPage() {
+  const { t } = useTranslation();
   const [tokens, setTokens] = useState<AccessTokenRow[]>([]);
   const [name, setName] = useState("Cursor");
   const [freshToken, setFreshToken] = useState<string | null>(null);
@@ -16,8 +18,8 @@ export function SettingsPage() {
   }
 
   useEffect(() => {
-    refresh().catch((err: unknown) => setError(err instanceof Error ? err.message : "Could not load tokens"));
-  }, []);
+    refresh().catch((err: unknown) => setError(err instanceof Error ? err.message : t("errors.couldNotLoadTokens")));
+  }, [t]);
 
   const snippet = useMemo(() => {
     const token = freshToken ?? "ain_live_YOUR_TOKEN";
@@ -42,32 +44,33 @@ export function SettingsPage() {
   return (
     <div className="space-y-3 pb-2 sm:space-y-4">
       <section className="glass rounded-3xl p-4 sm:p-5">
-        <h1 className="text-xl font-semibold">Connect any AI model</h1>
-        <p className="mt-2 text-sm text-white/70">
-          Create a personal access token, then add Ainiconva as an MCP server in Cursor or Claude.
-          In the client chat, ask: “Pull my Ainiconva session and add it to this conversation as context.”
-        </p>
+        <h1 className="text-xl font-semibold">{t("settings.title")}</h1>
+        <p className="mt-2 text-sm text-white/70">{t("settings.intro")}</p>
         <p className="mt-3 text-sm text-white/55">
-          Display name and preferred client live in <Link className="underline decoration-white/30 underline-offset-2 hover:text-white" to="/profile">Profile</Link>.
+          <Trans
+            i18nKey="settings.profileHint"
+            components={{
+              profile: (
+                <Link className="underline decoration-white/30 underline-offset-2 hover:text-white" to="/profile" />
+              ),
+            }}
+          />
         </p>
       </section>
 
       <section className="glass rounded-3xl p-4 sm:p-5">
-        <h2 className="mb-3 font-medium">Pull a session into a client AI</h2>
-        <ol className="list-decimal space-y-2 pl-5 text-sm text-white/70">
+        <h2 className="mb-3 font-medium">{t("settings.pullTitle")}</h2>
+        <ol className="list-decimal space-y-2 ps-5 text-sm text-white/70">
+          <li>{t("settings.step1")}</li>
           <li>
-            Connect MCP below, then in Cursor or Claude say: “List my Ainiconva sessions and add [title]
-            to this chat as context.”
+            <Trans i18nKey="settings.step2" components={{ strong: <strong /> }} />
           </li>
-          <li>
-            Or in the library, tap <strong>Add to AI context</strong> and paste the block into any model.
-          </li>
-          <li>The model should treat that transcript as prior history and continue from the last message.</li>
+          <li>{t("settings.step3")}</li>
         </ol>
       </section>
 
       <section className="glass rounded-3xl p-4 sm:p-5">
-        <h2 className="mb-3 font-medium">Access tokens</h2>
+        <h2 className="mb-3 font-medium">{t("settings.tokensTitle")}</h2>
         <form
           className="mb-4 flex flex-col gap-2 sm:flex-row"
           onSubmit={async (event) => {
@@ -78,7 +81,7 @@ export function SettingsPage() {
               setFreshToken(created.token);
               await refresh();
             } catch (err) {
-              setError(err instanceof Error ? err.message : "Could not create token");
+              setError(err instanceof Error ? err.message : t("errors.couldNotCreateToken"));
             }
           }}
         >
@@ -86,15 +89,15 @@ export function SettingsPage() {
             className="flex-1 rounded-2xl border border-white/20 bg-white/10 px-3 py-3 outline-none"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Token name"
+            placeholder={t("settings.tokenName")}
           />
           <button className="glass-strong rounded-full px-4 py-3 text-sm" type="submit">
-            Create token
+            {t("settings.createToken")}
           </button>
         </form>
         {freshToken ? (
           <p className="mb-4 break-all rounded-2xl bg-emerald-400/10 p-3 text-sm">
-            Copy this token now. It will not be shown again.
+            {t("settings.copyToken")}
             <br />
             <code>{freshToken}</code>
           </p>
@@ -104,7 +107,7 @@ export function SettingsPage() {
             <li key={token.id} className="flex items-center justify-between gap-3 rounded-2xl bg-white/8 px-3 py-2">
               <span>
                 {token.name} · {token.token_prefix}…{" "}
-                {token.revoked_at ? <span className="text-white/45">revoked</span> : null}
+                {token.revoked_at ? <span className="text-white/45">{t("settings.revoked")}</span> : null}
               </span>
               {!token.revoked_at ? (
                 <button
@@ -115,7 +118,7 @@ export function SettingsPage() {
                     await refresh();
                   }}
                 >
-                  Revoke
+                  {t("settings.revoke")}
                 </button>
               ) : null}
             </li>
@@ -124,18 +127,15 @@ export function SettingsPage() {
       </section>
 
       <section className="glass rounded-3xl p-4 sm:p-5">
-        <h2 className="mb-3 font-medium">Cursor MCP snippet</h2>
-        <p className="mb-3 text-sm text-white/65">
-          From the Ainiconva repo root, paste this into Cursor MCP settings. Point{" "}
-          <code>args</code> at this repository&apos;s <code>mcp/src/index.ts</code>.
-        </p>
+        <h2 className="mb-3 font-medium">{t("settings.snippetTitle")}</h2>
+        <p className="mb-3 text-sm text-white/65">{t("settings.snippetHint")}</p>
         <pre className="overflow-auto rounded-2xl bg-black/25 p-4 text-xs">{snippet}</pre>
         <button
           className="glass mt-3 rounded-full px-4 py-2 text-sm"
           type="button"
           onClick={() => void navigator.clipboard.writeText(snippet)}
         >
-          Copy snippet
+          {t("settings.copySnippet")}
         </button>
       </section>
       {error ? <p className="text-sm text-rose-200">{error}</p> : null}

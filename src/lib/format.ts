@@ -1,4 +1,5 @@
 import { z } from "zod";
+import i18n from "../i18n";
 
 export const FORMAT_VERSION = "ainiconva/v1" as const;
 
@@ -166,16 +167,16 @@ function parseChatGptExport(value: unknown): SessionMessage[] | null {
   return null;
 }
 
-export function parseSessionInput(raw: string, fallbackTitle = "Imported session"): SessionFile {
+export function parseSessionInput(raw: string, fallbackTitle = i18n.t("session.imported")): SessionFile {
   const trimmed = raw.trim();
-  if (!trimmed) throw new Error("File is empty");
+  if (!trimmed) throw new Error(i18n.t("errors.fileEmpty"));
 
   let parsed: unknown = parseAiniconvaHtml(trimmed);
   if (!parsed) {
     try {
       parsed = JSON.parse(trimmed) as unknown;
     } catch {
-      throw new Error("Could not parse file. Use .ainiconva.html or .ainiconva.json");
+      throw new Error(i18n.t("errors.couldNotParseFile"));
     }
   }
 
@@ -233,7 +234,7 @@ export function parseSessionInput(raw: string, fallbackTitle = "Imported session
     if (titled.success) return titled.data;
   }
 
-  throw new Error("Unrecognized conversation format");
+  throw new Error(i18n.t("errors.unrecognizedFormat"));
 }
 
 export function escapeHtml(value: string): string {

@@ -1,8 +1,9 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 import type { ProfileRow } from "../lib/database.types";
 import { getProfile } from "../lib/profile";
+import { syncLocaleFromProfile } from "../i18n";
 
 type AuthContextValue = {
   user: User | null;
@@ -39,15 +40,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const localeSyncedFor = useRef<string | null>(null);
+
   useEffect(() => {
     if (!session?.user) {
       setProfile(null);
+      localeSyncedFor.current = null;
       return;
     }
     let mounted = true;
     getProfile()
-      .then((row) => {
-        if (mounted) setProfile(row);
+      .then(async (row) => {
+        if (!mounted) return;
+        setProfile(row);
+        if (localeSyncedFor.current !== session.user.id) {
+          localeSyncedFor.current = session.user.id;
+          await syncLocaleFromProfile(row.locale);
+        }
       })
       .catch(() => {
         if (mounted) setProfile(null);

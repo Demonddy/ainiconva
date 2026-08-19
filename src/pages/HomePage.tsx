@@ -1,10 +1,14 @@
 import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
+import { Trans, useTranslation } from "react-i18next";
 import { DonateCta } from "../components/DonateCta";
+import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import { LegalLinks } from "../components/LegalLinks";
 import { useAuth } from "../hooks/useAuth";
+import { BRAND } from "../i18n/brand";
 
 export function HomePage() {
+  const { t } = useTranslation();
   const { user, loading, signIn, signUp } = useAuth();
   const [mode, setMode] = useState<"in" | "up">("in");
   const [email, setEmail] = useState("");
@@ -26,33 +30,30 @@ export function HomePage() {
       } else {
         const result = await signUp(email.trim(), password);
         if (result.needsConfirm) {
-          setNotice("Check your email to confirm the account, then sign in.");
+          setNotice(t("auth.confirmEmail"));
         }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Authentication failed");
+      setError(err instanceof Error ? err.message : t("errors.authFailed"));
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <div className="mx-auto flex h-full max-w-5xl flex-col justify-center overflow-y-auto px-4 py-10">
-      <div className="grid items-center gap-8 md:grid-cols-2">
-        <section>
-          <p className="mb-3 text-sm uppercase tracking-[0.18em] text-white/60">Ainiconva</p>
-          <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-            Your data, your conversations
-          </h1>
-          <p className="mt-4 max-w-md text-white/70">
-            Gain control on Ainiconva&apos;s encrypted, secure, and reliable cloud — GitHub for AI
-            conversations. Push, pull, keep, merge, and export sessions on your computer instantly,
-            or continue in any AI model, even a local LLM, whenever you want.
-          </p>
+    <div className="safe-top safe-bottom mx-auto min-h-full max-w-5xl overflow-y-auto px-4 py-6 sm:py-10">
+      <div className="mb-6 flex justify-end">
+        <LanguageSwitcher compact />
+      </div>
+      <div className="grid items-start gap-8 md:grid-cols-2 md:items-center">
+        <section className="pt-1">
+          <p className="mb-3 text-sm uppercase tracking-[0.18em] text-white/60">{BRAND}</p>
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">{t("auth.headline")}</h1>
+          <p className="mt-4 max-w-md text-white/70">{t("auth.body")}</p>
           <ul className="mt-6 space-y-2 text-sm text-white/60">
-            <li>Encrypted cloud sessions with a glass chat UI</li>
-            <li>Export portable files for Cursor, Claude, ChatGPT, or local LLMs</li>
-            <li>Add to AI context via MCP or paste</li>
+            <li>{t("auth.bullet1")}</li>
+            <li>{t("auth.bullet2")}</li>
+            <li>{t("auth.bullet3")}</li>
           </ul>
         </section>
 
@@ -63,18 +64,18 @@ export function HomePage() {
               className={`flex-1 rounded-full py-2 ${mode === "in" ? "bg-white/18" : "text-white/60"}`}
               onClick={() => setMode("in")}
             >
-              Sign in
+              {t("auth.signIn")}
             </button>
             <button
               type="button"
               className={`flex-1 rounded-full py-2 ${mode === "up" ? "bg-white/18" : "text-white/60"}`}
               onClick={() => setMode("up")}
             >
-              Create account
+              {t("auth.createAccount")}
             </button>
           </div>
           <label className="mb-3 block text-sm">
-            Email
+            {t("auth.email")}
             <input
               className="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 outline-none"
               type="email"
@@ -85,7 +86,7 @@ export function HomePage() {
             />
           </label>
           <label className="mb-4 block text-sm">
-            Password
+            {t("auth.password")}
             <input
               className="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 outline-none"
               type="password"
@@ -103,21 +104,21 @@ export function HomePage() {
             disabled={busy || loading}
             type="submit"
           >
-            {busy ? "Working…" : mode === "in" ? "Enter library" : "Create Ainiconva account"}
+            {busy ? t("common.working") : mode === "in" ? t("auth.enterLibrary") : t("auth.createAiniconva")}
           </button>
           {mode === "up" ? (
             <p className="mt-3 text-center text-xs leading-relaxed text-white/50">
-              By creating an account you acknowledge Ainiconva&apos;s{" "}
-              <Link className="text-white/75 underline-offset-2 hover:underline" to="/privacy">
-                Privacy Policy
-              </Link>
-              . We store your sessions so you can push, pull, and export them — not to train a
-              model on them.
+              <Trans
+                i18nKey="auth.signupLegal"
+                components={{
+                  privacy: <Link className="text-white/75 underline-offset-2 hover:underline" to="/privacy" />,
+                }}
+              />
             </p>
           ) : (
             <p className="mt-3 text-center text-xs text-white/45">
               <Link className="underline-offset-2 hover:text-white/75 hover:underline" to="/privacy">
-                Privacy Policy
+                {t("nav.privacyPolicy")}
               </Link>
             </p>
           )}

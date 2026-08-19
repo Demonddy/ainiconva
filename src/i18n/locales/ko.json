@@ -1,0 +1,291 @@
+{
+  "meta": {
+    "title": "{{brand}} — AI 대화를 위한 GitHub"
+  },
+  "brand": {
+    "name": "Ainiconva",
+    "tagline": "AI 채팅의 GitHub"
+  },
+  "nav": {
+    "library": "라이브러리",
+    "merge": "병합",
+    "settings": "설정",
+    "profile": "프로필",
+    "donate": "후원",
+    "signOut": "로그아웃",
+    "privacy": "개인정보",
+    "privacyPolicy": "개인정보 처리방침",
+    "source": "소스"
+  },
+  "language": {
+    "label": "언어",
+    "aria": "표시 언어"
+  },
+  "common": {
+    "close": "닫기",
+    "back": "뒤로",
+    "backHome": "홈으로",
+    "backLibrary": "라이브러리로",
+    "loading": "{{brand}} 불러오는 중…",
+    "actions": "작업",
+    "working": "처리 중…",
+    "copied": "복사됨",
+    "continue": "계속",
+    "done": "완료",
+    "select": "선택…",
+    "closeSearch": "검색 닫기"
+  },
+  "session": {
+    "untitled": "제목 없는 세션",
+    "newChat": "새 채팅",
+    "newSession": "새 세션",
+    "merged": "병합된 세션",
+    "imported": "가져온 세션"
+  },
+  "errors": {
+    "signInRequired": "로그인이 필요합니다",
+    "authFailed": "인증에 실패했습니다",
+    "couldNotLoadSessions": "세션을 불러올 수 없습니다",
+    "couldNotCreateSession": "세션을 만들 수 없습니다",
+    "importFailed": "가져오기에 실패했습니다",
+    "couldNotCopyContext": "컨텍스트를 복사할 수 없습니다",
+    "couldNotPullSession": "세션을 가져올 수 없습니다",
+    "couldNotSaveTitle": "제목을 저장할 수 없습니다",
+    "pushFailed": "푸시에 실패했습니다",
+    "couldNotContinueChat": "채팅을 이어갈 수 없습니다",
+    "couldNotShare": "비공개 공유 링크를 만들 수 없습니다",
+    "loadFailed": "불러오기에 실패했습니다",
+    "previewFailed": "미리보기에 실패했습니다",
+    "mergeFailed": "병합에 실패했습니다",
+    "pickTwoSessions": "서로 다른 세션 두 개를 선택하세요",
+    "sessionNotFound": "세션을 찾을 수 없습니다",
+    "couldNotLoadSession": "세션을 불러올 수 없습니다",
+    "missingShareSecret": "이 비공개 채팅 링크에 비밀값이 없습니다.",
+    "couldNotLoadTokens": "토큰을 불러올 수 없습니다",
+    "couldNotCreateToken": "토큰을 만들 수 없습니다",
+    "couldNotLoadProfile": "프로필을 불러올 수 없습니다",
+    "couldNotSaveProfile": "프로필을 저장할 수 없습니다",
+    "passwordsMismatch": "비밀번호가 일치하지 않습니다",
+    "couldNotUpdatePassword": "비밀번호를 업데이트할 수 없습니다",
+    "tooManyMessages": "메시지가 너무 많습니다(최대 1000개)",
+    "tokenNotReturned": "토큰이 반환되지 않았습니다",
+    "addApiKey": "계속하려면 모델 API 키를 추가하세요",
+    "chooseModel": "모델 이름을 선택하세요",
+    "customHttps": "사용자 지정 제공자 URL은 공개 HTTPS여야 합니다",
+    "invalidAiResponse": "AI 응답이 올바르지 않습니다",
+    "fileEmpty": "파일이 비어 있습니다",
+    "couldNotParseFile": "파일을 구문 분석할 수 없습니다. .ainiconva.html 또는 .ainiconva.json을 사용하세요",
+    "unrecognizedFormat": "알 수 없는 대화 형식입니다"
+  },
+  "env": {
+    "title": "이 빌드에 앱 환경이 포함되지 않았습니다",
+    "p1": "Vite는 npm run build 시 VITE_SUPABASE_URL과 VITE_SUPABASE_PUBLISHABLE_KEY를 인라인합니다. Cloudflare Worker 런타임 변수는 이 정적 번들에서 보이지 않습니다.",
+    "p2": "Cloudflare의 ainiconva Worker에 위와 동일한 이름의 Worker 변수로 설정하거나, GitHub Actions 저장소 변수/시크릿으로 설정해 빌드 시 포함되도록 한 뒤 다시 배포하세요."
+  },
+  "auth": {
+    "headline": "당신의 데이터, 당신의 대화",
+    "body": "암호화되고 안전하며 신뢰할 수 있는 {{brand}} 클라우드에서 주도권을 가지세요 — AI 대화를 위한 GitHub. 컴퓨터에서 즉시 세션을 푸시, 풀, 보관, 병합, 내보내거나, 원할 때 어떤 AI 모델에서든, 로컬 LLM에서도 대화를 이어갈 수 있습니다.",
+    "bullet1": "유리처럼 투명한 채팅 UI의 암호화된 클라우드 세션",
+    "bullet2": "Cursor, Claude, ChatGPT 또는 로컬 LLM용 이식 가능한 파일 내보내기",
+    "bullet3": "MCP 또는 붙여넣기로 AI 컨텍스트에 추가",
+    "signIn": "로그인",
+    "createAccount": "계정 만들기",
+    "email": "이메일",
+    "password": "비밀번호",
+    "enterLibrary": "라이브러리 입장",
+    "createAiniconva": "{{brand}} 계정 만들기",
+    "confirmEmail": "이메일을 확인해 계정을 활성화한 뒤 로그인하세요.",
+    "signupLegal": "계정을 만들면 {{brand}}의 <privacy>개인정보 처리방침</privacy>을 확인한 것으로 간주됩니다. 세션을 저장하는 이유는 푸시, 풀, 내보내기를 위해서이며, 그 내용으로 모델을 학습시키기 위함이 아닙니다."
+  },
+  "library": {
+    "searchChats": "채팅 검색",
+    "searchCloud": "클라우드 세션 검색",
+    "newTitle": "새 세션 제목",
+    "create": "만들기",
+    "pushNew": "새로 푸시",
+    "import": "가져오기",
+    "addToContext": "AI 컨텍스트에 추가",
+    "copiedContext": "복사했습니다. Cursor, Claude 또는 ChatGPT에 붙여 이 세션을 컨텍스트로 추가하세요.",
+    "empty": "아직 세션이 없습니다. 새 세션을 푸시하거나 채팅 파일을 가져오세요.",
+    "messageCount": "메시지 {{count}}개",
+    "updated": "{{when}} 업데이트됨"
+  },
+  "chat": {
+    "pulling": "세션을 가져오는 중…",
+    "pushed": "클라우드에 푸시됨",
+    "pulled": "클라우드에서 가져옴",
+    "copiedContext": "Cursor, Claude 또는 ChatGPT용으로 복사됨",
+    "copiedUrl": "비공개 채팅 URL이 복사됨",
+    "copiedJson": "메시지 JSON이 복사됨",
+    "exported": "JSON과 HTML을 내보냄",
+    "copyUrl": "URL 복사",
+    "pull": "풀",
+    "push": "푸시",
+    "keep": "보관",
+    "removeKeep": "보관 해제",
+    "addToContext": "AI 컨텍스트에 추가",
+    "merge": "병합",
+    "copyJson": "JSON 복사",
+    "export": "내보내기",
+    "delete": "삭제",
+    "deleteConfirm": "클라우드에서 이 세션을 삭제할까요?",
+    "backLibrary": "라이브러리로",
+    "titleAria": "세션 제목",
+    "model": "모델",
+    "sourceModel": "원본 모델",
+    "more": "더 보기",
+    "sheetTitle": "세션",
+    "you": "나",
+    "system": "시스템",
+    "ai": "AI",
+    "encrypted": "이 메시지는 암호화되어 표시할 수 없습니다.",
+    "empty": "아직 메시지가 없습니다. 프롬프트를 추가하거나 대화를 가져오세요."
+  },
+  "composer": {
+    "addKey": "키 추가",
+    "modelFallback": "모델",
+    "provider": "제공자",
+    "model": "모델",
+    "apiKey": "API 키(이 브라우저에만 저장)",
+    "baseUrl": "기본 URL",
+    "hint": "API 키는 이 브라우저에만 남으며, 다음 답변을 생성할 때만 전송됩니다.",
+    "placeholder": "메시지…",
+    "send": "보내기",
+    "providers": {
+      "openai": "OpenAI",
+      "openrouter": "OpenRouter",
+      "xai": "xAI (Grok)",
+      "custom": "사용자 지정"
+    }
+  },
+  "copyUrl": {
+    "copy": "URL 복사",
+    "copied": "URL이 복사됨",
+    "openChat": "채팅 열기",
+    "hint": "오른쪽이 당신, 왼쪽이 AI입니다. 이 링크는 비밀번호처럼 다루세요."
+  },
+  "share": {
+    "fallbackTitle": "세션",
+    "layout": "오른쪽이 당신 · 왼쪽이 AI",
+    "openLibrary": "라이브러리에서 열기",
+    "loading": "채팅을 불러오는 중…"
+  },
+  "merge": {
+    "first": "첫 번째 세션",
+    "second": "두 번째 세션",
+    "title": "병합 제목",
+    "submit": "새 클라우드 세션으로 병합"
+  },
+  "sidebar": {
+    "chats": "채팅"
+  },
+  "settings": {
+    "title": "어떤 AI 모델이든 연결",
+    "intro": "개인 액세스 토큰을 만든 뒤 Cursor 또는 Claude에서 {{brand}}를 MCP 서버로 추가하세요. 클라이언트 채팅에서 이렇게 요청하세요. “내 {{brand}} 세션을 가져와 이 대화의 컨텍스트로 추가해 줘.”",
+    "profileHint": "표시 이름과 선호 클라이언트는 <profile>프로필</profile>에 있습니다.",
+    "pullTitle": "클라이언트 AI로 세션 가져오기",
+    "step1": "아래에서 MCP를 연결한 뒤 Cursor 또는 Claude에서 이렇게 말하세요. “내 {{brand}} 세션을 나열하고 [title]을 이 채팅의 컨텍스트로 추가해 줘.”",
+    "step2": "또는 라이브러리에서 <strong>AI 컨텍스트에 추가</strong>를 탭한 뒤 그 블록을 원하는 모델에 붙여넣으세요.",
+    "step3": "모델은 해당 대화를 이전 기록으로 보고 마지막 메시지부터 이어가야 합니다.",
+    "tokensTitle": "액세스 토큰",
+    "tokenName": "토큰 이름",
+    "createToken": "토큰 만들기",
+    "copyToken": "지금 이 토큰을 복사하세요. 다시 표시되지 않습니다.",
+    "revoked": "취소됨",
+    "revoke": "취소",
+    "snippetTitle": "Cursor MCP 스니펫",
+    "snippetHint": "{{brand}} 저장소 루트에서 이것을 Cursor MCP 설정에 붙여넣으세요. args가 이 저장소의 mcp/src/index.ts를 가리키도록 하세요.",
+    "copySnippet": "스니펫 복사"
+  },
+  "profile": {
+    "account": "계정",
+    "fallbackName": "{{brand}} 사용자",
+    "memberSince": "{{date}}부터 회원",
+    "stats": {
+      "sessions": "세션",
+      "kept": "보관됨",
+      "messages": "메시지",
+      "tokens": "MCP 토큰"
+    },
+    "identityTitle": "전문 신원",
+    "identityHint": "암호화된 세션을 푸시, 풀, 이어갈 때 {{brand}}에 표시됩니다.",
+    "displayName": "표시 이름",
+    "organization": "소속",
+    "orgPlaceholder": "스튜디오, 팀 또는 회사",
+    "headline": "한줄 소개",
+    "headlinePlaceholder": "스태프 엔지니어 · AI 도구",
+    "about": "소개",
+    "aboutPlaceholder": "{{brand}}를 어떻게 쓰는지 — 연구, 제품 작업, 로컬 모델…",
+    "client": "주 AI 클라이언트",
+    "model": "기본 모델",
+    "modelPlaceholder": "gpt-4o, claude-sonnet, llama…",
+    "save": "프로필 저장",
+    "saved": "프로필이 저장됨",
+    "passwordTitle": "비밀번호",
+    "passwordHint": "{{email}}의 비밀번호를 업데이트합니다.",
+    "newPassword": "새 비밀번호",
+    "confirm": "확인",
+    "updatePassword": "비밀번호 업데이트",
+    "passwordUpdated": "비밀번호가 업데이트됨",
+    "mcpTokens": "MCP 토큰",
+    "languageHint": "버튼, 메뉴, 도움말 텍스트의 언어를 선택하세요. 채팅 내용은 원래 언어로 유지됩니다.",
+    "clients": {
+      "cursor": "Cursor",
+      "claude": "Claude",
+      "chatgpt": "ChatGPT",
+      "local": "로컬 LLM",
+      "other": "기타"
+    }
+  },
+  "donate": {
+    "support": "{{brand}} 후원",
+    "ctaTitle": "당신과 백만 명이 데이터의 자유와 주도권을 얻도록 우리 이니셔티브를 후원해 주세요. AI는 오직 사람을 위해 봉사해야 합니다.",
+    "ctaBody": "잘못된 네트워크로 자금이 사라지지 않도록 단계를 따라 주세요.",
+    "ctaButton": "이니셔티브 후원하기",
+    "steps": {
+      "read": "읽기",
+      "network": "네트워크 선택",
+      "send": "보내기"
+    },
+    "stepOf": "{{current}} / {{total}}단계",
+    "heroTitle": "당신과 백만 명이 데이터의 자유와 주도권을 얻도록 우리 이니셔티브를 후원해 주세요. AI는 오직 사람을 위해 봉사해야 합니다.",
+    "heroWarn": "잘못된 네트워크로 자금이 사라지지 않도록 단계를 따라 주세요.",
+    "heroBody": "암호화폐 후원은 Solana, Polygon, TRON에서만 받습니다. 다음 화면에서 먼저 네트워크를 고른 뒤 맞는 주소와 QR 코드를 보여 줍니다.",
+    "continueNetwork": "네트워크 선택으로 계속",
+    "selectTitle": "원하는 네트워크를 선택해 주세요.",
+    "wrongNetwork": "잘못된 네트워크로 보내면 자금을 잃게 됩니다.",
+    "accepts": "수락: {{value}}",
+    "useAddress": "{{network}} 주소 사용",
+    "sendOnly": "{{network}}에서만 보내기",
+    "confirm": "{{accepts}}를 {{network}} 네트워크에서 보내며 다른 체인으로는 보내지 않음을 확인합니다.",
+    "revealHint": "위에서 네트워크를 확인하면 맞는 QR 코드와 주소가 표시됩니다.",
+    "addressLabel": "{{network}} 주소",
+    "copyAddress": "주소 복사",
+    "addressCopied": "주소가 복사됨",
+    "chooseDifferent": "다른 네트워크 선택",
+    "thanksKicker": "축하합니다",
+    "thanksTitle": "감사합니다",
+    "thanksBody": "감사합니다. 당신의 후원은 당신과 백만 명이 데이터의 자유와 주도권을 얻는 데 도움이 됩니다. AI는 오직 사람을 위해 봉사해야 합니다.",
+    "thanksSpark": "당신은 더 자유로운 AI의 미래를 지지했습니다.",
+    "networks": {
+      "solana": {
+        "name": "Solana Network",
+        "accepts": "USDT 또는 USDC",
+        "warning": "Solana에서 USDT 또는 USDC만 보내세요. 다른 네트워크로는 자금을 잃게 됩니다.",
+        "qrAlt": "Solana USDT 또는 USDC 수신 QR 코드"
+      },
+      "polygon": {
+        "name": "Polygon Network",
+        "accepts": "USDT 또는 USDC",
+        "warning": "Polygon에서 USDT 또는 USDC만 보내세요. 다른 네트워크로는 자금을 잃게 됩니다.",
+        "qrAlt": "Polygon USDT 또는 USDC 수신 QR 코드"
+      },
+      "tron": {
+        "name": "TRON Network (TRC-20)",
+        "accepts": "USDT만",
+        "warning": "TRON에서 USDT (TRC-20)만 보내세요. USDC나 다른 체인의 토큰은 보내지 마세요.",
+        "qrAlt": "TRON USDT TRC-20 수신 QR 코드"
+      }
+    }
+  }
+}

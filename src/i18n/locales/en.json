@@ -1,0 +1,291 @@
+{
+  "meta": {
+    "title": "{{brand}} — GitHub for AI conversations"
+  },
+  "brand": {
+    "name": "Ainiconva",
+    "tagline": "GitHub for AI chats"
+  },
+  "nav": {
+    "library": "Library",
+    "merge": "Merge",
+    "settings": "Settings",
+    "profile": "Profile",
+    "donate": "Donate",
+    "signOut": "Sign out",
+    "privacy": "Privacy",
+    "privacyPolicy": "Privacy Policy",
+    "source": "Source"
+  },
+  "language": {
+    "label": "Language",
+    "aria": "Display language"
+  },
+  "common": {
+    "close": "Close",
+    "back": "Back",
+    "backHome": "Back home",
+    "backLibrary": "Back to library",
+    "loading": "Loading {{brand}}…",
+    "actions": "Actions",
+    "working": "Working…",
+    "copied": "Copied",
+    "continue": "Continue",
+    "done": "Done",
+    "select": "Select…",
+    "closeSearch": "Close search"
+  },
+  "session": {
+    "untitled": "Untitled session",
+    "newChat": "New chat",
+    "newSession": "New session",
+    "merged": "Merged session",
+    "imported": "Imported session"
+  },
+  "errors": {
+    "signInRequired": "Sign in required",
+    "authFailed": "Authentication failed",
+    "couldNotLoadSessions": "Could not load sessions",
+    "couldNotCreateSession": "Could not create session",
+    "importFailed": "Import failed",
+    "couldNotCopyContext": "Could not copy context",
+    "couldNotPullSession": "Could not pull session",
+    "couldNotSaveTitle": "Could not save title",
+    "pushFailed": "Push failed",
+    "couldNotContinueChat": "Could not continue chat",
+    "couldNotShare": "Could not create a private share link",
+    "loadFailed": "Load failed",
+    "previewFailed": "Preview failed",
+    "mergeFailed": "Merge failed",
+    "pickTwoSessions": "Pick two different sessions",
+    "sessionNotFound": "Session not found",
+    "couldNotLoadSession": "Could not load session",
+    "missingShareSecret": "This private chat link is missing its secret.",
+    "couldNotLoadTokens": "Could not load tokens",
+    "couldNotCreateToken": "Could not create token",
+    "couldNotLoadProfile": "Could not load profile",
+    "couldNotSaveProfile": "Could not save profile",
+    "passwordsMismatch": "Passwords do not match",
+    "couldNotUpdatePassword": "Could not update password",
+    "tooManyMessages": "Too many messages (max 1000)",
+    "tokenNotReturned": "Token was not returned",
+    "addApiKey": "Add your model API key to continue",
+    "chooseModel": "Choose a model name",
+    "customHttps": "Custom provider URL must be public HTTPS",
+    "invalidAiResponse": "Invalid response from AI",
+    "fileEmpty": "File is empty",
+    "couldNotParseFile": "Could not parse file. Use .ainiconva.html or .ainiconva.json",
+    "unrecognizedFormat": "Unrecognized conversation format"
+  },
+  "env": {
+    "title": "App env was not baked into this build",
+    "p1": "Vite inlines VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY at npm run build. Cloudflare Worker runtime variables are not visible to this static bundle.",
+    "p2": "Set these as Worker variables on the ainiconva Worker in Cloudflare (exact names above), or as GitHub Actions repository variables/secrets so they are baked in at build time. Then redeploy."
+  },
+  "auth": {
+    "headline": "Your data, your conversations",
+    "body": "Gain control on {{brand}}'s encrypted, secure, and reliable cloud — GitHub for AI conversations. Push, pull, keep, merge, and export sessions on your computer instantly, or continue in any AI model, even a local LLM, whenever you want.",
+    "bullet1": "Encrypted cloud sessions with a glass chat UI",
+    "bullet2": "Export portable files for Cursor, Claude, ChatGPT, or local LLMs",
+    "bullet3": "Add to AI context via MCP or paste",
+    "signIn": "Sign in",
+    "createAccount": "Create account",
+    "email": "Email",
+    "password": "Password",
+    "enterLibrary": "Enter library",
+    "createAiniconva": "Create {{brand}} account",
+    "confirmEmail": "Check your email to confirm the account, then sign in.",
+    "signupLegal": "By creating an account you acknowledge {{brand}}'s <privacy>Privacy Policy</privacy>. We store your sessions so you can push, pull, and export them — not to train a model on them."
+  },
+  "library": {
+    "searchChats": "Search chats",
+    "searchCloud": "Search your cloud sessions",
+    "newTitle": "New session title",
+    "create": "Create",
+    "pushNew": "Push new",
+    "import": "Import",
+    "addToContext": "Add to AI context",
+    "copiedContext": "Copied. Paste into Cursor, Claude, or ChatGPT to add this session as context.",
+    "empty": "No sessions yet. Push a new one or import a chat file.",
+    "messageCount": "{{count}} messages",
+    "updated": "Updated {{when}}"
+  },
+  "chat": {
+    "pulling": "Pulling session…",
+    "pushed": "Pushed to cloud",
+    "pulled": "Pulled from cloud",
+    "copiedContext": "Copied for Cursor, Claude, or ChatGPT",
+    "copiedUrl": "Copied private chat URL",
+    "copiedJson": "Copied messages JSON",
+    "exported": "Exported JSON and HTML",
+    "copyUrl": "Copy URL",
+    "pull": "Pull",
+    "push": "Push",
+    "keep": "Keep",
+    "removeKeep": "Remove keep",
+    "addToContext": "Add to AI context",
+    "merge": "Merge",
+    "copyJson": "Copy JSON",
+    "export": "Export",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this session from the cloud?",
+    "backLibrary": "Back to library",
+    "titleAria": "Session title",
+    "model": "Model",
+    "sourceModel": "Source model",
+    "more": "More",
+    "sheetTitle": "Session",
+    "you": "You",
+    "system": "System",
+    "ai": "AI",
+    "encrypted": "This message is encrypted and could not be shown.",
+    "empty": "No messages yet. Add a prompt or import a conversation."
+  },
+  "composer": {
+    "addKey": "add key",
+    "modelFallback": "model",
+    "provider": "Provider",
+    "model": "Model",
+    "apiKey": "API key (stored only in this browser)",
+    "baseUrl": "Base URL",
+    "hint": "Your API key stays in this browser and is sent only to generate the next reply.",
+    "placeholder": "Message…",
+    "send": "Send",
+    "providers": {
+      "openai": "OpenAI",
+      "openrouter": "OpenRouter",
+      "xai": "xAI (Grok)",
+      "custom": "Custom"
+    }
+  },
+  "copyUrl": {
+    "copy": "Copy URL",
+    "copied": "Copied URL",
+    "openChat": "Open chat",
+    "hint": "You on the right, AI on the left. Treat the link like a password."
+  },
+  "share": {
+    "fallbackTitle": "Session",
+    "layout": "You on the right · AI on the left",
+    "openLibrary": "Open in library",
+    "loading": "Loading chat…"
+  },
+  "merge": {
+    "first": "First session",
+    "second": "Second session",
+    "title": "Merged title",
+    "submit": "Merge into new cloud session"
+  },
+  "sidebar": {
+    "chats": "Chats"
+  },
+  "settings": {
+    "title": "Connect any AI model",
+    "intro": "Create a personal access token, then add {{brand}} as an MCP server in Cursor or Claude. In the client chat, ask: “Pull my {{brand}} session and add it to this conversation as context.”",
+    "profileHint": "Display name and preferred client live in <profile>Profile</profile>.",
+    "pullTitle": "Pull a session into a client AI",
+    "step1": "Connect MCP below, then in Cursor or Claude say: “List my {{brand}} sessions and add [title] to this chat as context.”",
+    "step2": "Or in the library, tap <strong>Add to AI context</strong> and paste the block into any model.",
+    "step3": "The model should treat that transcript as prior history and continue from the last message.",
+    "tokensTitle": "Access tokens",
+    "tokenName": "Token name",
+    "createToken": "Create token",
+    "copyToken": "Copy this token now. It will not be shown again.",
+    "revoked": "revoked",
+    "revoke": "Revoke",
+    "snippetTitle": "Cursor MCP snippet",
+    "snippetHint": "From the {{brand}} repo root, paste this into Cursor MCP settings. Point args at this repository’s mcp/src/index.ts.",
+    "copySnippet": "Copy snippet"
+  },
+  "profile": {
+    "account": "Account",
+    "fallbackName": "{{brand}} user",
+    "memberSince": "Member since {{date}}",
+    "stats": {
+      "sessions": "Sessions",
+      "kept": "Kept",
+      "messages": "Messages",
+      "tokens": "MCP tokens"
+    },
+    "identityTitle": "Professional identity",
+    "identityHint": "Shown in {{brand}} when you push, pull, and continue encrypted sessions.",
+    "displayName": "Display name",
+    "organization": "Organization",
+    "orgPlaceholder": "Studio, team, or company",
+    "headline": "Headline",
+    "headlinePlaceholder": "Staff engineer · AI tooling",
+    "about": "About",
+    "aboutPlaceholder": "How you use {{brand}} — research, product work, local models…",
+    "client": "Primary AI client",
+    "model": "Default model",
+    "modelPlaceholder": "gpt-4o, claude-sonnet, llama…",
+    "save": "Save profile",
+    "saved": "Profile saved",
+    "passwordTitle": "Password",
+    "passwordHint": "Updates the password for {{email}}.",
+    "newPassword": "New password",
+    "confirm": "Confirm",
+    "updatePassword": "Update password",
+    "passwordUpdated": "Password updated",
+    "mcpTokens": "MCP tokens",
+    "languageHint": "Choose the language for buttons, menus, and help text. Chat transcripts stay in their original language.",
+    "clients": {
+      "cursor": "Cursor",
+      "claude": "Claude",
+      "chatgpt": "ChatGPT",
+      "local": "Local LLM",
+      "other": "Other"
+    }
+  },
+  "donate": {
+    "support": "Support {{brand}}",
+    "ctaTitle": "Fund our initiative to help you and a million others to gain freedom and control on their data. Als must serve only.",
+    "ctaBody": "Kindly follow the steps so we don't lose the fund to the wrong network.",
+    "ctaButton": "Fund the initiative",
+    "steps": {
+      "read": "Read",
+      "network": "Choose network",
+      "send": "Send"
+    },
+    "stepOf": "Step {{current}} of {{total}}",
+    "heroTitle": "Fund our initiative to help you and a million others to gain freedom and control on their data. Als must serve only.",
+    "heroWarn": "Kindly follow the steps so we don't lose the fund to the wrong network.",
+    "heroBody": "Crypto donations are accepted on Solana, Polygon, and TRON only. The next screens make you pick the network first, then show the matching address and QR code.",
+    "continueNetwork": "Continue to network selection",
+    "selectTitle": "Please select your preferred network.",
+    "wrongNetwork": "Sending to the wrong network will result in lost funds.",
+    "accepts": "Accepts: {{value}}",
+    "useAddress": "Use {{network}} address",
+    "sendOnly": "Send on {{network}} only",
+    "confirm": "I confirm I will send {{accepts}} on the {{network}} network, not any other chain.",
+    "revealHint": "Confirm the network above to reveal the matching QR code and address.",
+    "addressLabel": "{{network}} address",
+    "copyAddress": "Copy address",
+    "addressCopied": "Address copied",
+    "chooseDifferent": "Choose a different network",
+    "thanksKicker": "Congratulations",
+    "thanksTitle": "Thank you",
+    "thanksBody": "We appreciate you. Your support helps you and a million others gain freedom and control of their data. Als must serve only.",
+    "thanksSpark": "You just backed a freer AI future.",
+    "networks": {
+      "solana": {
+        "name": "Solana Network",
+        "accepts": "USDT or USDC",
+        "warning": "Send only USDT or USDC on Solana. Any other network will lose the funds.",
+        "qrAlt": "Solana USDT or USDC receive QR code"
+      },
+      "polygon": {
+        "name": "Polygon Network",
+        "accepts": "USDT or USDC",
+        "warning": "Send only USDT or USDC on Polygon. Any other network will lose the funds.",
+        "qrAlt": "Polygon USDT or USDC receive QR code"
+      },
+      "tron": {
+        "name": "TRON Network (TRC-20)",
+        "accepts": "USDT Only",
+        "warning": "Send only USDT (TRC-20) on TRON. Do not send USDC or tokens from another chain.",
+        "qrAlt": "TRON USDT TRC-20 receive QR code"
+      }
+    }
+  }
+}

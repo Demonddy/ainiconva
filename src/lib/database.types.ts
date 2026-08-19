@@ -100,6 +100,7 @@ export type Database = {
           organization: string;
           preferred_client: string;
           preferred_model: string;
+          locale: string;
           updated_at: string;
         };
         Insert: {
@@ -111,6 +112,7 @@ export type Database = {
           organization?: string;
           preferred_client?: string;
           preferred_model?: string;
+          locale?: string;
           updated_at?: string;
         };
         Update: {
@@ -122,6 +124,7 @@ export type Database = {
           organization?: string;
           preferred_client?: string;
           preferred_model?: string;
+          locale?: string;
           updated_at?: string;
         };
         Relationships: [];

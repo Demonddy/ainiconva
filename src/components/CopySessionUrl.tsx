@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Link as LinkIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { sessionViewUrl } from "../lib/sessionUrl";
 import { supabase } from "../lib/supabase";
+
 export function CopySessionUrl({
   id,
   hint = true,
@@ -18,6 +20,7 @@ export function CopySessionUrl({
   children?: React.ReactNode;
   openChatClassName?: string;
 }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
   const [secret, setSecret] = useState<string | null>(null);
@@ -29,7 +32,7 @@ export function CopySessionUrl({
     void supabase.rpc("session_share_secret", { p_id: id }).then(({ data, error: rpcError }) => {
       if (cancelled) return;
       if (rpcError || typeof data !== "string" || !data) {
-        setError("Could not create a private share link");
+        setError(t("errors.couldNotShare"));
         return;
       }
       setSecret(data);
@@ -37,7 +40,7 @@ export function CopySessionUrl({
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, t]);
 
   const viewUrl = secret ? sessionViewUrl(id, secret) : "";
 
@@ -63,17 +66,17 @@ export function CopySessionUrl({
       <div className={iconOnly ? "contents" : "flex w-full flex-wrap items-center gap-2"}>
         <button
           type="button"
-          title={copied ? "Copied URL" : "Copy URL"}
+          title={copied ? t("copyUrl.copied") : t("copyUrl.copy")}
           className={
             iconOnly
-              ? "grid h-11 w-11 place-items-center rounded-full bg-white/12 hover:bg-white/18 disabled:opacity-50 md:h-9 md:w-9"
+              ? "grid h-11 w-11 place-items-center rounded-2xl bg-white/12 hover:bg-white/18 disabled:opacity-50 md:h-9 md:w-9"
               : `glass-strong rounded-full px-3 py-2 ${size} disabled:opacity-50`
           }
           disabled={!secret}
           onClick={(event) => void copy(event)}
         >
-          <LinkIcon className={iconOnly ? "h-4 w-4" : "mr-1 inline h-4 w-4"} />
-          {iconOnly ? null : copied ? "Copied URL" : "Copy URL"}
+          <LinkIcon className={iconOnly ? "h-4 w-4" : "me-1 inline h-4 w-4"} />
+          {iconOnly ? null : copied ? t("copyUrl.copied") : t("copyUrl.copy")}
         </button>
         {children}
         {showOpenChat ? (
@@ -82,15 +85,11 @@ export function CopySessionUrl({
             className={`glass rounded-full px-3 py-2 ${size} ${openChatClassName}`}
             onClick={openChat}
           >
-            Open chat
+            {t("copyUrl.openChat")}
           </button>
         ) : null}
       </div>
-      {hint ? (
-        <p className="mt-2 text-xs text-white/55">
-          You on the right, AI on the left. Treat the link like a password.
-        </p>
-      ) : null}
+      {hint ? <p className="mt-2 text-xs text-white/55">{t("copyUrl.hint")}</p> : null}
       {error ? <p className="mt-2 text-xs text-rose-200">{error}</p> : null}
     </div>
   );

@@ -1,0 +1,291 @@
+{
+  "meta": {
+    "title": "{{brand}} — GitHub لمحادثات الذكاء الاصطناعي"
+  },
+  "brand": {
+    "name": "Ainiconva",
+    "tagline": "GitHub لدردشات الذكاء الاصطناعي"
+  },
+  "nav": {
+    "library": "المكتبة",
+    "merge": "دمج",
+    "settings": "الإعدادات",
+    "profile": "الملف الشخصي",
+    "donate": "تبرّع",
+    "signOut": "تسجيل الخروج",
+    "privacy": "الخصوصية",
+    "privacyPolicy": "سياسة الخصوصية",
+    "source": "المصدر"
+  },
+  "language": {
+    "label": "اللغة",
+    "aria": "لغة العرض"
+  },
+  "common": {
+    "close": "إغلاق",
+    "back": "رجوع",
+    "backHome": "العودة إلى الصفحة الرئيسية",
+    "backLibrary": "العودة إلى المكتبة",
+    "loading": "جارٍ تحميل {{brand}}…",
+    "actions": "إجراءات",
+    "working": "جارٍ العمل…",
+    "copied": "تم النسخ",
+    "continue": "متابعة",
+    "done": "تم",
+    "select": "اختر…",
+    "closeSearch": "إغلاق البحث"
+  },
+  "session": {
+    "untitled": "جلسة بلا عنوان",
+    "newChat": "دردشة جديدة",
+    "newSession": "جلسة جديدة",
+    "merged": "جلسة مدمجة",
+    "imported": "جلسة مستوردة"
+  },
+  "errors": {
+    "signInRequired": "يلزم تسجيل الدخول",
+    "authFailed": "فشل المصادقة",
+    "couldNotLoadSessions": "تعذّر تحميل الجلسات",
+    "couldNotCreateSession": "تعذّر إنشاء الجلسة",
+    "importFailed": "فشل الاستيراد",
+    "couldNotCopyContext": "تعذّر نسخ السياق",
+    "couldNotPullSession": "تعذّر سحب الجلسة",
+    "couldNotSaveTitle": "تعذّر حفظ العنوان",
+    "pushFailed": "فشل الدفع",
+    "couldNotContinueChat": "تعذّر متابعة الدردشة",
+    "couldNotShare": "تعذّر إنشاء رابط مشاركة خاص",
+    "loadFailed": "فشل التحميل",
+    "previewFailed": "فشل المعاينة",
+    "mergeFailed": "فشل الدمج",
+    "pickTwoSessions": "اختر جلستين مختلفتين",
+    "sessionNotFound": "الجلسة غير موجودة",
+    "couldNotLoadSession": "تعذّر تحميل الجلسة",
+    "missingShareSecret": "رابط الدردشة الخاصة هذا يفتقد السر.",
+    "couldNotLoadTokens": "تعذّر تحميل الرموز",
+    "couldNotCreateToken": "تعذّر إنشاء الرمز",
+    "couldNotLoadProfile": "تعذّر تحميل الملف الشخصي",
+    "couldNotSaveProfile": "تعذّر حفظ الملف الشخصي",
+    "passwordsMismatch": "كلمتا المرور غير متطابقتين",
+    "couldNotUpdatePassword": "تعذّر تحديث كلمة المرور",
+    "tooManyMessages": "رسائل كثيرة جدًا (الحد الأقصى 1000)",
+    "tokenNotReturned": "لم يُرجع الرمز",
+    "addApiKey": "أضف مفتاح API الخاص بالنموذج للمتابعة",
+    "chooseModel": "اختر اسم النموذج",
+    "customHttps": "يجب أن يكون عنوان URL للمزوّد المخصّص عبر HTTPS عامًا",
+    "invalidAiResponse": "استجابة غير صالحة من الذكاء الاصطناعي",
+    "fileEmpty": "الملف فارغ",
+    "couldNotParseFile": "تعذّر تحليل الملف. استخدم .ainiconva.html أو .ainiconva.json",
+    "unrecognizedFormat": "تنسيق محادثة غير معروف"
+  },
+  "env": {
+    "title": "لم تُضمَّن بيئة التطبيق في هذا البناء",
+    "p1": "يقوم Vite بتضمين VITE_SUPABASE_URL وVITE_SUPABASE_PUBLISHABLE_KEY عند npm run build. متغيّرات وقت تشغيل Cloudflare Worker غير مرئية لهذه الحزمة الثابتة.",
+    "p2": "عيّنها كمتغيّرات Worker على ainiconva Worker في Cloudflare (بالأسماء الدقيقة أعلاه)، أو كمتغيّرات/أسرار مستودع GitHub Actions لتُضمَّن عند البناء. ثم أعد النشر."
+  },
+  "auth": {
+    "headline": "بياناتك، محادثاتك",
+    "body": "تحكّم في سحابة {{brand}} المشفّرة والآمنة والموثوقة — GitHub لمحادثات الذكاء الاصطناعي. ادفع واسحب واحتفظ وادمج وصدّر الجلسات على حاسوبك فورًا، أو واصل في أي نموذج ذكاء اصطناعي، حتى نموذج لغوي محلي، متى شئت.",
+    "bullet1": "جلسات سحابية مشفّرة بواجهة دردشة زجاجية",
+    "bullet2": "صدّر ملفات قابلة للنقل إلى Cursor أو Claude أو ChatGPT أو النماذج اللغوية المحلية",
+    "bullet3": "أضف إلى سياق الذكاء الاصطناعي عبر MCP أو اللصق",
+    "signIn": "تسجيل الدخول",
+    "createAccount": "إنشاء حساب",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "enterLibrary": "دخول المكتبة",
+    "createAiniconva": "إنشاء حساب {{brand}}",
+    "confirmEmail": "تحقق من بريدك لتأكيد الحساب، ثم سجّل الدخول.",
+    "signupLegal": "بإنشاء حساب فإنك تقرّ ب<privacy>سياسة الخصوصية</privacy> الخاصة بـ {{brand}}. نخزّن جلساتك لتتمكّن من دفعها وسحبها وتصديرها — لا لتدريب نموذج عليها."
+  },
+  "library": {
+    "searchChats": "البحث في الدردشات",
+    "searchCloud": "البحث في جلساتك السحابية",
+    "newTitle": "عنوان الجلسة الجديدة",
+    "create": "إنشاء",
+    "pushNew": "دفع جديد",
+    "import": "استيراد",
+    "addToContext": "إضافة إلى سياق الذكاء الاصطناعي",
+    "copiedContext": "تم النسخ. الصق في Cursor أو Claude أو ChatGPT لإضافة هذه الجلسة كسياق.",
+    "empty": "لا جلسات بعد. ادفع جلسة جديدة أو استورد ملف دردشة.",
+    "messageCount": "{{count}} رسالة",
+    "updated": "حُدّثت {{when}}"
+  },
+  "chat": {
+    "pulling": "جارٍ سحب الجلسة…",
+    "pushed": "دُفعت إلى السحابة",
+    "pulled": "سُحبت من السحابة",
+    "copiedContext": "نُسخت لـ Cursor أو Claude أو ChatGPT",
+    "copiedUrl": "نُسخ عنوان URL للدردشة الخاصة",
+    "copiedJson": "نُسخ JSON للرسائل",
+    "exported": "صُدّر JSON وHTML",
+    "copyUrl": "نسخ URL",
+    "pull": "سحب",
+    "push": "دفع",
+    "keep": "احتفاظ",
+    "removeKeep": "إزالة الاحتفاظ",
+    "addToContext": "إضافة إلى سياق الذكاء الاصطناعي",
+    "merge": "دمج",
+    "copyJson": "نسخ JSON",
+    "export": "تصدير",
+    "delete": "حذف",
+    "deleteConfirm": "حذف هذه الجلسة من السحابة؟",
+    "backLibrary": "العودة إلى المكتبة",
+    "titleAria": "عنوان الجلسة",
+    "model": "النموذج",
+    "sourceModel": "نموذج المصدر",
+    "more": "المزيد",
+    "sheetTitle": "جلسة",
+    "you": "أنت",
+    "system": "النظام",
+    "ai": "AI",
+    "encrypted": "هذه الرسالة مشفّرة وتعذّر عرضها.",
+    "empty": "لا رسائل بعد. أضف مطالبة أو استورد محادثة."
+  },
+  "composer": {
+    "addKey": "إضافة مفتاح",
+    "modelFallback": "نموذج",
+    "provider": "المزوّد",
+    "model": "النموذج",
+    "apiKey": "مفتاح API (يُحفظ في هذا المتصفح فقط)",
+    "baseUrl": "عنوان URL الأساسي",
+    "hint": "يبقى مفتاح API في هذا المتصفح ويُرسل فقط لتوليد الرد التالي.",
+    "placeholder": "رسالة…",
+    "send": "إرسال",
+    "providers": {
+      "openai": "OpenAI",
+      "openrouter": "OpenRouter",
+      "xai": "xAI (Grok)",
+      "custom": "مخصّص"
+    }
+  },
+  "copyUrl": {
+    "copy": "نسخ URL",
+    "copied": "نُسخ URL",
+    "openChat": "فتح الدردشة",
+    "hint": "أنت على اليمين، والذكاء الاصطناعي على اليسار. عامل الرابط ككلمة مرور."
+  },
+  "share": {
+    "fallbackTitle": "جلسة",
+    "layout": "أنت على اليمين · الذكاء الاصطناعي على اليسار",
+    "openLibrary": "فتح في المكتبة",
+    "loading": "جارٍ تحميل الدردشة…"
+  },
+  "merge": {
+    "first": "الجلسة الأولى",
+    "second": "الجلسة الثانية",
+    "title": "عنوان الدمج",
+    "submit": "دمج في جلسة سحابية جديدة"
+  },
+  "sidebar": {
+    "chats": "الدردشات"
+  },
+  "settings": {
+    "title": "اربط أي نموذج ذكاء اصطناعي",
+    "intro": "أنشئ رمز وصول شخصيًا، ثم أضف {{brand}} كخادم MCP في Cursor أو Claude. في دردشة العميل اطلب: «اسحب جلسة {{brand}} الخاصة بي وأضفها إلى هذه المحادثة كسياق.»",
+    "profileHint": "الاسم المعروض والعميل المفضّل موجودان في <profile>الملف الشخصي</profile>.",
+    "pullTitle": "سحب جلسة إلى ذكاء اصطناعي في العميل",
+    "step1": "اربط MCP أدناه، ثم في Cursor أو Claude قل: «اعرض جلسات {{brand}} الخاصة بي وأضف [title] إلى هذه الدردشة كسياق.»",
+    "step2": "أو في المكتبة اضغط <strong>إضافة إلى سياق الذكاء الاصطناعي</strong> والصق الكتلة في أي نموذج.",
+    "step3": "ينبغي للنموذج أن يعامل ذلك النص كسجل سابق ويواصل من آخر رسالة.",
+    "tokensTitle": "رموز الوصول",
+    "tokenName": "اسم الرمز",
+    "createToken": "إنشاء رمز",
+    "copyToken": "انسخ هذا الرمز الآن. لن يُعرض مرة أخرى.",
+    "revoked": "مُلغى",
+    "revoke": "إلغاء",
+    "snippetTitle": "مقطع Cursor MCP",
+    "snippetHint": "من جذر مستودع {{brand}}، الصق هذا في إعدادات MCP في Cursor. وجّه args إلى mcp/src/index.ts في هذا المستودع.",
+    "copySnippet": "نسخ المقطع"
+  },
+  "profile": {
+    "account": "الحساب",
+    "fallbackName": "مستخدم {{brand}}",
+    "memberSince": "عضو منذ {{date}}",
+    "stats": {
+      "sessions": "الجلسات",
+      "kept": "المحتفَظ بها",
+      "messages": "الرسائل",
+      "tokens": "رموز MCP"
+    },
+    "identityTitle": "الهوية المهنية",
+    "identityHint": "تظهر في {{brand}} عندما تدفع وتسحب وتواصل الجلسات المشفّرة.",
+    "displayName": "الاسم المعروض",
+    "organization": "المنظمة",
+    "orgPlaceholder": "استوديو أو فريق أو شركة",
+    "headline": "العنوان الوظيفي",
+    "headlinePlaceholder": "مهندس أول · أدوات الذكاء الاصطناعي",
+    "about": "نبذة",
+    "aboutPlaceholder": "كيف تستخدم {{brand}} — بحث، عمل منتج، نماذج محلية…",
+    "client": "عميل الذكاء الاصطناعي الأساسي",
+    "model": "النموذج الافتراضي",
+    "modelPlaceholder": "gpt-4o، claude-sonnet، llama…",
+    "save": "حفظ الملف الشخصي",
+    "saved": "حُفظ الملف الشخصي",
+    "passwordTitle": "كلمة المرور",
+    "passwordHint": "يحدّث كلمة مرور {{email}}.",
+    "newPassword": "كلمة المرور الجديدة",
+    "confirm": "تأكيد",
+    "updatePassword": "تحديث كلمة المرور",
+    "passwordUpdated": "حُدّثت كلمة المرور",
+    "mcpTokens": "رموز MCP",
+    "languageHint": "اختر لغة الأزرار والقوائم ونصوص المساعدة. تبقى نصوص الدردشة بلغتها الأصلية.",
+    "clients": {
+      "cursor": "Cursor",
+      "claude": "Claude",
+      "chatgpt": "ChatGPT",
+      "local": "نموذج لغوي محلي",
+      "other": "أخرى"
+    }
+  },
+  "donate": {
+    "support": "ادعم {{brand}}",
+    "ctaTitle": "موّل مبادرتنا لمساعدتك ومليون آخرين على نيل الحرية والسيطرة على بياناتهم. يجب أن يخدم الذكاء الاصطناعي البشر فقط.",
+    "ctaBody": "يرجى اتباع الخطوات حتى لا تضيع الأموال على الشبكة الخاطئة.",
+    "ctaButton": "تمويل المبادرة",
+    "steps": {
+      "read": "اقرأ",
+      "network": "اختر الشبكة",
+      "send": "أرسل"
+    },
+    "stepOf": "الخطوة {{current}} من {{total}}",
+    "heroTitle": "موّل مبادرتنا لمساعدتك ومليون آخرين على نيل الحرية والسيطرة على بياناتهم. يجب أن يخدم الذكاء الاصطناعي البشر فقط.",
+    "heroWarn": "يرجى اتباع الخطوات حتى لا تضيع الأموال على الشبكة الخاطئة.",
+    "heroBody": "تُقبل التبرعات بالعملات المشفّرة على Solana وPolygon وTRON فقط. الشاشات التالية تجعلك تختار الشبكة أولًا، ثم تعرض العنوان ورمز QR المطابقين.",
+    "continueNetwork": "متابعة إلى اختيار الشبكة",
+    "selectTitle": "يرجى اختيار شبكتك المفضّلة.",
+    "wrongNetwork": "الإرسال إلى الشبكة الخاطئة يؤدي إلى فقدان الأموال.",
+    "accepts": "يقبل: {{value}}",
+    "useAddress": "استخدم عنوان {{network}}",
+    "sendOnly": "أرسل على {{network}} فقط",
+    "confirm": "أؤكد أنني سأرسل {{accepts}} على شبكة {{network}}، وليس على أي سلسلة أخرى.",
+    "revealHint": "أكّد الشبكة أعلاه لإظهار رمز QR والعنوان المطابقين.",
+    "addressLabel": "عنوان {{network}}",
+    "copyAddress": "نسخ العنوان",
+    "addressCopied": "نُسخ العنوان",
+    "chooseDifferent": "اختيار شبكة أخرى",
+    "thanksKicker": "تهانينا",
+    "thanksTitle": "شكرًا لك",
+    "thanksBody": "نقدّر دعمك. يساعدك دعمك أنت ومليون آخرين على نيل الحرية والسيطرة على بياناتهم. يجب أن يخدم الذكاء الاصطناعي البشر فقط.",
+    "thanksSpark": "لقد دعمت لتوّك مستقبلًا أكثر حرية للذكاء الاصطناعي.",
+    "networks": {
+      "solana": {
+        "name": "Solana Network",
+        "accepts": "USDT أو USDC",
+        "warning": "أرسل USDT أو USDC على Solana فقط. أي شبكة أخرى ستفقد الأموال.",
+        "qrAlt": "رمز QR لاستلام USDT أو USDC على Solana"
+      },
+      "polygon": {
+        "name": "Polygon Network",
+        "accepts": "USDT أو USDC",
+        "warning": "أرسل USDT أو USDC على Polygon فقط. أي شبكة أخرى ستفقد الأموال.",
+        "qrAlt": "رمز QR لاستلام USDT أو USDC على Polygon"
+      },
+      "tron": {
+        "name": "TRON Network (TRC-20)",
+        "accepts": "USDT فقط",
+        "warning": "أرسل USDT (TRC-20) على TRON فقط. لا ترسل USDC أو رموزًا من سلسلة أخرى.",
+        "qrAlt": "رمز QR لاستلام USDT TRC-20 على TRON"
+      }
+    }
+  }
+}

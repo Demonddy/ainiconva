@@ -1,6 +1,7 @@
 import { supabase } from "./supabase";
 import { listAccessTokens, listSessions, requireUserId } from "./sessions";
 import type { ProfileRow } from "./database.types";
+import { isAppLocale } from "../i18n/locales";
 
 export const PREFERRED_CLIENTS = [
   { id: "cursor", label: "Cursor" },
@@ -39,7 +40,8 @@ export function profileInitials(name: string, email?: string | null) {
   return letters.toUpperCase().slice(0, 2);
 }
 
-export function preferredClientLabel(id: string) {
+export function preferredClientLabel(id: string, t?: (key: string) => string) {
+  if (t) return t(`profile.clients.${id}`);
   return PREFERRED_CLIENTS.find((c) => c.id === id)?.label ?? "Cursor";
 }
 
@@ -47,7 +49,7 @@ export async function getProfile(): Promise<ProfileRow> {
   const userId = await requireUserId();
   const { data, error } = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle();
   if (error) throw error;
-  if (data) return { ...data, preferred_client: asClient(data.preferred_client) };
+  if (data) return withProfileDefaults(data);
 
   const { data: auth } = await supabase.auth.getUser();
   const fallback = auth.user?.email?.split("@")[0] ?? "user";
@@ -63,9 +65,24 @@ export async function getProfile(): Promise<ProfileRow> {
       .eq("id", userId)
       .single();
     if (retryError) throw retryError;
-    return { ...retry, preferred_client: asClient(retry.preferred_client) };
+    return withProfileDefaults(retry);
   }
-  return { ...created, preferred_client: asClient(created.preferred_client) };
+  return withProfileDefaults(created);
+}
+
+function withProfileDefaults(row: ProfileRow): ProfileRow {
+  return {
+    ...row,
+    preferred_client: asClient(row.preferred_client),
+    locale: isAppLocale(row.locale) ? row.locale : "en",
+  };
+}
+
+export async function updateProfileLocale(locale: string): Promise<void> {
+  if (!isAppLocale(locale)) return;
+  const userId = await requireUserId();
+  const { error } = await supabase.from("profiles").update({ locale }).eq("id", userId);
+  if (error) throw error;
 }
 
 export async function updateProfile(draft: ProfileDraft): Promise<ProfileRow> {
@@ -84,7 +101,7 @@ export async function updateProfile(draft: ProfileDraft): Promise<ProfileRow> {
     .select("*")
     .single();
   if (error) throw error;
-  return { ...data, preferred_client: asClient(data.preferred_client) };
+  return withProfileDefaults(data);
 }
 
 export async function getProfileStats(): Promise<ProfileStats> {

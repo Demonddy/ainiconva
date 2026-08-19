@@ -4,6 +4,7 @@ import { supabase } from "./supabase";
 import type { AiPreferences } from "./aiPreferences";
 import { providerBaseUrl } from "./aiPreferences";
 import { publicEnv } from "./runtimeEnv";
+import i18n from "../i18n";
 
 export async function continueChat(input: {
   sessionId: string;
@@ -13,17 +14,17 @@ export async function continueChat(input: {
 }): Promise<{ user: SessionMessage; assistant: SessionMessage }> {
   const { data: auth } = await supabase.auth.getSession();
   const accessToken = auth.session?.access_token;
-  if (!accessToken) throw new Error("Sign in required");
+  if (!accessToken) throw new Error(i18n.t("errors.signInRequired"));
 
   if (!input.prefs.apiKey.trim()) {
-    throw new Error("Add your model API key to continue");
+    throw new Error(i18n.t("errors.addApiKey"));
   }
   if (!input.prefs.model.trim()) {
-    throw new Error("Choose a model name");
+    throw new Error(i18n.t("errors.chooseModel"));
   }
   const baseUrl = providerBaseUrl(input.prefs.provider, input.prefs.baseUrl);
   if (!baseUrl) {
-    throw new Error("Custom provider URL must be public HTTPS");
+    throw new Error(i18n.t("errors.customHttps"));
   }
 
   const res = await fetch(mcpApiBase(), {
@@ -52,8 +53,8 @@ export async function continueChat(input: {
     user?: SessionMessage;
     assistant?: SessionMessage;
   };
-  if (!res.ok) throw new Error(body.error || "Could not continue chat");
-  if (!body.user || !body.assistant) throw new Error("Invalid response from AI");
+  if (!res.ok) throw new Error(body.error || i18n.t("errors.couldNotContinueChat"));
+  if (!body.user || !body.assistant) throw new Error(i18n.t("errors.invalidAiResponse"));
 
   return { user: body.user, assistant: body.assistant };
 }

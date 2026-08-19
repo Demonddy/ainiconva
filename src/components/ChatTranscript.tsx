@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { SessionMessage } from "../lib/format";
 import { looksEncrypted } from "../lib/sessionUrl";
 
@@ -17,24 +18,27 @@ function isUserMessage(message: SessionMessage) {
 }
 
 export function MessageBubble({ message }: { message: SessionMessage }) {
+  const { t } = useTranslation();
   const isUser = isUserMessage(message);
   const isSystem = String(message.role ?? "").toLowerCase() === "system";
-  const label = isUser ? "You" : isSystem ? "System" : message.model ? `AI · ${message.model}` : "AI";
-  const content = looksEncrypted(message.content)
-    ? "This message is encrypted and could not be shown."
-    : message.content;
+  const label = isUser
+    ? t("chat.you")
+    : isSystem
+      ? t("chat.system")
+      : message.model
+        ? `${t("chat.ai")} · ${message.model}`
+        : t("chat.ai");
+  const content = looksEncrypted(message.content) ? t("chat.encrypted") : message.content;
 
   return (
-    <div
-      className={`flex w-full min-w-0 shrink-0 ${isUser ? "justify-end" : "justify-start"}`}
-    >
+    <div className={`flex w-full min-w-0 shrink-0 ${isUser ? "justify-end" : "justify-start"}`}>
       <div
         className={`min-w-0 w-fit max-w-[min(88%,38rem)] rounded-[20px] border px-3.5 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] backdrop-blur-xl md:max-w-[min(72%,38rem)] md:rounded-[22px] md:px-4 md:py-3 ${
           isUser
-            ? "ml-[8%] border-sky-200/40 bg-sky-400/15 md:ml-[28%]"
+            ? "ms-[8%] border-sky-200/40 bg-sky-400/15 md:ms-[28%]"
             : isSystem
-              ? "mr-[8%] border-white/25 bg-white/10 md:mr-[28%]"
-              : "mr-[8%] border-violet-200/40 bg-violet-400/15 md:mr-[28%]"
+              ? "me-[8%] border-white/25 bg-white/10 md:me-[28%]"
+              : "me-[8%] border-violet-200/40 bg-violet-400/15 md:me-[28%]"
         }`}
       >
         <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-white/70">
@@ -49,12 +53,9 @@ export function MessageBubble({ message }: { message: SessionMessage }) {
 }
 
 export function ChatTranscript({ messages }: { messages: SessionMessage[] }) {
+  const { t } = useTranslation();
   if (!messages.length) {
-    return (
-      <div className="glass rounded-3xl px-6 py-16 text-center text-white/70">
-        No messages yet. Add a prompt or import a conversation.
-      </div>
-    );
+    return <div className="glass rounded-3xl px-6 py-16 text-center text-white/70">{t("chat.empty")}</div>;
   }
 
   return (

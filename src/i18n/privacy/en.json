@@ -1,0 +1,150 @@
+{
+  "kicker": "Legal",
+  "title": "Privacy Policy",
+  "effective": "Effective {{date}} · Last updated {{date}}",
+  "officialNotice": "The English version is the official legal text. Other languages are provided for convenience.",
+  "intro": "{{brand}} exists so you can keep AI conversations under your control: store them in an encrypted cloud library, export them, share them on purpose, and continue them in the model you choose. This policy explains what we collect, why, and how you can act on it. It describes the service as it works today.",
+  "contents": "Contents",
+  "contentsAria": "Contents",
+  "sections": {
+    "who-we-are": "1. Who we are",
+    "promise": "2. What we will not do",
+    "collect": "3. Information we collect",
+    "use": "4. How we use information",
+    "encryption": "5. Encryption and access",
+    "sharing": "6. When we share information",
+    "storage": "7. Cookies and local storage",
+    "retention": "8. Retention",
+    "transfers": "9. International processing",
+    "rights": "10. Your choices and rights",
+    "children": "11. Children",
+    "security": "12. Security",
+    "changes": "13. Changes",
+    "contact": "14. Contact"
+  },
+  "who": {
+    "p1": "{{brand}} (“we”, “us”, “our”) operates the {{brand}} websites, APIs, and Model Context Protocol (MCP) tools (the “Service”). {{brand}} is an independent software service. This policy applies when you create an account, store sessions, connect an AI client, open a share link, donate, or otherwise use the Service.",
+    "p2": "If you use {{brand}} inside Cursor, Claude, or another client, that client has its own privacy policy. This document covers only {{brand}}."
+  },
+  "promise": {
+    "intro": "These commitments match how the product is built:",
+    "items": [
+      "We do not sell your personal information, and we do not share it for advertising.",
+      "We do not use your conversation transcripts to train our own models. {{brand}} is a library, not a model provider.",
+      "We do not run third-party advertising networks, marketing pixels, or cross-site trackers on the Service.",
+      "We do not require a credit card. Optional donations are sent by you on public blockchains; we do not collect card numbers in the app."
+    ]
+  },
+  "collect": {
+    "account": "Account",
+    "accountP1": "When you register, we collect your email address and a password. Passwords are handled by our authentication provider (Supabase Auth) and are stored hashed, not in plaintext. We send a confirmation email so you can activate the account.",
+    "accountP2": "If you fill in a profile, we store the details you choose: display name, headline, about text, organization, preferred AI client, and default model name. These fields are optional except display name.",
+    "sessions": "Sessions and messages",
+    "sessionsIntro": "To run the library we store:",
+    "sessionsItems": [
+      "Session titles, slugs, status (for example kept or active), source platform and model names, summaries, parent/merge links, and timestamps",
+      "Message role, sequence, optional model label, timestamps, and message content",
+      "Whether you marked a session as kept"
+    ],
+    "sessionsEncrypt": "Message bodies and session summaries are encrypted at rest before they are written to the database. See <enc>Encryption and access</enc>.",
+    "tokens": "Access tokens",
+    "tokensP": "If you create an MCP token, we store its name, a short prefix, creation time, last-used time, and a hash of the secret. The full token is shown once at creation. We do not store the raw token after that.",
+    "continue": "Continuing a chat in the web app",
+    "continueP": "If you continue a session from the {{brand}} web app, you supply a provider, model name, and API key. Those values are kept in your browser (local storage). For each continue request, the key and recent messages are sent to our API so we can call the provider you selected. We do not save your API key in our database.",
+    "tech": "Technical and security data",
+    "techItems": [
+      "IP address used with rate limiting when you call our API",
+      "Auth session information in your browser so you stay signed in",
+      "Operational logs from our hosting and database providers (Cloudflare and Supabase), which may include request metadata such as path, status, and timing"
+    ],
+    "donations": "Donations",
+    "donationsP": "The donate flow shows network addresses and QR codes. The app does not collect your wallet address, transaction hash, or donation amount. Public blockchains are public; a transfer you make can be seen by anyone who inspects that chain.",
+    "notCollect": "What we do not collect",
+    "notCollectP": "We do not ask for government ID, payment cards, precise GPS location, contacts, or microphone or camera access. We do not use the Service to profile you for ads."
+  },
+  "use": {
+    "intro": "We use the information above to:",
+    "items": [
+      "Create and secure your account, and send account emails",
+      "Store, retrieve, merge, keep, export, and display your sessions",
+      "Encrypt and decrypt content for authorized access",
+      "Issue, verify, and revoke MCP tokens",
+      "Create private share links when you ask for them",
+      "Forward continue-chat requests to the AI provider you chose",
+      "Prevent abuse (rate limits, invalid tokens, oversized payloads)",
+      "Operate, debug, and protect the Service"
+    ],
+    "basis": "Where data-protection law requires a legal basis, we rely on: performance of the contract to provide the Service you requested; our legitimate interests in security and reliable operation; and your instructions when you enter optional profile details or continue a chat with a third-party model."
+  },
+  "encryption": {
+    "p1": "Conversation content is encrypted at rest with a per-account data key. That key is wrapped with a service master key held in our database environment. Encryption happens on write; decryption happens on the server when an authorized request needs the plaintext — for example when you open a session while signed in, when MCP pulls a session with your token, or when someone opens a share URL that includes the secret.",
+    "p2": "This is application-level encryption at rest. It is not zero-knowledge encryption. People or systems with operational access to the service keys could technically decrypt content in order to run, maintain, or restore the Service. We design access so that other users cannot read your sessions by guessing an ID. Share URLs require a secret; treat that link like a password.",
+    "p3": "Data in transit between your browser or MCP client and our Service is protected with TLS."
+  },
+  "sharing": {
+    "youChoose": "You choose to share",
+    "shareLinksTitle": "Private share links.",
+    "shareLinks": "Anyone who has the full URL, including the secret, can read that session. We cannot recover a secret you posted in public.",
+    "mcpTitle": "MCP and “add to context”.",
+    "mcp": "When you pull a session into Cursor, Claude, ChatGPT, or another client, that client and its model provider receive the transcript you requested.",
+    "continueTitle": "Continue in the web app.",
+    "continue": "We send the prompt and prior messages to OpenAI, OpenRouter, xAI, or the custom HTTPS endpoint you configured, using your key. Those providers process the content under their own terms.",
+    "exportsTitle": "Exports.",
+    "exports": "Files you download (for example .ainiconva.html or .ainiconva.json) leave our control once they are on your device.",
+    "processors": "Processors who help us run {{brand}}",
+    "supabaseTitle": "Supabase.",
+    "supabase": "Authentication, Postgres storage, encryption functions, and the MCP API (Edge Functions), including transactional account email.",
+    "cloudflareTitle": "Cloudflare.",
+    "cloudflare": "Hosting, content delivery, and Worker request logs used to operate the website.",
+    "processorsP": "These providers process data on our instructions to deliver the Service. They may store data in the United States and other countries where they operate.",
+    "legal": "Legal and safety",
+    "legalP": "We may disclose information if required by law, to protect the Service or users from fraud or abuse, or in connection with a merger, acquisition, or similar transaction, in which case this policy would still apply or you would be notified of a successor policy.",
+    "noSell": "We do not sell personal information."
+  },
+  "storage": {
+    "intro": "{{brand}} is a web application. We use browser storage that is necessary to run it:",
+    "sessionTitle": "Sign-in session.",
+    "session": "Supabase Auth persists your session in the browser (typically local storage) and refreshes it so you do not have to sign in on every visit.",
+    "prefsTitle": "AI preferences.",
+    "prefs": "Provider, model, optional custom URL, and API key are stored locally on your device under a key such as ainiconva:ai-preferences. Clearing site data removes them. Anyone with access to that browser can read a stored key.",
+    "outro": "We do not set advertising cookies and we do not use a cookie banner for optional marketing cookies because we do not use them. You can sign out, revoke tokens, and clear browser data at any time."
+  },
+  "retention": {
+    "items": [
+      "Account, profile, sessions, messages, and keep flags are kept until you delete the relevant session or we delete the account at your request.",
+      "You can delete individual sessions in the library. Deleted sessions are removed from the Service; backups and logs may persist for a limited operational period.",
+      "Revoked access tokens remain as revoked records so the secret cannot be reused.",
+      "Rate-limit records are short-lived.",
+      "Infrastructure logs are retained according to Cloudflare and Supabase defaults, only as long as needed for security and reliability."
+    ]
+  },
+  "transfers": {
+    "p1": "{{brand}} may be used from anywhere. Our processors (including Supabase and Cloudflare) may process personal information in the United States and other jurisdictions. If you access the Service from the European Economic Area, United Kingdom, or similar regions, your information may be transferred to countries that do not have the same data-protection laws as your home country. We rely on the safeguards those providers offer for such transfers, such as standard contractual clauses where they apply."
+  },
+  "rights": {
+    "intro": "You can:",
+    "items": [
+      "Access and update profile details in Profile",
+      "Export sessions as portable files from a session view",
+      "Delete sessions you no longer want stored",
+      "Revoke MCP tokens in Connect",
+      "Change your password and sign out",
+      "Clear local AI preferences by clearing site data in your browser"
+    ],
+    "p2": "Depending on where you live, you may also have rights to access, correct, delete, or export personal information, to object to or restrict certain processing, and to lodge a complaint with a supervisory authority. California residents may have rights to know, delete, and opt out of sale or sharing of personal information. We do not sell or share personal information as those terms are used in the CCPA/CPRA, and we do not use sensitive personal information for advertising.",
+    "p3": "To request account deletion or a copy of personal data we hold, use the contact details below. We will need to verify that the request comes from the account holder. We may retain limited records where the law requires it (for example, to show that a token was revoked)."
+  },
+  "children": {
+    "p1": "{{brand}} is not directed to children under 16, and we do not knowingly collect personal information from them. If you believe a child has created an account, contact us and we will delete it."
+  },
+  "security": {
+    "p1": "We protect the Service with TLS in transit, encryption at rest for message content, row-level access controls so users cannot read one another’s libraries, hashed access tokens, share-link secrets, request size limits, and rate limiting. No method of transmission or storage is perfectly secure. You help protect your account by choosing a strong password, keeping MCP tokens private, and treating share URLs as secrets."
+  },
+  "changes": {
+    "p1": "If we change this policy in a material way, we will update this page and the “Last updated” date. Continued use of the Service after the update means you accept the revised policy. For significant changes that affect your rights, we will provide additional notice where reasonably possible, such as an in-app notice or an email to the address on your account."
+  },
+  "contact": {
+    "p1": "Privacy questions, access requests, and deletion requests: open an issue on the {{brand}} source repository and title it so we can see it is a privacy request.",
+    "p3": "If we publish a dedicated privacy email later, we will list it here. Until then, GitHub is the official channel."
+  }
+}

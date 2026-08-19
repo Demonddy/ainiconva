@@ -1,8 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { ChatTranscript } from "../components/ChatTranscript";
+import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import type { SessionMessage } from "../lib/format";
 import { mcpApiBase } from "../lib/sessionUrl";
+import { displaySessionTitle } from "../i18n/displayTitle";
+import { BRAND } from "../i18n/brand";
 
 type SharePayload = {
   title?: string;
@@ -11,17 +15,18 @@ type SharePayload = {
 };
 
 export function SharePage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const [params] = useSearchParams();
   const secret = params.get("s")?.trim() ?? "";
-  const [title, setTitle] = useState("Session");
+  const [title, setTitle] = useState("");
   const [messages, setMessages] = useState<SessionMessage[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!id) return;
     if (!secret) {
-      setError("This private chat link is missing its secret.");
+      setError(t("errors.missingShareSecret"));
       setMessages([]);
       return;
     }
@@ -30,8 +35,8 @@ export function SharePage() {
     void fetch(url, { headers: { Accept: "application/json" } })
       .then(async (res) => {
         const body = (await res.json()) as SharePayload;
-        if (!res.ok) throw new Error(body.error || "Session not found");
-        setTitle(typeof body.title === "string" && body.title ? body.title : "Session");
+        if (!res.ok) throw new Error(body.error || t("errors.sessionNotFound"));
+        setTitle(typeof body.title === "string" && body.title ? body.title : t("share.fallbackTitle"));
         setMessages(
           (body.messages ?? []).map((m) => ({
             role: m.role === "user" || m.role === "system" ? m.role : "assistant",
@@ -42,28 +47,33 @@ export function SharePage() {
         );
       })
       .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : "Could not load session");
+        setError(err instanceof Error ? err.message : t("errors.couldNotLoadSession"));
         setMessages([]);
       });
-  }, [id, secret]);
+  }, [id, secret, t]);
 
   return (
     <div className="mx-auto flex h-full max-w-3xl flex-col overflow-y-auto px-3 py-4 sm:px-6 sm:py-6">
       <header className="mb-4 px-1 py-2 sm:glass sm:rounded-3xl sm:px-5 sm:py-4">
-        <p className="text-xs uppercase tracking-[0.14em] text-white/55">Ainiconva</p>
-        <h1 className="mt-1 text-xl font-semibold">{title}</h1>
-        <p className="mt-1 text-sm text-white/60">You on the right · AI on the left</p>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-xs uppercase tracking-[0.14em] text-white/55">{BRAND}</p>
+            <h1 className="mt-1 text-xl font-semibold">{displaySessionTitle(title || t("share.fallbackTitle"), t)}</h1>
+            <p className="mt-1 text-sm text-white/60">{t("share.layout")}</p>
+          </div>
+          <LanguageSwitcher compact />
+        </div>
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
           <Link className="text-sky-200/90 underline-offset-2 hover:underline" to="/library">
-            Open in library
+            {t("share.openLibrary")}
           </Link>
           <Link className="text-white/55 underline-offset-2 hover:text-white/85 hover:underline" to="/privacy">
-            Privacy
+            {t("nav.privacy")}
           </Link>
         </div>
       </header>
       {error ? <p className="mb-3 text-sm text-rose-200">{error}</p> : null}
-      {messages ? <ChatTranscript messages={messages} /> : <p className="text-white/65">Loading chat…</p>}
+      {messages ? <ChatTranscript messages={messages} /> : <p className="text-white/65">{t("share.loading")}</p>}
     </div>
   );
 }

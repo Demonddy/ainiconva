@@ -1,0 +1,291 @@
+{
+  "meta": {
+    "title": "{{brand}} — AI बातचीत के लिए GitHub"
+  },
+  "brand": {
+    "name": "Ainiconva",
+    "tagline": "AI चैट का GitHub"
+  },
+  "nav": {
+    "library": "लाइब्रेरी",
+    "merge": "मर्ज",
+    "settings": "सेटिंग्स",
+    "profile": "प्रोफ़ाइल",
+    "donate": "दान करें",
+    "signOut": "साइन आउट",
+    "privacy": "गोपनीयता",
+    "privacyPolicy": "गोपनीयता नीति",
+    "source": "स्रोत"
+  },
+  "language": {
+    "label": "भाषा",
+    "aria": "प्रदर्शन भाषा"
+  },
+  "common": {
+    "close": "बंद करें",
+    "back": "वापस",
+    "backHome": "होम पर वापस",
+    "backLibrary": "लाइब्रेरी पर वापस",
+    "loading": "{{brand}} लोड हो रहा है…",
+    "actions": "कार्रवाई",
+    "working": "काम चल रहा है…",
+    "copied": "कॉपी हो गया",
+    "continue": "जारी रखें",
+    "done": "हो गया",
+    "select": "चुनें…",
+    "closeSearch": "खोज बंद करें"
+  },
+  "session": {
+    "untitled": "बिना शीर्षक का सत्र",
+    "newChat": "नई चैट",
+    "newSession": "नया सत्र",
+    "merged": "मर्ज किया गया सत्र",
+    "imported": "आयात किया गया सत्र"
+  },
+  "errors": {
+    "signInRequired": "साइन इन ज़रूरी है",
+    "authFailed": "प्रमाणीकरण विफल रहा",
+    "couldNotLoadSessions": "सत्र लोड नहीं हो सके",
+    "couldNotCreateSession": "सत्र बनाया नहीं जा सका",
+    "importFailed": "आयात विफल रहा",
+    "couldNotCopyContext": "संदर्भ कॉपी नहीं हो सका",
+    "couldNotPullSession": "सत्र पुल नहीं हो सका",
+    "couldNotSaveTitle": "शीर्षक सहेजा नहीं जा सका",
+    "pushFailed": "पुश विफल रहा",
+    "couldNotContinueChat": "चैट जारी नहीं रखी जा सकी",
+    "couldNotShare": "निजी शेयर लिंक नहीं बन सका",
+    "loadFailed": "लोड विफल रहा",
+    "previewFailed": "पूर्वावलोकन विफल रहा",
+    "mergeFailed": "मर्ज विफल रहा",
+    "pickTwoSessions": "दो अलग सत्र चुनें",
+    "sessionNotFound": "सत्र नहीं मिला",
+    "couldNotLoadSession": "सत्र लोड नहीं हो सका",
+    "missingShareSecret": "इस निजी चैट लिंक में सीक्रेट नहीं है।",
+    "couldNotLoadTokens": "टोकन लोड नहीं हो सके",
+    "couldNotCreateToken": "टोकन बनाया नहीं जा सका",
+    "couldNotLoadProfile": "प्रोफ़ाइल लोड नहीं हो सकी",
+    "couldNotSaveProfile": "प्रोफ़ाइल सहेजी नहीं जा सकी",
+    "passwordsMismatch": "पासवर्ड मेल नहीं खाते",
+    "couldNotUpdatePassword": "पासवर्ड अपडेट नहीं हो सका",
+    "tooManyMessages": "बहुत ज़्यादा संदेश (अधिकतम 1000)",
+    "tokenNotReturned": "टोकन वापस नहीं आया",
+    "addApiKey": "जारी रखने के लिए अपना मॉडल API कुंजी जोड़ें",
+    "chooseModel": "मॉडल का नाम चुनें",
+    "customHttps": "कस्टम प्रदाता URL सार्वजनिक HTTPS होना चाहिए",
+    "invalidAiResponse": "AI से अमान्य प्रतिक्रिया",
+    "fileEmpty": "फ़ाइल खाली है",
+    "couldNotParseFile": "फ़ाइल पढ़ी नहीं जा सकी। .ainiconva.html या .ainiconva.json इस्तेमाल करें",
+    "unrecognizedFormat": "अज्ञात बातचीत प्रारूप"
+  },
+  "env": {
+    "title": "इस बिल्ड में ऐप एनवायरनमेंट शामिल नहीं है",
+    "p1": "Vite npm run build पर VITE_SUPABASE_URL और VITE_SUPABASE_PUBLISHABLE_KEY को इनलाइन करता है। Cloudflare Worker रनटाइम वेरिएबल इस स्टैटिक बंडल में दिखाई नहीं देते।",
+    "p2": "इन्हें Cloudflare पर ainiconva Worker के Worker वेरिएबल के रूप में सेट करें (ऊपर दिए गए सटीक नाम), या GitHub Actions रिपॉज़िटरी वेरिएबल/सीक्रेट के रूप में ताकि बिल्ड के समय शामिल हों। फिर फिर से डिप्लॉय करें।"
+  },
+  "auth": {
+    "headline": "आपका डेटा, आपकी बातचीत",
+    "body": "{{brand}} के एन्क्रिप्टेड, सुरक्षित और भरोसेमंद क्लाउड पर नियंत्रण पाएँ — AI बातचीत का GitHub। अपने कंप्यूटर पर तुरंत सत्र पुश, पुल, रखें, मर्ज और एक्सपोर्ट करें, या जब चाहें किसी भी AI मॉडल में जारी रखें, यहाँ तक कि लोकल LLM में भी।",
+    "bullet1": "काँच जैसी चैट UI के साथ एन्क्रिप्टेड क्लाउड सत्र",
+    "bullet2": "Cursor, Claude, ChatGPT या लोकल LLM के लिए पोर्टेबल फ़ाइलें एक्सपोर्ट करें",
+    "bullet3": "MCP या पेस्ट से AI संदर्भ में जोड़ें",
+    "signIn": "साइन इन",
+    "createAccount": "खाता बनाएँ",
+    "email": "ईमेल",
+    "password": "पासवर्ड",
+    "enterLibrary": "लाइब्रेरी में जाएँ",
+    "createAiniconva": "{{brand}} खाता बनाएँ",
+    "confirmEmail": "खाता पुष्टि करने के लिए अपना ईमेल देखें, फिर साइन इन करें।",
+    "signupLegal": "खाता बनाकर आप {{brand}} की <privacy>गोपनीयता नीति</privacy> को स्वीकार करते हैं। हम आपके सत्र इसलिए रखते हैं ताकि आप उन्हें पुश, पुल और एक्सपोर्ट कर सकें — उन पर मॉडल ट्रेन करने के लिए नहीं।"
+  },
+  "library": {
+    "searchChats": "चैट खोजें",
+    "searchCloud": "अपने क्लाउड सत्र खोजें",
+    "newTitle": "नए सत्र का शीर्षक",
+    "create": "बनाएँ",
+    "pushNew": "नया पुश करें",
+    "import": "आयात",
+    "addToContext": "AI संदर्भ में जोड़ें",
+    "copiedContext": "कॉपी हो गया। इस सत्र को संदर्भ के रूप में जोड़ने के लिए Cursor, Claude या ChatGPT में पेस्ट करें।",
+    "empty": "अभी कोई सत्र नहीं। नया पुश करें या चैट फ़ाइल आयात करें।",
+    "messageCount": "{{count}} संदेश",
+    "updated": "{{when}} अपडेट हुआ"
+  },
+  "chat": {
+    "pulling": "सत्र पुल हो रहा है…",
+    "pushed": "क्लाउड पर पुश हो गया",
+    "pulled": "क्लाउड से पुल हो गया",
+    "copiedContext": "Cursor, Claude या ChatGPT के लिए कॉपी हुआ",
+    "copiedUrl": "निजी चैट URL कॉपी हुआ",
+    "copiedJson": "संदेश JSON कॉपी हुआ",
+    "exported": "JSON और HTML एक्सपोर्ट हुए",
+    "copyUrl": "URL कॉपी करें",
+    "pull": "पुल",
+    "push": "पुश",
+    "keep": "रखें",
+    "removeKeep": "रखना हटाएँ",
+    "addToContext": "AI संदर्भ में जोड़ें",
+    "merge": "मर्ज",
+    "copyJson": "JSON कॉपी करें",
+    "export": "एक्सपोर्ट",
+    "delete": "हटाएँ",
+    "deleteConfirm": "इस सत्र को क्लाउड से हटाएँ?",
+    "backLibrary": "लाइब्रेरी पर वापस",
+    "titleAria": "सत्र का शीर्षक",
+    "model": "मॉडल",
+    "sourceModel": "स्रोत मॉडल",
+    "more": "और",
+    "sheetTitle": "सत्र",
+    "you": "आप",
+    "system": "सिस्टम",
+    "ai": "AI",
+    "encrypted": "यह संदेश एन्क्रिप्टेड है और दिखाया नहीं जा सका।",
+    "empty": "अभी कोई संदेश नहीं। प्रॉम्प्ट जोड़ें या बातचीत आयात करें।"
+  },
+  "composer": {
+    "addKey": "कुंजी जोड़ें",
+    "modelFallback": "मॉडल",
+    "provider": "प्रदाता",
+    "model": "मॉडल",
+    "apiKey": "API कुंजी (केवल इस ब्राउज़र में संग्रहीत)",
+    "baseUrl": "बेस URL",
+    "hint": "आपकी API कुंजी इसी ब्राउज़र में रहती है और केवल अगला जवाब बनाने के लिए भेजी जाती है।",
+    "placeholder": "संदेश…",
+    "send": "भेजें",
+    "providers": {
+      "openai": "OpenAI",
+      "openrouter": "OpenRouter",
+      "xai": "xAI (Grok)",
+      "custom": "कस्टम"
+    }
+  },
+  "copyUrl": {
+    "copy": "URL कॉपी करें",
+    "copied": "URL कॉपी हुआ",
+    "openChat": "चैट खोलें",
+    "hint": "आप दाईं ओर, AI बाईं ओर। लिंक को पासवर्ड की तरह समझें।"
+  },
+  "share": {
+    "fallbackTitle": "सत्र",
+    "layout": "आप दाईं ओर · AI बाईं ओर",
+    "openLibrary": "लाइब्रेरी में खोलें",
+    "loading": "चैट लोड हो रही है…"
+  },
+  "merge": {
+    "first": "पहला सत्र",
+    "second": "दूसरा सत्र",
+    "title": "मर्ज का शीर्षक",
+    "submit": "नए क्लाउड सत्र में मर्ज करें"
+  },
+  "sidebar": {
+    "chats": "चैट"
+  },
+  "settings": {
+    "title": "किसी भी AI मॉडल से कनेक्ट करें",
+    "intro": "एक पर्सनल एक्सेस टोकन बनाएँ, फिर Cursor या Claude में {{brand}} को MCP सर्वर के रूप में जोड़ें। क्लाइंट चैट में कहें: “मेरा {{brand}} सत्र पुल करो और इसे इस बातचीत में संदर्भ के रूप में जोड़ो।”",
+    "profileHint": "दिखाया जाने वाला नाम और पसंदीदा क्लाइंट <profile>प्रोफ़ाइल</profile> में हैं।",
+    "pullTitle": "क्लाइंट AI में सत्र पुल करें",
+    "step1": "नीचे MCP कनेक्ट करें, फिर Cursor या Claude में कहें: “मेरे {{brand}} सत्र सूचीबद्ध करो और [title] को इस चैट में संदर्भ के रूप में जोड़ो।”",
+    "step2": "या लाइब्रेरी में <strong>AI संदर्भ में जोड़ें</strong> टैप करें और ब्लॉक को किसी भी मॉडल में पेस्ट करें।",
+    "step3": "मॉडल को उस ट्रांसक्रिप्ट को पिछला इतिहास मानकर आखिरी संदेश से जारी रखना चाहिए।",
+    "tokensTitle": "एक्सेस टोकन",
+    "tokenName": "टोकन का नाम",
+    "createToken": "टोकन बनाएँ",
+    "copyToken": "इस टोकन को अभी कॉपी करें। यह फिर नहीं दिखेगा।",
+    "revoked": "रद्द",
+    "revoke": "रद्द करें",
+    "snippetTitle": "Cursor MCP स्निपेट",
+    "snippetHint": "{{brand}} रिपॉज़िटरी रूट से इसे Cursor MCP सेटिंग्स में पेस्ट करें। args को इस रिपॉज़िटरी के mcp/src/index.ts पर इंगित करें।",
+    "copySnippet": "स्निपेट कॉपी करें"
+  },
+  "profile": {
+    "account": "खाता",
+    "fallbackName": "{{brand}} उपयोगकर्ता",
+    "memberSince": "{{date}} से सदस्य",
+    "stats": {
+      "sessions": "सत्र",
+      "kept": "रखे गए",
+      "messages": "संदेश",
+      "tokens": "MCP टोकन"
+    },
+    "identityTitle": "पेशेवर पहचान",
+    "identityHint": "जब आप एन्क्रिप्टेड सत्र पुश, पुल और जारी रखते हैं तो {{brand}} में दिखता है।",
+    "displayName": "दिखाया जाने वाला नाम",
+    "organization": "संगठन",
+    "orgPlaceholder": "स्टूडियो, टीम या कंपनी",
+    "headline": "हेडलाइन",
+    "headlinePlaceholder": "स्टाफ़ इंजीनियर · AI टूलिंग",
+    "about": "परिचय",
+    "aboutPlaceholder": "आप {{brand}} का उपयोग कैसे करते हैं — शोध, प्रॉडक्ट काम, लोकल मॉडल…",
+    "client": "मुख्य AI क्लाइंट",
+    "model": "डिफ़ॉल्ट मॉडल",
+    "modelPlaceholder": "gpt-4o, claude-sonnet, llama…",
+    "save": "प्रोफ़ाइल सहेजें",
+    "saved": "प्रोफ़ाइल सहेज ली गई",
+    "passwordTitle": "पासवर्ड",
+    "passwordHint": "{{email}} का पासवर्ड अपडेट करता है।",
+    "newPassword": "नया पासवर्ड",
+    "confirm": "पुष्टि करें",
+    "updatePassword": "पासवर्ड अपडेट करें",
+    "passwordUpdated": "पासवर्ड अपडेट हो गया",
+    "mcpTokens": "MCP टोकन",
+    "languageHint": "बटन, मेनू और सहायता टेक्स्ट की भाषा चुनें। चैट ट्रांसक्रिप्ट अपनी मूल भाषा में रहती हैं।",
+    "clients": {
+      "cursor": "Cursor",
+      "claude": "Claude",
+      "chatgpt": "ChatGPT",
+      "local": "लोकल LLM",
+      "other": "अन्य"
+    }
+  },
+  "donate": {
+    "support": "{{brand}} का समर्थन करें",
+    "ctaTitle": "आपको और दस लाख अन्य लोगों को अपने डेटा पर स्वतंत्रता और नियंत्रण दिलाने की हमारी पहल को फंड करें। AI को केवल सेवा करनी चाहिए।",
+    "ctaBody": "कृपया चरणों का पालन करें ताकि फंड गलत नेटवर्क पर न खो जाए।",
+    "ctaButton": "पहल को फंड करें",
+    "steps": {
+      "read": "पढ़ें",
+      "network": "नेटवर्क चुनें",
+      "send": "भेजें"
+    },
+    "stepOf": "चरण {{current}} / {{total}}",
+    "heroTitle": "आपको और दस लाख अन्य लोगों को अपने डेटा पर स्वतंत्रता और नियंत्रण दिलाने की हमारी पहल को फंड करें। AI को केवल सेवा करनी चाहिए।",
+    "heroWarn": "कृपया चरणों का पालन करें ताकि फंड गलत नेटवर्क पर न खो जाए।",
+    "heroBody": "क्रिप्टो दान केवल Solana, Polygon और TRON पर स्वीकार किए जाते हैं। अगली स्क्रीन पहले नेटवर्क चुनवाती हैं, फिर मिलता-जुलता पता और QR कोड दिखाती हैं।",
+    "continueNetwork": "नेटवर्क चयन पर जाएँ",
+    "selectTitle": "कृपया अपना पसंदीदा नेटवर्क चुनें।",
+    "wrongNetwork": "गलत नेटवर्क पर भेजने से फंड खो जाएगा।",
+    "accepts": "स्वीकार: {{value}}",
+    "useAddress": "{{network}} पता इस्तेमाल करें",
+    "sendOnly": "केवल {{network}} पर भेजें",
+    "confirm": "मैं पुष्टि करता/करती हूँ कि मैं {{accepts}} {{network}} नेटवर्क पर भेजूँगा/भेजूँगी, किसी अन्य चेन पर नहीं।",
+    "revealHint": "मिलता-जुलता QR कोड और पता दिखाने के लिए ऊपर नेटवर्क की पुष्टि करें।",
+    "addressLabel": "{{network}} पता",
+    "copyAddress": "पता कॉपी करें",
+    "addressCopied": "पता कॉपी हुआ",
+    "chooseDifferent": "कोई दूसरा नेटवर्क चुनें",
+    "thanksKicker": "बधाई",
+    "thanksTitle": "धन्यवाद",
+    "thanksBody": "हम आपकी सराहना करते हैं। आपका समर्थन आपको और दस लाख अन्य लोगों को अपने डेटा पर स्वतंत्रता और नियंत्रण दिलाने में मदद करता है। AI को केवल सेवा करनी चाहिए।",
+    "thanksSpark": "आपने अभी एक अधिक स्वतंत्र AI भविष्य का साथ दिया।",
+    "networks": {
+      "solana": {
+        "name": "Solana Network",
+        "accepts": "USDT या USDC",
+        "warning": "केवल Solana पर USDT या USDC भेजें। किसी अन्य नेटवर्क पर फंड खो जाएगा।",
+        "qrAlt": "Solana USDT या USDC प्राप्त करने वाला QR कोड"
+      },
+      "polygon": {
+        "name": "Polygon Network",
+        "accepts": "USDT या USDC",
+        "warning": "केवल Polygon पर USDT या USDC भेजें। किसी अन्य नेटवर्क पर फंड खो जाएगा।",
+        "qrAlt": "Polygon USDT या USDC प्राप्त करने वाला QR कोड"
+      },
+      "tron": {
+        "name": "TRON Network (TRC-20)",
+        "accepts": "केवल USDT",
+        "warning": "केवल TRON पर USDT (TRC-20) भेजें। USDC या दूसरी चेन के टोकन न भेजें।",
+        "qrAlt": "TRON USDT TRC-20 प्राप्त करने वाला QR कोड"
+      }
+    }
+  }
+}
