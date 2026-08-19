@@ -48,14 +48,19 @@ export function SharePage() {
   }, [id, secret]);
 
   return (
-    <div className="mx-auto flex h-full max-w-3xl flex-col overflow-y-auto px-3 py-6 sm:px-6">
-      <header className="glass mb-4 rounded-3xl px-5 py-4">
+    <div className="mx-auto flex h-full max-w-3xl flex-col overflow-y-auto px-3 py-4 sm:px-6 sm:py-6">
+      <header className="mb-4 px-1 py-2 sm:glass sm:rounded-3xl sm:px-5 sm:py-4">
         <p className="text-xs uppercase tracking-[0.14em] text-white/55">Ainiconva</p>
         <h1 className="mt-1 text-xl font-semibold">{title}</h1>
         <p className="mt-1 text-sm text-white/60">You on the right · AI on the left</p>
-        <Link className="mt-3 inline-block text-sm text-sky-200/90 underline-offset-2 hover:underline" to="/library">
-          Open in library
-        </Link>
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          <Link className="text-sky-200/90 underline-offset-2 hover:underline" to="/library">
+            Open in library
+          </Link>
+          <Link className="text-white/55 underline-offset-2 hover:text-white/85 hover:underline" to="/privacy">
+            Privacy
+          </Link>
+        </div>
       </header>
       {error ? <p className="mb-3 text-sm text-rose-200">{error}</p> : null}
       {messages ? <ChatTranscript messages={messages} /> : <p className="text-white/65">Loading chat…</p>}

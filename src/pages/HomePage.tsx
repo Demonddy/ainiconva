@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
+import { DonateCta } from "../components/DonateCta";
+import { LegalLinks } from "../components/LegalLinks";
 import { useAuth } from "../hooks/useAuth";
 
 export function HomePage() {
@@ -103,8 +105,28 @@ export function HomePage() {
           >
             {busy ? "Working…" : mode === "in" ? "Enter library" : "Create Ainiconva account"}
           </button>
+          {mode === "up" ? (
+            <p className="mt-3 text-center text-xs leading-relaxed text-white/50">
+              By creating an account you acknowledge Ainiconva&apos;s{" "}
+              <Link className="text-white/75 underline-offset-2 hover:underline" to="/privacy">
+                Privacy Policy
+              </Link>
+              . We store your sessions so you can push, pull, and export them — not to train a
+              model on them.
+            </p>
+          ) : (
+            <p className="mt-3 text-center text-xs text-white/45">
+              <Link className="underline-offset-2 hover:text-white/75 hover:underline" to="/privacy">
+                Privacy Policy
+              </Link>
+            </p>
+          )}
         </form>
       </div>
+      <div className="mt-8">
+        <DonateCta />
+      </div>
+      <LegalLinks className="mt-6 justify-center" />
     </div>
   );
 }

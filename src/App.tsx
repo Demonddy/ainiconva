@@ -9,6 +9,8 @@ import { SharePage } from "./pages/SharePage";
 import { MergePage } from "./pages/MergePage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { ProfilePage } from "./pages/ProfilePage";
+import { DonatePage } from "./pages/DonatePage";
+import { PrivacyPage } from "./pages/PrivacyPage";
 import { supabaseConfigured } from "./lib/supabase";
 
 function RedirectSessionToChat() {
@@ -47,6 +49,8 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/donate" element={<DonatePage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/share/:id" element={<SharePage />} />
           <Route element={<RequireAuth />}>
             <Route element={<ChatShell />}>

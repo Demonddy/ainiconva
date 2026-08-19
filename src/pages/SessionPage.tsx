@@ -119,20 +119,20 @@ export function SessionPage() {
   return (
     <div className="space-y-4">
       <div className="glass rounded-3xl p-4">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <input
-            className="flex-1 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-lg outline-none"
+            className="min-w-0 flex-1 rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 text-base outline-none sm:px-4 sm:py-3 sm:text-lg"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
           />
           <input
-            className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 outline-none lg:w-48"
+            className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 outline-none sm:px-4 sm:py-3 lg:w-48"
             placeholder="Model"
             value={model}
             onChange={(e) => setModel(e.target.value)}
           />
         </div>
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-2 flex gap-1.5 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <CopySessionUrl id={session.id} hint={false} />
           <button className="glass-strong rounded-full px-3 py-2 text-sm" disabled={busy} onClick={() => void push()}>
             <CloudUpload className="mr-1 inline h-4 w-4" />

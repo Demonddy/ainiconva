@@ -96,8 +96,8 @@ export function ProfilePage() {
   const name = draft.display_name.trim() || user?.email?.split("@")[0] || "Ainiconva user";
 
   return (
-    <div className="space-y-4">
-      <section className="glass rounded-3xl p-5 sm:p-6">
+    <div className="space-y-3 pb-2 sm:space-y-4">
+      <section className="glass rounded-3xl p-4 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
           <UserAvatar name={name} email={user?.email} size="lg" />
           <div className="min-w-0 flex-1">
@@ -141,7 +141,7 @@ export function ProfilePage() {
         </section>
       ) : null}
 
-      <form className="glass space-y-4 rounded-3xl p-5" onSubmit={onSave}>
+      <form className="glass space-y-4 rounded-3xl p-4 sm:p-5" onSubmit={onSave}>
         <div>
           <h2 className="font-medium">Professional identity</h2>
           <p className="mt-1 text-sm text-white/60">
@@ -223,7 +223,7 @@ export function ProfilePage() {
         </button>
       </form>
 
-      <form className="glass space-y-4 rounded-3xl p-5" onSubmit={onPassword}>
+      <form className="glass space-y-4 rounded-3xl p-4 sm:p-5" onSubmit={onPassword}>
         <div>
           <h2 className="font-medium">Password</h2>
           <p className="mt-1 text-sm text-white/60">Updates the password for {user?.email}.</p>
@@ -261,6 +261,12 @@ export function ProfilePage() {
       </form>
 
       <section className="flex flex-wrap items-center gap-2">
+        <Link className="glass rounded-full px-4 py-2 text-sm" to="/donate">
+          Donate
+        </Link>
+        <Link className="glass rounded-full px-4 py-2 text-sm" to="/privacy">
+          Privacy
+        </Link>
         <Link className="glass rounded-full px-4 py-2 text-sm" to="/settings">
           MCP tokens
         </Link>

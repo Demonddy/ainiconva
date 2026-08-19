@@ -5,7 +5,7 @@ import { useAuth } from "../hooks/useAuth";
 const links = [
   { to: "/library", label: "Library", icon: Library },
   { to: "/merge", label: "Merge", icon: GitMerge },
-  { to: "/settings", label: "Connect", icon: Settings },
+  { to: "/settings", label: "Settings", icon: Settings },
 ];
 
 export function AppShell() {

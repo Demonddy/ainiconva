@@ -30,6 +30,7 @@ input,
 textarea,
 select {
   font: inherit;
+  touch-action: manipulation;
 }
 
 .glass {
@@ -51,4 +52,125 @@ select {
 
 .safe-bottom {
   padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+.safe-top {
+  padding-top: max(8px, env(safe-area-inset-top));
+}
+
+.tab-bar {
+  padding-bottom: max(6px, env(safe-area-inset-bottom));
+}
+
+.sheet-up {
+  animation: sheet-up 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.toast-in {
+  animation: toast-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.donate-thanks-card {
+  animation: donate-pop 0.55s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+
+.toolbar-rise {
+  animation: toolbar-rise 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes toolbar-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.donate-thanks-burst span {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  animation: donate-sparkle 1.6s ease-in-out infinite;
+}
+
+@keyframes donate-pop {
+  0% {
+    transform: scale(0.82) translateY(18px);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.04) translateY(-4px);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes donate-sparkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: translate3d(0, 10px, 0) scale(0.5);
+  }
+  45% {
+    opacity: 1;
+    transform: translate3d(0, -16px, 0) scale(1.15);
+  }
+}
+
+.privacy-prose h3 {
+  margin-top: 0.75rem;
+  font-size: 0.925rem;
+  font-weight: 600;
+  color: rgba(244, 246, 255, 0.92);
+}
+
+.privacy-prose ul {
+  list-style: disc;
+  padding-left: 1.15rem;
+}
+
+.privacy-prose li {
+  margin: 0.35rem 0;
+}
+
+.privacy-prose a {
+  color: rgba(186, 230, 253, 0.92);
+  text-underline-offset: 2px;
+}
+
+.privacy-prose a:hover {
+  text-decoration: underline;
+}
+
+.privacy-prose code {
+  font-size: 0.8em;
+  color: rgba(244, 246, 255, 0.9);
 }

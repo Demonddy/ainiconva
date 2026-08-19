@@ -13,7 +13,7 @@ export function CopySessionUrl({
 }: {
   id: string;
   hint?: boolean;
-  variant?: "toolbar" | "compact";
+  variant?: "toolbar" | "compact" | "icon";
   showOpenChat?: boolean;
   children?: React.ReactNode;
   openChatClassName?: string;
@@ -56,18 +56,24 @@ export function CopySessionUrl({
     navigate(`/chat/${id}`);
   }
   const size = variant === "compact" ? "text-xs" : "text-sm";
+  const iconOnly = variant === "icon";
 
   return (
-    <div className="min-w-0">
-      <div className="flex w-full flex-wrap items-center gap-2">
+    <div className={iconOnly ? "contents" : "min-w-0"}>
+      <div className={iconOnly ? "contents" : "flex w-full flex-wrap items-center gap-2"}>
         <button
           type="button"
-          className={`glass-strong rounded-full px-3 py-2 ${size} disabled:opacity-50`}
+          title={copied ? "Copied URL" : "Copy URL"}
+          className={
+            iconOnly
+              ? "grid h-11 w-11 place-items-center rounded-full bg-white/12 hover:bg-white/18 disabled:opacity-50 md:h-9 md:w-9"
+              : `glass-strong rounded-full px-3 py-2 ${size} disabled:opacity-50`
+          }
           disabled={!secret}
           onClick={(event) => void copy(event)}
         >
-          <LinkIcon className="mr-1 inline h-4 w-4" />
-          {copied ? "Copied URL" : "Copy URL"}
+          <LinkIcon className={iconOnly ? "h-4 w-4" : "mr-1 inline h-4 w-4"} />
+          {iconOnly ? null : copied ? "Copied URL" : "Copy URL"}
         </button>
         {children}
         {showOpenChat ? (

@@ -40,8 +40,8 @@ export function SettingsPage() {
   }, [freshToken, mcpUrl]);
 
   return (
-    <div className="space-y-4">
-      <section className="glass rounded-3xl p-5">
+    <div className="space-y-3 pb-2 sm:space-y-4">
+      <section className="glass rounded-3xl p-4 sm:p-5">
         <h1 className="text-xl font-semibold">Connect any AI model</h1>
         <p className="mt-2 text-sm text-white/70">
           Create a personal access token, then add Ainiconva as an MCP server in Cursor or Claude.
@@ -52,7 +52,7 @@ export function SettingsPage() {
         </p>
       </section>
 
-      <section className="glass rounded-3xl p-5">
+      <section className="glass rounded-3xl p-4 sm:p-5">
         <h2 className="mb-3 font-medium">Pull a session into a client AI</h2>
         <ol className="list-decimal space-y-2 pl-5 text-sm text-white/70">
           <li>
@@ -66,7 +66,7 @@ export function SettingsPage() {
         </ol>
       </section>
 
-      <section className="glass rounded-3xl p-5">
+      <section className="glass rounded-3xl p-4 sm:p-5">
         <h2 className="mb-3 font-medium">Access tokens</h2>
         <form
           className="mb-4 flex flex-col gap-2 sm:flex-row"
@@ -123,7 +123,7 @@ export function SettingsPage() {
         </ul>
       </section>
 
-      <section className="glass rounded-3xl p-5">
+      <section className="glass rounded-3xl p-4 sm:p-5">
         <h2 className="mb-3 font-medium">Cursor MCP snippet</h2>
         <p className="mb-3 text-sm text-white/65">
           From the Ainiconva repo root, paste this into Cursor MCP settings. Point{" "}

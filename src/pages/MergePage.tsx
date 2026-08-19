@@ -69,12 +69,12 @@ export function MergePage() {
   }
 
   return (
-    <form className="space-y-4" onSubmit={onMerge}>
-      <div className="glass grid gap-3 rounded-3xl p-4 sm:grid-cols-2">
+    <form className="space-y-4 pb-2" onSubmit={onMerge}>
+      <div className="glass grid gap-3 rounded-3xl p-3 sm:grid-cols-2 sm:p-4">
         <label className="text-sm">
           First session
           <select
-            className="mt-1 w-full rounded-2xl border border-white/20 bg-[#10162a] px-3 py-3"
+            className="mt-1 min-h-11 w-full rounded-2xl border border-white/20 bg-[#10162a] px-3 py-3"
             value={leftId}
             onChange={(e) => setLeftId(e.target.value)}
           >
@@ -89,7 +89,7 @@ export function MergePage() {
         <label className="text-sm">
           Second session
           <select
-            className="mt-1 w-full rounded-2xl border border-white/20 bg-[#10162a] px-3 py-3"
+            className="mt-1 min-h-11 w-full rounded-2xl border border-white/20 bg-[#10162a] px-3 py-3"
             value={rightId}
             onChange={(e) => setRightId(e.target.value)}
           >
@@ -104,7 +104,7 @@ export function MergePage() {
         <label className="text-sm sm:col-span-2">
           Merged title
           <input
-            className="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-3 py-3 outline-none"
+            className="mt-1 min-h-11 w-full rounded-2xl border border-white/20 bg-white/10 px-3 py-3 outline-none"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
           />
