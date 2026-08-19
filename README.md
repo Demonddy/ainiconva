@@ -48,9 +48,7 @@ For GitHub deploys, add **Actions** repository variables or secrets:
 - `VITE_SUPABASE_PUBLISHABLE_KEY`
 - `VITE_MCP_API_URL`
 
-Plus secrets `CLOUDFLARE_API_TOKEN` (Account / Workers Scripts / Edit) and `CLOUDFLARE_ACCOUNT_ID`. Push to `main`.
-
-**Or** set the same three names as **Worker variables** on the `ainiconva` Worker in Cloudflare (Settings → Variables). The Worker serves `/runtime-config.json` at request time so the SPA can read them without a rebuild.
+Plus GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the **same** Cloudflare account that owns `ainiconva.*.workers.dev`. Create the token at [API Tokens](https://dash.cloudflare.com/profile/api-tokens) with the **Edit Cloudflare Workers** template. Worker dashboard variables are not used for `wrangler deploy` authentication.
 
 ## MCP
 

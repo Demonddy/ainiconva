@@ -46,9 +46,31 @@ jobs:
       - run: npm ci
       - run: npm run build
 
+      - name: Check Cloudflare API token
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          TOKEN=$(printf '%s' "$CLOUDFLARE_API_TOKEN" | tr -d '\r\n[:space:]')
+          ACCOUNT=$(printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | tr -d '\r\n[:space:]')
+          if [ -z "$TOKEN" ] || [ -z "$ACCOUNT" ]; then
+            echo "::error::Set GitHub secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID from the Powchcharles Cloudflare account (Workers Scripts Edit token)."
+            exit 1
+          fi
+          code=$(curl -sS -o /tmp/cf-verify.json -w "%{http_code}" \
+            -H "Authorization: Bearer $TOKEN" \
+            "https://api.cloudflare.com/client/v4/user/tokens/verify")
+          echo "Cloudflare token verify HTTP $code"
+          cat /tmp/cf-verify.json
+          if [ "$code" != "200" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN is invalid (Cloudflare 9109). Create a new token on dash.cloudflare.com/profile/api-tokens using Edit Cloudflare Workers, then update the GitHub secret. Do not use Worker runtime variables for this."
+            exit 1
+          fi
+
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
+          wranglerVersion: "4.124.0"
           packageManager: npm

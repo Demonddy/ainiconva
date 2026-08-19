@@ -1,13 +1,12 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "ainiconva",
-  "main": "worker/index.ts",
   "compatibility_date": "2026-08-18",
   "workers_dev": true,
   "preview_urls": true,
+  "keep_vars": true,
   "assets": {
     "directory": "./dist",
-    "binding": "ASSETS",
     "not_found_handling": "single-page-application"
   },
   "observability": {
