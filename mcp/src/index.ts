@@ -1,7 +1,7 @@
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { sessionToContextPrompt, type SessionFile, type SessionMessage } from "../../src/lib/format.ts";
+import { sessionToContextPrompt, type SessionFile, type SessionMessage } from "./format.ts";
 
 const token = process.env.AINICONVA_TOKEN ?? "";
 const apiUrl = process.env.AINICONVA_URL ?? "";
