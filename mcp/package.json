@@ -6,14 +6,23 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Demonddy/ainiconva.git",
+    "url": "git+https://github.com/Demonddy/ainiconva.git",
     "directory": "mcp"
   },
-  "keywords": ["mcp", "ainiconva", "model-context-protocol", "cursor", "claude"],
+  "keywords": [
+    "mcp",
+    "ainiconva",
+    "model-context-protocol",
+    "cursor",
+    "claude"
+  ],
   "bin": {
-    "ainiconva-mcp": "./dist/cli.js"
+    "ainiconva-mcp": "dist/cli.js"
   },
-  "files": ["dist", "README.md"],
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "prepublishOnly": "npm run build"
