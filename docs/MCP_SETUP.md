@@ -1,0 +1,121 @@
+# Ainiconva MCP — setup for any user, any computer
+
+Ainiconva offers **remote MCP with login** (recommended). Add one URL in your AI client, sign in when prompted — no repo clone, no manual tokens.
+
+**Operator deploy guide:** [MCP_REMOTE_DEPLOY.md](MCP_REMOTE_DEPLOY.md)
+
+## Recommended: remote MCP + login
+
+1. **An Ainiconva account** on the deployed app.
+2. In the app, open **Connect** (Settings).
+3. Copy the snippet for your client (Cursor, VS Code, Claude Code, Google Antigravity, Lovable, Replit, Claude Desktop, etc.).
+4. Choose **Remote URL + login** (recommended) or **NPM package + login** in Connect.
+5. Paste into MCP settings and **restart** the client if needed.
+6. On first connect: approve access → **sign in** to Ainiconva in the browser → done.
+
+### NPM package (Phase A — stdio clients)
+
+```bash
+npx @ainiconva/mcp login --app-url https://YOUR_AINICONVA_APP.workers.dev
+```
+
+```json
+{
+  "mcpServers": {
+    "ainiconva": {
+      "command": "npx",
+      "args": ["-y", "@ainiconva/mcp"],
+      "env": { "AINICONVA_APP_URL": "https://YOUR_AINICONVA_APP.workers.dev" }
+    }
+  }
+}
+```
+
+See `mcp/README.md` and `.cursor/mcp.npm.json.example`.
+
+Your MCP URL is:
+
+```text
+https://<your-ainiconva-app>/mcp
+```
+
+Example Cursor config:
+
+```json
+{
+  "mcpServers": {
+    "ainiconva": {
+      "url": "https://ainiconva.example.workers.dev/mcp"
+    }
+  }
+}
+```
+
+Claude Desktop (stdio-only) — use the bridge:
+
+```json
+{
+  "mcpServers": {
+    "ainiconva": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://ainiconva.example.workers.dev/mcp"]
+    }
+  }
+}
+```
+
+## Tools your users get
+
+| Tool | Purpose |
+| --- | --- |
+| `list_sessions` | List cloud sessions |
+| `search_sessions` | Search by title/content |
+| `get_session` | Full session JSON |
+| `pull_session` | Pull + context block |
+| `push_session` | Save/update conversation |
+| `add_to_context` | Load session into **this** chat |
+| `merge_sessions` | Merge two sessions |
+| `keep_session` | Star/keep a session |
+
+**Prompt:** `continue_session` · **Resource:** `ainiconva://session/{uuid}`
+
+## AI clients that integrate remote MCP
+
+| Client | Config |
+| --- | --- |
+| **Cursor** | `"url": "https://…/mcp"` in `.cursor/mcp.json` |
+| **VS Code + Copilot** | `.vscode/mcp.json` |
+| **Claude Code** | `claude mcp add --transport http ainiconva https://…/mcp` |
+| **Google Antigravity** | `serverUrl` in `~/.gemini/antigravity/mcp_config.json` |
+| **Lovable** | Integrations → Custom MCP → paste URL |
+| **Replit Agent** | Integrations → Custom MCP or one-click install link from Connect |
+| **Windsurf** | `serverUrl` in MCP config |
+| **Claude Desktop** | `type: http` URL or `npx mcp-remote https://…/mcp` |
+| **Cline / Continue** | MCP settings with URL or `mcp-remote` |
+
+ChatGPT and Claude.ai connectors use the same remote URL when registered as a connector.
+
+## Legacy: local stdio + personal access token
+
+For development or CI only:
+
+1. Clone repo, `npm install`.
+2. Create a PAT in Connect → Advanced.
+3. Copy `.cursor/mcp.json.example` → `.cursor/mcp.json`.
+
+See `.cursor/mcp.json.example` for the local `npm run mcp` form.
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| Client asks to sign in repeatedly | Complete flow in the same browser; check cookies |
+| Tools missing | Restart MCP in client after deploy updates |
+| Claude Desktop errors | Use `mcp-remote` snippet, not raw URL |
+| Unauthorized on tools | Sign out and reconnect MCP |
+
+## Security
+
+- Remote MCP uses **OAuth 2.1** (PKCE, dynamic client registration).
+- Session data stays tied to your Ainiconva account via Supabase Auth.
+- PATs under **Advanced** are optional; revoke unused tokens in Connect.

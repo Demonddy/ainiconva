@@ -1,16 +1,43 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "ainiconva",
+  "main": "worker/index.ts",
   "account_id": "98663f4211dcd3797508e17907f60610",
-  "compatibility_date": "2026-08-18",
+  "compatibility_date": "2026-03-10",
+  "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "preview_urls": true,
   "keep_vars": true,
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    "binding": "ASSETS"
   },
   "observability": {
     "enabled": true
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "class_name": "AiniconvaMCP",
+        "name": "MCP_OBJECT"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "new_sqlite_classes": ["AiniconvaMCP"],
+      "tag": "v1-mcp-oauth"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "OAUTH_KV",
+      "id": "cd40bcf1d53c454caefbc2426c2bd51a",
+      "preview_id": "cd40bcf1d53c454caefbc2426c2bd51a"
+    }
+  ],
+  "dev": {
+    "port": 8787
   }
 }

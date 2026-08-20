@@ -7,15 +7,21 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "mcp": "tsx mcp/src/index.ts",
+    "mcp": "tsx mcp/src/cli.ts",
+    "mcp:login": "tsx mcp/src/cli.ts login",
+    "mcp:build": "npm run build --prefix mcp",
+    "worker:dev": "wrangler dev",
     "cf:login": "wrangler login",
     "cf:whoami": "wrangler whoami",
     "deploy": "npm run build && wrangler deploy",
     "cf:r2": "wrangler r2 bucket create ainiconva-exports"
   },
   "dependencies": {
+    "@cloudflare/workers-oauth-provider": "^0.10.3",
     "@modelcontextprotocol/sdk": "^1.17.4",
     "@supabase/supabase-js": "^2.57.4",
+    "agents": "^0.21.0",
+    "hono": "^4.13.3",
     "i18next": "^26.3.6",
     "i18next-browser-languagedetector": "^8.2.1",
     "lucide-react": "^0.542.0",
@@ -26,6 +32,7 @@
     "zod": "^4.0.17"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20260820.1",
     "@tailwindcss/vite": "^4.1.12",
     "@types/react": "^19.1.12",
     "@types/react-dom": "^19.1.9",

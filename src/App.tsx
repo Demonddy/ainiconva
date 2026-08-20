@@ -9,6 +9,8 @@ import { ChatPage } from "./pages/ChatPage";
 import { SharePage } from "./pages/SharePage";
 import { MergePage } from "./pages/MergePage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { McpConnectPage } from "./pages/McpConnectPage";
+import { McpCliConnectPage } from "./pages/McpCliConnectPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { DonatePage } from "./pages/DonatePage";
 import { PrivacyPage } from "./pages/PrivacyPage";
@@ -49,6 +51,8 @@ export default function App() {
               <Route path="/donate" element={<DonatePage />} />
               <Route path="/privacy" element={<PrivacyPage />} />
               <Route path="/share/:id" element={<SharePage />} />
+              <Route path="/connect/mcp" element={<McpConnectPage />} />
+              <Route path="/connect/cli" element={<McpCliConnectPage />} />
               <Route element={<RequireAuth />}>
                 <Route element={<ChatShell />}>
                   <Route path="/library" element={<LibraryPage />} />

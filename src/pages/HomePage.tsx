@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
 import { DonateCta } from "../components/DonateCta";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
@@ -17,7 +17,12 @@ export function HomePage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  if (!loading && user) return <Navigate to="/library" replace />;
+  const [searchParams] = useSearchParams();
+  const nextPath = searchParams.get("next");
+  const afterAuth =
+    nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/library";
+
+  if (!loading && user) return <Navigate to={afterAuth} replace />;
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();

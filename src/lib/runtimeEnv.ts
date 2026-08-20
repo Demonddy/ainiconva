@@ -2,6 +2,7 @@ export type PublicEnv = {
   VITE_SUPABASE_URL: string;
   VITE_SUPABASE_PUBLISHABLE_KEY: string;
   VITE_MCP_API_URL: string;
+  VITE_MCP_REMOTE_URL?: string;
 };
 
 /** Public client config (same values the browser already needs). Overridable via env. */
@@ -32,6 +33,10 @@ export function publicEnv(): PublicEnv {
       import.meta.env.VITE_MCP_API_URL ||
       runtime?.VITE_MCP_API_URL ||
       FALLBACK.VITE_MCP_API_URL,
+    VITE_MCP_REMOTE_URL:
+      import.meta.env.VITE_MCP_REMOTE_URL ||
+      runtime?.VITE_MCP_REMOTE_URL ||
+      (typeof window !== "undefined" ? `${window.location.origin}/mcp` : undefined),
   };
 }
 

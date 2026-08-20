@@ -52,25 +52,25 @@ Plus GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the 
 
 ## MCP
 
-1. In the web app, open **Connect** and create a personal access token.
-2. From this repo, add to Cursor MCP settings:
+Full guide: **[docs/MCP_SETUP.md](docs/MCP_SETUP.md)** · Deploy remote MCP: **[docs/MCP_REMOTE_DEPLOY.md](docs/MCP_REMOTE_DEPLOY.md)**
+
+**Users (recommended):** In the app, open **Connect**, copy the remote MCP snippet for your client, sign in when prompted. No repo clone.
 
 ```json
 {
   "mcpServers": {
     "ainiconva": {
-      "command": "npx",
-      "args": ["tsx", "./mcp/src/index.ts"],
-      "env": {
-        "AINICONVA_TOKEN": "ain_live_...",
-        "AINICONVA_URL": "https://tbynfezctaigvtyqkkll.supabase.co/functions/v1/mcp-api"
-      }
+      "url": "https://YOUR_AINICONVA_APP/mcp"
     }
   }
 }
 ```
 
+Claude Desktop: `npx -y mcp-remote https://YOUR_AINICONVA_APP/mcp`
+
 Tools: `list_sessions`, `add_to_context`, `get_session`, `pull_session`, `push_session`, `search_sessions`, `merge_sessions`, `keep_session`. Prompt: `continue_session`. Resources: `ainiconva://session/{id}`.
+
+**Developers:** Local stdio via `npx @ainiconva/mcp login` + `npx @ainiconva/mcp`, or legacy `npm run mcp` with PAT. See `mcp/README.md`.
 
 ## Portable file
 
