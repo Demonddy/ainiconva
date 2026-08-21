@@ -181,6 +181,15 @@
   },
   "settings": {
     "title": "Connect any AI model",
+    "fastIntro": "Fastest way: copy your MCP URL, paste it in your AI client, sign in once in the browser. Same OAuth flow as Cursor, Claude Code, and Cloudflare CLI.",
+    "fastTitle": "3 steps — works for most clients",
+    "fastStep1": "Copy the MCP URL below.",
+    "fastStep2": "Paste into your client’s MCP settings (pick your client below).",
+    "fastStep3": "Restart the client if needed → approve → sign in to {{brand}} in the browser.",
+    "pickClient": "Your AI client",
+    "stdioTitle": "Stdio-only clients (Claude Desktop, older tools)",
+    "stdioHint": "Uses mcp-remote — same OAuth PKCE (browser → localhost). Run login once, then paste the snippet.",
+    "copied": "Copied!",
     "intro": "Create a personal access token, then add {{brand}} as an MCP server in Cursor or Claude. In the client chat, ask: “Pull my {{brand}} session and add it to this conversation as context.”",
     "introRemote": "Add {{brand}} as a remote MCP server in your AI client, then sign in with your {{brand}} account when prompted. No repo clone or manual token required.",
     "profileHint": "Display name and preferred client live in <profile>Profile</profile>.",
@@ -222,14 +231,6 @@
     "failed": "Could not complete MCP connection.",
     "missingState": "This link is missing connection state. Start again from your AI client’s MCP settings.",
     "backToConnect": "Back to Connect settings"
-  },
-  "mcpCliConnect": {
-    "title": "CLI sign-in",
-    "signInHint": "Sign in to save credentials for npx @ainiconva/mcp on this computer.",
-    "working": "Saving credentials to this machine…",
-    "done": "Success — you can close this tab and return to the terminal.",
-    "failed": "Could not save CLI credentials.",
-    "missingParams": "Invalid CLI login link. Run: npx @ainiconva/mcp login"
   },
   "profile": {
     "account": "Account",

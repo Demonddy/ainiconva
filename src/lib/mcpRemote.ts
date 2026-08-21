@@ -26,8 +26,6 @@ export function replitInstallUrl(remoteUrl: string): string {
   return `https://replit.com/integrations?mcp=${encodeURIComponent(encoded)}`;
 }
 
-export type McpConnectMode = "remote" | "npm";
-
 export type McpClientId =
   | "cursor"
   | "vscode"
@@ -43,33 +41,26 @@ export type McpClientInfo = {
   id: McpClientId;
   name: string;
   configPath: string;
-  remoteSnippet: string;
-  npmSnippet: string;
+  snippet: string;
   cliCommand?: string;
   replitInstallUrl?: string;
   note?: string;
 };
 
+function remoteUrlSnippet(remoteUrl: string) {
+  return JSON.stringify({ mcpServers: { ainiconva: { url: remoteUrl } } }, null, 2);
+}
+
 function remoteHttpSnippet(remoteUrl: string) {
   return JSON.stringify(
-    {
-      mcpServers: {
-        ainiconva: {
-          type: "http",
-          url: remoteUrl,
-        },
-      },
-    },
+    { mcpServers: { ainiconva: { type: "http", url: remoteUrl } } },
     null,
     2,
   );
 }
 
-function remoteUrlSnippet(remoteUrl: string) {
-  return JSON.stringify({ mcpServers: { ainiconva: { url: remoteUrl } } }, null, 2);
-}
-
-function bridgeSnippet(remoteUrl: string) {
+/** Stdio clients: mcp-remote uses the same OAuth PKCE flow as Cursor remote MCP. */
+function mcpRemoteBridgeSnippet(remoteUrl: string) {
   return JSON.stringify(
     {
       mcpServers: {
@@ -84,16 +75,14 @@ function bridgeSnippet(remoteUrl: string) {
   );
 }
 
-function npmLoginSnippet(appOrigin: string) {
+function ainiconvaMcpSnippet(origin: string) {
   return JSON.stringify(
     {
       mcpServers: {
         ainiconva: {
           command: "npx",
           args: ["-y", "@ainiconva/mcp"],
-          env: {
-            AINICONVA_APP_URL: appOrigin,
-          },
+          env: { AINICONVA_APP_URL: origin },
         },
       },
     },
@@ -102,101 +91,77 @@ function npmLoginSnippet(appOrigin: string) {
   );
 }
 
-export function buildMcpClientConfigs(remoteUrl: string, origin: string): McpClientInfo[] {
-  const loginCmd = `npx @ainiconva/mcp login --app-url ${origin}`;
-
+export function buildMcpClientConfigs(remoteUrl: string, _origin: string): McpClientInfo[] {
   return [
     {
       id: "cursor",
       name: "Cursor",
-      configPath: ".cursor/mcp.json or Settings → MCP",
-      remoteSnippet: remoteUrlSnippet(remoteUrl),
-      npmSnippet: npmLoginSnippet(origin),
-      cliCommand: loginCmd,
-      note: "Remote: sign in when prompted. NPM: run login once, then use npx @ainiconva/mcp.",
+      configPath: "Settings → MCP or .cursor/mcp.json",
+      snippet: remoteUrlSnippet(remoteUrl),
+      note: "Fastest: paste snippet → restart MCP → sign in when prompted.",
     },
     {
       id: "vscode",
       name: "VS Code + Copilot",
       configPath: ".vscode/mcp.json",
-      remoteSnippet: remoteUrlSnippet(remoteUrl),
-      npmSnippet: npmLoginSnippet(origin),
+      snippet: remoteUrlSnippet(remoteUrl),
     },
     {
       id: "claudeCode",
       name: "Claude Code",
-      configPath: "Terminal / project MCP config",
-      remoteSnippet: `# Remote (recommended)\nclaude mcp add --transport http ainiconva ${remoteUrl}\nclaude mcp login ainiconva`,
-      npmSnippet: npmLoginSnippet(origin),
-      cliCommand: `claude mcp add --transport stdio ainiconva -- npx -y @ainiconva/mcp`,
-      note: "Remote uses OAuth via /mcp. NPM stdio: run ainiconva login first.",
+      configPath: "Terminal",
+      snippet: `# One command — then sign in when /mcp prompts\nclaude mcp add --transport http ainiconva ${remoteUrl}`,
+      cliCommand: `claude mcp add --transport http ainiconva ${remoteUrl}`,
+      note: "Then run: claude mcp login ainiconva",
     },
     {
       id: "antigravity",
       name: "Google Antigravity",
       configPath: "~/.gemini/antigravity/mcp_config.json",
-      remoteSnippet: JSON.stringify(
-        { mcpServers: { ainiconva: { serverUrl: remoteUrl } } },
-        null,
-        2,
-      ),
-      npmSnippet: JSON.stringify(
-        {
-          mcpServers: {
-            ainiconva: {
-              command: "npx",
-              args: ["-y", "@ainiconva/mcp"],
-              env: { AINICONVA_APP_URL: origin },
-            },
-          },
-        },
-        null,
-        2,
-      ),
-      note: "Agent panel → MCP Servers → Manage → View raw config. Refresh after save.",
+      snippet: JSON.stringify({ mcpServers: { ainiconva: { serverUrl: remoteUrl } } }, null, 2),
+      note: "Agent panel → MCP Servers → View raw config → Refresh.",
     },
     {
       id: "lovable",
       name: "Lovable",
       configPath: "lovable.dev → Integrations → Custom MCP",
-      remoteSnippet: `# Custom MCP server\nName: Ainiconva\nURL: ${remoteUrl}\n# OAuth — sign in when Lovable connects`,
-      npmSnippet: `# Lovable connects to remote MCP URLs.\n# Use Remote snippet. Run login is not used inside Lovable.`,
-      note: "Add as custom MCP in Lovable Integrations. OAuth runs in the browser.",
+      snippet: `Name: Ainiconva\nURL: ${remoteUrl}\n(OAuth when connecting)`,
+      note: "Add custom MCP server; sign in in browser on first use.",
     },
     {
       id: "replit",
       name: "Replit Agent",
-      configPath: "replit.com/integrations → Custom MCP",
-      remoteSnippet: `# One-click install link (opens Replit Integrations):\n${replitInstallUrl(remoteUrl)}`,
-      npmSnippet: `# Replit Agent uses remote MCP only.\nURL: ${remoteUrl}`,
+      configPath: "replit.com/integrations",
+      snippet: `# One-click:\n${replitInstallUrl(remoteUrl)}\n\n# Or custom MCP URL:\n${remoteUrl}`,
       replitInstallUrl: replitInstallUrl(remoteUrl),
-      note: "Or Integrations → Add custom MCP → paste URL. OAuth when prompted.",
     },
     {
       id: "windsurf",
       name: "Windsurf",
       configPath: "~/.codeium/windsurf/mcp_config.json",
-      remoteSnippet: JSON.stringify({ mcpServers: { ainiconva: { serverUrl: remoteUrl } } }, null, 2),
-      npmSnippet: npmLoginSnippet(origin),
+      snippet: JSON.stringify({ mcpServers: { ainiconva: { serverUrl: remoteUrl } } }, null, 2),
     },
     {
       id: "claudeDesktop",
       name: "Claude Desktop",
       configPath: "claude_desktop_config.json",
-      remoteSnippet: remoteHttpSnippet(remoteUrl),
-      npmSnippet: bridgeSnippet(remoteUrl),
-      note: "Prefer type:http URL if your build supports it; otherwise mcp-remote.",
+      snippet: remoteHttpSnippet(remoteUrl),
+      note: "If http type fails, use mcp-remote bridge snippet below.",
     },
     {
       id: "cline",
       name: "Cline",
       configPath: "Cline MCP settings",
-      remoteSnippet: bridgeSnippet(remoteUrl),
-      npmSnippet: npmLoginSnippet(origin),
+      snippet: mcpRemoteBridgeSnippet(remoteUrl),
     },
   ];
 }
 
-export function snippetForClient(client: McpClientInfo, mode: McpConnectMode): string {
-  return mode === "remote" ? client.remoteSnippet : client.npmSnippet;
+/** Stdio-only fallback using @ainiconva/mcp (wraps mcp-remote + OAuth). */
+export function stdioClientSnippet(origin: string, remoteUrl: string) {
+  return {
+    ainiconvaMcp: ainiconvaMcpSnippet(origin),
+    mcpRemote: mcpRemoteBridgeSnippet(remoteUrl),
+    loginCmd: `npx @ainiconva/mcp login --app-url ${origin}`,
+  };
 }

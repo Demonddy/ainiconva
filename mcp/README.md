@@ -1,14 +1,34 @@
 # @ainiconva/mcp
 
-Official Ainiconva MCP server for Cursor, Claude Code, Antigravity, and other stdio MCP clients.
+Official Ainiconva MCP bridge for **any** AI client.
 
-## Quick start
+## Fastest (recommended)
+
+Add this URL in Cursor, Claude Code, VS Code, Antigravity, Lovable, or Replit — **no npm install**:
+
+```text
+https://YOUR_AINICONVA_APP/mcp
+```
+
+Sign in when the client prompts (OAuth PKCE, same pattern as `wrangler login`).
+
+## Stdio clients (Claude Desktop, Cline)
+
+```json
+{
+  "mcpServers": {
+    "ainiconva": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://YOUR_AINICONVA_APP/mcp"]
+    }
+  }
+}
+```
+
+Or use this package (wraps `mcp-remote`):
 
 ```bash
-# One-time sign-in (opens browser)
-npx @ainiconva/mcp login --app-url https://YOUR_AINICONVA_APP.workers.dev
-
-# Add to MCP client config:
+npx @ainiconva/mcp login --app-url https://YOUR_AINICONVA_APP
 ```
 
 ```json
@@ -17,27 +37,15 @@ npx @ainiconva/mcp login --app-url https://YOUR_AINICONVA_APP.workers.dev
     "ainiconva": {
       "command": "npx",
       "args": ["-y", "@ainiconva/mcp"],
-      "env": {
-        "AINICONVA_APP_URL": "https://YOUR_AINICONVA_APP.workers.dev"
-      }
+      "env": { "AINICONVA_APP_URL": "https://YOUR_AINICONVA_APP" }
     }
   }
 }
 ```
 
-No repo clone. Credentials are stored in `~/.config/ainiconva/credentials.json` (or `%APPDATA%\ainiconva` on Windows).
+OAuth tokens are stored by `mcp-remote` in `~/.mcp-auth/`.
 
-## Remote MCP (no npm)
-
-If your client supports HTTP MCP + OAuth, use the remote URL instead:
-
-```text
-https://YOUR_AINICONVA_APP/mcp
-```
-
-See [docs/MCP_SETUP.md](../docs/MCP_SETUP.md) in the main repo.
-
-## CI / scripts
+## CI / scripts (legacy PAT)
 
 ```bash
 export AINICONVA_TOKEN=ain_live_...
@@ -48,7 +56,5 @@ npx @ainiconva/mcp
 ## Publish (maintainers)
 
 ```bash
-cd mcp
-npm run build
-npm publish --access public
+cd mcp && npm run build && npm publish --access public
 ```

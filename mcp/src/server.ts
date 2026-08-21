@@ -2,14 +2,19 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { createApiClient } from "./apiClient.js";
 import { registerAiniconvaTools } from "./registerTools.js";
-import { resolveAuthFromEnvOrDisk } from "./login.js";
 
-export async function runMcpServer() {
-  const { token, apiUrl } = await resolveAuthFromEnvOrDisk();
+/** Legacy stdio server using PAT / env vars (CI only). */
+export async function runLocalMcpServer() {
+  const token = process.env.AINICONVA_TOKEN ?? "";
+  const apiUrl = process.env.AINICONVA_URL ?? "";
+  if (!token || !apiUrl) {
+    console.error("Set AINICONVA_TOKEN and AINICONVA_URL");
+    process.exit(1);
+  }
 
   const server = new McpServer({
     name: "ainiconva",
-    version: "0.3.0",
+    version: "0.4.0",
   });
 
   registerAiniconvaTools(server, createApiClient(apiUrl, token));

@@ -17,6 +17,8 @@ Put the returned IDs in `wrangler.jsonc` under `kv_namespaces`.
 
 ### 2. Worker secrets and variables
 
+**Required before users can connect:** without `COOKIE_ENCRYPTION_KEY`, remote MCP OAuth will fail.
+
 In Cloudflare dashboard (**Workers → ainiconva → Settings → Variables**) or via CLI:
 
 | Name | Type | Value |

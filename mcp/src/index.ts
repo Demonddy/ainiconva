@@ -1,4 +1,4 @@
-import { runMcpServer } from "./server.js";
+import { runLocalMcpServer } from "./server.js";
 
-/** Legacy entry: `tsx mcp/src/index.ts` with AINICONVA_TOKEN env vars. */
-await runMcpServer();
+/** Dev/CI entry when AINICONVA_TOKEN is set. */
+await runLocalMcpServer();

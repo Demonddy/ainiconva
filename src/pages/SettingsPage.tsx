@@ -7,9 +7,8 @@ import {
   appOrigin,
   buildMcpClientConfigs,
   mcpRemoteUrl,
-  snippetForClient,
+  stdioClientSnippet,
   type McpClientId,
-  type McpConnectMode,
 } from "../lib/mcpRemote";
 
 export function SettingsPage() {
@@ -19,14 +18,15 @@ export function SettingsPage() {
   const [freshToken, setFreshToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selectedClient, setSelectedClient] = useState<McpClientId>("cursor");
-  const [mode, setMode] = useState<McpConnectMode>("remote");
+  const [showStdio, setShowStdio] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [copied, setCopied] = useState<string | null>(null);
 
   const remoteUrl = mcpRemoteUrl();
   const origin = appOrigin();
   const clients = useMemo(() => buildMcpClientConfigs(remoteUrl, origin), [remoteUrl, origin]);
   const activeClient = clients.find((c) => c.id === selectedClient) ?? clients[0];
-  const activeSnippet = snippetForClient(activeClient, mode);
+  const stdio = useMemo(() => stdioClientSnippet(origin, remoteUrl), [origin, remoteUrl]);
 
   async function refresh() {
     setTokens(await listAccessTokens());
@@ -36,58 +36,49 @@ export function SettingsPage() {
     refresh().catch((err: unknown) => setError(err instanceof Error ? err.message : t("errors.couldNotLoadTokens")));
   }, [t]);
 
+  async function copy(text: string, label: string) {
+    await navigator.clipboard.writeText(text);
+    setCopied(label);
+    setTimeout(() => setCopied(null), 2000);
+  }
+
   return (
     <div className="space-y-3 pb-2 sm:space-y-4">
       <section className="glass rounded-3xl p-4 sm:p-5">
         <h1 className="text-xl font-semibold">{t("settings.title")}</h1>
-        <p className="mt-2 text-sm text-white/70">{t("settings.introRemote")}</p>
-        <p className="mt-3 text-sm text-white/55">
-          <Trans
-            i18nKey="settings.profileHint"
-            components={{
-              profile: (
-                <Link className="underline decoration-white/30 underline-offset-2 hover:text-white" to="/profile" />
-              ),
-            }}
-          />
+        <p className="mt-2 text-sm text-white/70">{t("settings.fastIntro")}</p>
+      </section>
+
+      <section className="glass rounded-3xl border border-emerald-400/25 p-4 sm:p-5">
+        <h2 className="text-lg font-medium text-emerald-100">{t("settings.fastTitle")}</h2>
+        <ol className="mt-3 list-decimal space-y-2 ps-5 text-sm text-white/75">
+          <li>{t("settings.fastStep1")}</li>
+          <li>{t("settings.fastStep2")}</li>
+          <li>{t("settings.fastStep3")}</li>
+        </ol>
+        <p className="mt-4 break-all rounded-2xl bg-black/30 px-3 py-2.5 font-mono text-sm text-emerald-100">
+          {remoteUrl}
         </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button
+            className="glass-strong rounded-full px-4 py-2.5 text-sm font-medium"
+            type="button"
+            onClick={() => void copy(remoteUrl, "url")}
+          >
+            {copied === "url" ? t("settings.copied") : t("settings.copyUrl")}
+          </button>
+          <button
+            className="glass rounded-full px-4 py-2.5 text-sm"
+            type="button"
+            onClick={() => void copy(activeClient.snippet, "snippet")}
+          >
+            {copied === "snippet" ? t("settings.copied") : t("settings.copySnippet")}
+          </button>
+        </div>
       </section>
 
       <section className="glass rounded-3xl p-4 sm:p-5">
-        <div className="mb-4 flex flex-wrap gap-2">
-          <button
-            type="button"
-            className={`rounded-full px-3 py-1.5 text-sm ${mode === "remote" ? "bg-white/20" : "bg-white/8 text-white/70"}`}
-            onClick={() => setMode("remote")}
-          >
-            {t("settings.modeRemote")}
-          </button>
-          <button
-            type="button"
-            className={`rounded-full px-3 py-1.5 text-sm ${mode === "npm" ? "bg-white/20" : "bg-white/8 text-white/70"}`}
-            onClick={() => setMode("npm")}
-          >
-            {t("settings.modeNpm")}
-          </button>
-        </div>
-
-        <h2 className="mb-2 font-medium">
-          {mode === "remote" ? t("settings.remoteTitle") : t("settings.npmTitle")}
-        </h2>
-        <p className="mb-4 text-sm text-white/65">
-          {mode === "remote" ? t("settings.remoteHint") : t("settings.npmHint", { origin })}
-        </p>
-
-        {mode === "remote" ? (
-          <p className="mb-4 break-all rounded-2xl bg-white/8 px-3 py-2 font-mono text-xs text-emerald-100/90">
-            {remoteUrl}
-          </p>
-        ) : (
-          <p className="mb-4 rounded-2xl bg-white/8 px-3 py-2 font-mono text-xs text-white/80">
-            {t("settings.npmLoginCmd", { origin })}
-          </p>
-        )}
-
+        <h2 className="mb-3 font-medium">{t("settings.pickClient")}</h2>
         <div className="mb-4 flex flex-wrap gap-2">
           {clients.map((client) => (
             <button
@@ -102,59 +93,78 @@ export function SettingsPage() {
             </button>
           ))}
         </div>
-
         <p className="mb-2 text-xs text-white/50">
           {t("settings.configPath")}: <span className="text-white/70">{activeClient.configPath}</span>
         </p>
         {activeClient.note ? <p className="mb-3 text-sm text-white/60">{activeClient.note}</p> : null}
-        {activeClient.cliCommand && mode === "remote" ? (
-          <p className="mb-3 break-all rounded-2xl bg-black/20 px-3 py-2 font-mono text-xs text-white/75">
-            {activeClient.cliCommand}
-          </p>
+        {activeClient.cliCommand ? (
+          <p className="mb-3 break-all rounded-2xl bg-black/20 px-3 py-2 font-mono text-xs">{activeClient.cliCommand}</p>
         ) : null}
-
-        <pre className="overflow-auto rounded-2xl bg-black/25 p-4 text-xs">{activeSnippet}</pre>
+        <pre className="overflow-auto rounded-2xl bg-black/25 p-4 text-xs">{activeClient.snippet}</pre>
         <div className="mt-3 flex flex-wrap gap-2">
           <button
             className="glass rounded-full px-4 py-2 text-sm"
             type="button"
-            onClick={() => void navigator.clipboard.writeText(activeSnippet)}
+            onClick={() => void copy(activeClient.snippet, "client")}
           >
-            {t("settings.copySnippet")}
+            {copied === "client" ? t("settings.copied") : t("settings.copySnippet")}
           </button>
-          {mode === "remote" ? (
-            <>
-              <button
-                className="glass rounded-full px-4 py-2 text-sm"
-                type="button"
-                onClick={() => void navigator.clipboard.writeText(remoteUrl)}
-              >
-                {t("settings.copyUrl")}
-              </button>
-              {activeClient.replitInstallUrl ? (
-                <a
-                  className="glass rounded-full px-4 py-2 text-sm"
-                  href={activeClient.replitInstallUrl}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                >
-                  {t("settings.openReplit")}
-                </a>
-              ) : null}
-            </>
+          {activeClient.replitInstallUrl ? (
+            <a
+              className="glass rounded-full px-4 py-2 text-sm"
+              href={activeClient.replitInstallUrl}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              {t("settings.openReplit")}
+            </a>
           ) : null}
         </div>
       </section>
 
       <section className="glass rounded-3xl p-4 sm:p-5">
+        <button
+          className="flex w-full items-center justify-between text-left font-medium"
+          type="button"
+          onClick={() => setShowStdio((v) => !v)}
+        >
+          {t("settings.stdioTitle")}
+          <span className="text-sm text-white/50">{showStdio ? "−" : "+"}</span>
+        </button>
+        {showStdio ? (
+          <div className="mt-4 space-y-3 border-t border-white/10 pt-4 text-sm text-white/65">
+            <p>{t("settings.stdioHint")}</p>
+            <p className="font-mono text-xs text-white/80">{stdio.loginCmd}</p>
+            <pre className="overflow-auto rounded-2xl bg-black/25 p-3 text-xs">{stdio.mcpRemote}</pre>
+            <button
+              className="glass rounded-full px-4 py-2 text-sm"
+              type="button"
+              onClick={() => void copy(stdio.mcpRemote, "stdio")}
+            >
+              {copied === "stdio" ? t("settings.copied") : t("settings.copySnippet")}
+            </button>
+          </div>
+        ) : null}
+      </section>
+
+      <section className="glass rounded-3xl p-4 sm:p-5">
         <h2 className="mb-3 font-medium">{t("settings.pullTitle")}</h2>
         <ol className="list-decimal space-y-2 ps-5 text-sm text-white/70">
-          <li>{mode === "remote" ? t("settings.remoteStep1") : t("settings.npmStep1")}</li>
-          <li>{mode === "remote" ? t("settings.remoteStep2") : t("settings.npmStep2")}</li>
+          <li>{t("settings.fastStep2")}</li>
           <li>
             <Trans i18nKey="settings.step2" components={{ strong: <strong /> }} />
           </li>
         </ol>
+        <p className="mt-3 text-sm text-white/55">
+          <Trans
+            i18nKey="settings.profileHint"
+            components={{
+              profile: (
+                <Link className="underline decoration-white/30 underline-offset-2 hover:text-white" to="/profile" />
+              ),
+            }}
+          />
+        </p>
       </section>
 
       <section className="glass rounded-3xl p-4 sm:p-5">
