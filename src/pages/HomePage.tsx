@@ -4,18 +4,21 @@ import { Trans, useTranslation } from "react-i18next";
 import { DonateCta } from "../components/DonateCta";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import { LegalLinks } from "../components/LegalLinks";
+import { PasswordInput } from "../components/PasswordInput";
+import { useToast } from "../components/Toast";
 import { useAuth } from "../hooks/useAuth";
 import { BRAND } from "../i18n/brand";
 
+type AuthMode = "in" | "up" | "reset";
+
 export function HomePage() {
   const { t } = useTranslation();
-  const { user, loading, signIn, signUp } = useAuth();
-  const [mode, setMode] = useState<"in" | "up">("in");
+  const { user, loading, signIn, signUp, requestPasswordReset } = useAuth();
+  const [mode, setMode] = useState<AuthMode>("in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [notice, setNotice] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const { showError, showSuccess } = useToast();
 
   const [searchParams] = useSearchParams();
   const nextPath = searchParams.get("next");
@@ -26,20 +29,24 @@ export function HomePage() {
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
-    setError(null);
-    setNotice(null);
     setBusy(true);
     try {
+      if (mode === "reset") {
+        await requestPasswordReset(email.trim());
+        showSuccess(t("auth.resetSent"), 8000);
+        setMode("in");
+        return;
+      }
       if (mode === "in") {
         await signIn(email.trim(), password);
       } else {
         const result = await signUp(email.trim(), password);
         if (result.needsConfirm) {
-          setNotice(t("auth.confirmEmail"));
+          showSuccess(t("auth.confirmEmail"), 7000);
         }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("errors.authFailed"));
+      showError(err, mode === "reset" ? "errors.couldNotResetPassword" : "errors.authFailed");
     } finally {
       setBusy(false);
     }
@@ -63,69 +70,112 @@ export function HomePage() {
         </section>
 
         <form className="glass rounded-[32px] p-6" onSubmit={onSubmit}>
-          <div className="mb-5 flex rounded-full bg-white/10 p-1 text-sm">
-            <button
-              type="button"
-              className={`flex-1 rounded-full py-2 ${mode === "in" ? "bg-white/18" : "text-white/60"}`}
-              onClick={() => setMode("in")}
-            >
-              {t("auth.signIn")}
-            </button>
-            <button
-              type="button"
-              className={`flex-1 rounded-full py-2 ${mode === "up" ? "bg-white/18" : "text-white/60"}`}
-              onClick={() => setMode("up")}
-            >
-              {t("auth.createAccount")}
-            </button>
-          </div>
-          <label className="mb-3 block text-sm">
-            {t("auth.email")}
-            <input
-              className="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 outline-none"
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </label>
-          <label className="mb-4 block text-sm">
-            {t("auth.password")}
-            <input
-              className="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 outline-none"
-              type="password"
-              autoComplete={mode === "in" ? "current-password" : "new-password"}
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </label>
-          {error ? <p className="mb-3 text-sm text-rose-200">{error}</p> : null}
-          {notice ? <p className="mb-3 text-sm text-emerald-200">{notice}</p> : null}
-          <button
-            className="glass-strong w-full rounded-full py-3 text-sm font-medium disabled:opacity-60"
-            disabled={busy || loading}
-            type="submit"
-          >
-            {busy ? t("common.working") : mode === "in" ? t("auth.enterLibrary") : t("auth.createAiniconva")}
-          </button>
-          {mode === "up" ? (
-            <p className="mt-3 text-center text-xs leading-relaxed text-white/50">
-              <Trans
-                i18nKey="auth.signupLegal"
-                components={{
-                  privacy: <Link className="text-white/75 underline-offset-2 hover:underline" to="/privacy" />,
-                }}
-              />
-            </p>
+          {mode === "reset" ? (
+            <>
+              <h2 className="text-lg font-medium">{t("auth.forgotTitle")}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-white/65">{t("auth.forgotBody")}</p>
+              <label className="mb-4 mt-4 block text-sm">
+                {t("auth.email")}
+                <input
+                  className="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 outline-none"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </label>
+              <button
+                className="glass-strong w-full rounded-full py-3 text-sm font-medium disabled:opacity-60"
+                disabled={busy || loading}
+                type="submit"
+              >
+                {busy ? t("common.working") : t("auth.sendResetLink")}
+              </button>
+              <button
+                type="button"
+                className="mt-3 w-full text-center text-sm text-white/55 hover:text-white/80"
+                onClick={() => setMode("in")}
+              >
+                {t("auth.backToSignIn")}
+              </button>
+            </>
           ) : (
-            <p className="mt-3 text-center text-xs text-white/45">
-              <Link className="underline-offset-2 hover:text-white/75 hover:underline" to="/privacy">
-                {t("nav.privacyPolicy")}
-              </Link>
-            </p>
+            <>
+              <div className="mb-5 flex rounded-full bg-white/10 p-1 text-sm">
+                <button
+                  type="button"
+                  className={`flex-1 rounded-full py-2 ${mode === "in" ? "bg-white/18" : "text-white/60"}`}
+                  onClick={() => setMode("in")}
+                >
+                  {t("auth.signIn")}
+                </button>
+                <button
+                  type="button"
+                  className={`flex-1 rounded-full py-2 ${mode === "up" ? "bg-white/18" : "text-white/60"}`}
+                  onClick={() => setMode("up")}
+                >
+                  {t("auth.createAccount")}
+                </button>
+              </div>
+              <label className="mb-3 block text-sm">
+                {t("auth.email")}
+                <input
+                  className="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 outline-none"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </label>
+              <label className="mb-1 block text-sm">
+                {t("auth.password")}
+                <PasswordInput
+                  value={password}
+                  onChange={setPassword}
+                  autoComplete={mode === "in" ? "current-password" : "new-password"}
+                  minLength={8}
+                  required
+                />
+              </label>
+              {mode === "in" ? (
+                <div className="mb-4 text-end">
+                  <button
+                    type="button"
+                    className="text-xs text-white/55 underline-offset-2 hover:text-white/80 hover:underline"
+                    onClick={() => setMode("reset")}
+                  >
+                    {t("auth.forgotPassword")}
+                  </button>
+                </div>
+              ) : (
+                <div className="mb-4" />
+              )}
+              <button
+                className="glass-strong w-full rounded-full py-3 text-sm font-medium disabled:opacity-60"
+                disabled={busy || loading}
+                type="submit"
+              >
+                {busy ? t("common.working") : mode === "in" ? t("auth.enterLibrary") : t("auth.createAiniconva")}
+              </button>
+              {mode === "up" ? (
+                <p className="mt-3 text-center text-xs leading-relaxed text-white/50">
+                  <Trans
+                    i18nKey="auth.signupLegal"
+                    components={{
+                      privacy: <Link className="text-white/75 underline-offset-2 hover:underline" to="/privacy" />,
+                    }}
+                  />
+                </p>
+              ) : (
+                <p className="mt-3 text-center text-xs text-white/45">
+                  <Link className="underline-offset-2 hover:text-white/75 hover:underline" to="/privacy">
+                    {t("nav.privacyPolicy")}
+                  </Link>
+                </p>
+              )}
+            </>
           )}
         </form>
       </div>

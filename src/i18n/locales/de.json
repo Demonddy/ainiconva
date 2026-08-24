@@ -15,7 +15,8 @@
     "signOut": "Abmelden",
     "privacy": "Datenschutz",
     "privacyPolicy": "Datenschutzerklärung",
-    "source": "Quellcode"
+    "source": "Quellcode",
+    "admin": "Admin"
   },
   "language": {
     "label": "Sprache",
@@ -34,6 +35,11 @@
     "done": "Fertig",
     "select": "Auswählen…",
     "closeSearch": "Suche schließen"
+  },
+  "toast": {
+    "errorTitle": "Etwas ist schiefgelaufen",
+    "successTitle": "Erledigt",
+    "dismiss": "Schließen"
   },
   "session": {
     "untitled": "Unbenannte Sitzung",
@@ -73,6 +79,9 @@
     "chooseModel": "Wähle einen Modellnamen",
     "customHttps": "Die URL des eigenen Anbieters muss öffentliches HTTPS sein",
     "invalidAiResponse": "Ungültige Antwort der KI",
+    "networkOffline": "Der Server ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.",
+    "serverUnavailable": "Der Server hat eine unerwartete Antwort gesendet. Versuche es gleich noch einmal.",
+    "invalidCredentials": "E-Mail oder Passwort ist falsch.",
     "fileEmpty": "Datei ist leer",
     "couldNotParseFile": "Datei konnte nicht gelesen werden. Verwende .ainiconva.html oder .ainiconva.json",
     "unrecognizedFormat": "Unbekanntes Gesprächsformat"
@@ -107,6 +116,11 @@
     "addToContext": "Zum KI-Kontext hinzufügen",
     "copiedContext": "Kopiert. Füge den Block in Cursor, Claude oder ChatGPT ein, um diese Sitzung als Kontext hinzuzufügen.",
     "empty": "Noch keine Sitzungen. Lade eine neue hoch oder importiere eine Chat-Datei.",
+    "emptyTitle": "Noch keine Sitzungen",
+    "emptyHint": "Lade ein neues Gespräch in die Cloud hoch oder importiere eine Chat-Datei, um loszulegen.",
+    "noResultsTitle": "Keine passenden Sitzungen",
+    "noResultsHint": "Probiere einen anderen Suchbegriff oder lösche den Filter, um alle Sitzungen zu sehen.",
+    "clearSearch": "Suche löschen",
     "messageCount": "{{count}} Nachrichten",
     "updated": "Aktualisiert {{when}}"
   },
@@ -149,6 +163,7 @@
     "apiKey": "API key (nur in diesem Browser gespeichert)",
     "baseUrl": "Basis-URL",
     "hint": "Dein API key bleibt in diesem Browser und wird nur gesendet, um die nächste Antwort zu erzeugen.",
+    "save": "Speichern",
     "placeholder": "Nachricht…",
     "send": "Senden",
     "providers": {

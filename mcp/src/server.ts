@@ -14,7 +14,7 @@ export async function runLocalMcpServer() {
 
   const server = new McpServer({
     name: "ainiconva",
-    version: "0.4.0",
+    version: "0.5.0",
   });
 
   registerAiniconvaTools(server, createApiClient(apiUrl, token));

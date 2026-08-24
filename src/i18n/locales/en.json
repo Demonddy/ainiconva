@@ -15,7 +15,8 @@
     "signOut": "Sign out",
     "privacy": "Privacy",
     "privacyPolicy": "Privacy Policy",
-    "source": "Source"
+    "source": "Source",
+    "admin": "Admin"
   },
   "language": {
     "label": "Language",
@@ -34,6 +35,11 @@
     "done": "Done",
     "select": "Select…",
     "closeSearch": "Close search"
+  },
+  "toast": {
+    "errorTitle": "Something went wrong",
+    "successTitle": "Success",
+    "dismiss": "Dismiss"
   },
   "session": {
     "untitled": "Untitled session",
@@ -67,15 +73,154 @@
     "couldNotSaveProfile": "Could not save profile",
     "passwordsMismatch": "Passwords do not match",
     "couldNotUpdatePassword": "Could not update password",
+    "couldNotResetPassword": "Could not send reset email. Check the address and try again.",
     "tooManyMessages": "Too many messages (max 1000)",
     "tokenNotReturned": "Token was not returned",
     "addApiKey": "Add your model API key to continue",
     "chooseModel": "Choose a model name",
     "customHttps": "Custom provider URL must be public HTTPS",
     "invalidAiResponse": "Invalid response from AI",
+    "networkOffline": "Can't reach the server. Check your internet connection and try again.",
+    "serverUnavailable": "The server returned an unexpected response. Try again in a moment.",
+    "invalidCredentials": "Email or password is incorrect.",
     "fileEmpty": "File is empty",
     "couldNotParseFile": "Could not parse file. Use .ainiconva.html or .ainiconva.json",
     "unrecognizedFormat": "Unrecognized conversation format"
+  },
+  "admin": {
+    "brand": "Operations",
+    "exit": "Back to library",
+    "empty": "Nothing here yet.",
+    "prev": "Previous",
+    "next": "Next",
+    "pager": "{{start}}–{{end}} of {{total}}",
+    "privacyNote": "This console shows account and session metadata only. Encrypted message bodies are never loaded here.",
+    "col": {
+      "status": "Status"
+    },
+    "status": {
+      "active": "active",
+      "kept": "kept",
+      "archived": "archived",
+      "blocked": "blocked",
+      "operator": "operator",
+      "revoked": "revoked"
+    },
+    "nav": {
+      "overview": "Overview",
+      "users": "Accounts",
+      "sessions": "Sessions",
+      "tokens": "MCP tokens",
+      "health": "Health",
+      "audit": "Audit",
+      "operators": "Operators"
+    },
+    "bootstrap": {
+      "title": "Claim operator access",
+      "body": "No operators are configured yet. Because this is the first Ainiconva account, you can open the operations console. Later operators are granted from this dashboard.",
+      "claim": "Become the first operator"
+    },
+    "overview": {
+      "title": "Platform overview",
+      "subtitle": "Live counts for accounts, encrypted sessions, MCP access, and share links.",
+      "accounts": "Accounts",
+      "sessions": "Sessions",
+      "messages": "Messages",
+      "tokens": "Active tokens",
+      "shared": "Share links",
+      "kept": "Kept sessions",
+      "blocked": "Blocked accounts",
+      "encryption": "Encryption",
+      "encryptionOn": "On",
+      "encryptionOff": "Missing",
+      "userKeys": "{{count}} account keys",
+      "new7d": "+{{count}} in 7 days",
+      "tokensUsed": "{{count}} used in 7 days",
+      "statusMix": "Session status",
+      "platforms": "Source platforms"
+    },
+    "users": {
+      "title": "Accounts",
+      "subtitle": "Find people who need support, revoke access after a leaked token, or block abuse. You cannot read their chats from here.",
+      "search": "Search email, name, or organization",
+      "reason": "Block reason (optional)",
+      "account": "Account",
+      "activity": "Activity",
+      "usage": "Usage",
+      "joined": "Joined {{date}}",
+      "lastSeen": "Last sign-in {{date}}",
+      "counts": "{{sessions}} sessions · {{messages}} messages · {{tokens}} tokens",
+      "unconfirmed": "unconfirmed",
+      "block": "Block",
+      "unblock": "Unblock",
+      "blocked": "Account blocked. Tokens and share links were revoked.",
+      "unblocked": "Account unblocked."
+    },
+    "sessions": {
+      "title": "Sessions",
+      "subtitle": "Metadata for support and abuse handling. Titles are visible; conversation content is not.",
+      "search": "Search title, slug, platform, or owner email",
+      "session": "Session",
+      "owner": "Owner",
+      "meta": "Source",
+      "shared": "shared",
+      "messages": "{{count}} messages",
+      "revokeShare": "Revoke share",
+      "archive": "Archive",
+      "restore": "Restore",
+      "shareRevoked": "Share link revoked.",
+      "archived": "Session archived.",
+      "restored": "Session restored."
+    },
+    "tokens": {
+      "title": "MCP tokens",
+      "subtitle": "Prefixes and last-used times only. Full secrets are never stored in a recoverable form.",
+      "search": "Search name, prefix, or owner email",
+      "token": "Token",
+      "owner": "Owner",
+      "used": "Activity",
+      "lastUsed": "Last used {{date}}",
+      "created": "Created {{date}}",
+      "revoke": "Revoke",
+      "revoked": "Token revoked."
+    },
+    "health": {
+      "title": "Health and abuse",
+      "subtitle": "Encryption coverage and recent MCP or share-link rate-limit buckets.",
+      "masterKey": "Master key",
+      "userKeys": "Wrapped account keys",
+      "coverage": "{{percent}}% of accounts",
+      "hotBuckets": "Active buckets",
+      "bucket": "Bucket",
+      "hits": "Hits",
+      "window": "Window start",
+      "hot": "busy",
+      "ok": "ok"
+    },
+    "audit": {
+      "title": "Operator audit",
+      "subtitle": "Every privileged action is recorded here.",
+      "when": "When",
+      "actor": "Operator",
+      "action": "Action",
+      "target": "Target"
+    },
+    "operators": {
+      "title": "Operators",
+      "subtitle": "People who can open this console. Stored in a private table — not a profile field users can edit.",
+      "email": "Grant by account email",
+      "grant": "Grant access",
+      "operator": "Operator",
+      "since": "Since",
+      "revoke": "Remove",
+      "granted": "Operator granted.",
+      "revoked": "Operator removed."
+    },
+    "errors": {
+      "load": "Could not load admin data",
+      "action": "Could not complete that action",
+      "bootstrap": "Could not claim operator access"
+    }
   },
   "env": {
     "title": "App env was not baked into this build",
@@ -95,6 +240,22 @@
     "enterLibrary": "Enter library",
     "createAiniconva": "Create {{brand}} account",
     "confirmEmail": "Check your email to confirm the account, then sign in.",
+    "forgotPassword": "Forgot password?",
+    "forgotTitle": "Reset your password",
+    "forgotBody": "Enter the email for your account. We will send a secure link to choose a new password.",
+    "sendResetLink": "Send reset link",
+    "resetSent": "If that email is registered, a reset link is on its way. Check your inbox.",
+    "backToSignIn": "Back to sign in",
+    "requestReset": "Request a new link",
+    "resetTitle": "Choose a new password",
+    "resetBody": "Pick a strong password with at least 8 characters.",
+    "resetInvalid": "This reset link is missing or expired. Request a fresh one from the sign-in page.",
+    "resetDone": "Password updated. You are signed in.",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm password",
+    "saveNewPassword": "Save new password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "signupLegal": "By creating an account you acknowledge {{brand}}'s <privacy>Privacy Policy</privacy>. We store your sessions so you can push, pull, and export them — not to train a model on them."
   },
   "library": {
@@ -107,6 +268,11 @@
     "addToContext": "Add to AI context",
     "copiedContext": "Copied. Paste into Cursor, Claude, or ChatGPT to add this session as context.",
     "empty": "No sessions yet. Push a new one or import a chat file.",
+    "emptyTitle": "No sessions yet",
+    "emptyHint": "Push a new conversation to the cloud, or import a chat file to get started.",
+    "noResultsTitle": "No matching sessions",
+    "noResultsHint": "Try a different search term, or clear the filter to see all sessions.",
+    "clearSearch": "Clear search",
     "messageCount": "{{count}} messages",
     "updated": "Updated {{when}}"
   },
@@ -149,6 +315,7 @@
     "apiKey": "API key (stored only in this browser)",
     "baseUrl": "Base URL",
     "hint": "Your API key stays in this browser and is sent only to generate the next reply.",
+    "save": "Save",
     "placeholder": "Message…",
     "send": "Send",
     "providers": {
@@ -204,10 +371,18 @@
     "modeRemote": "Remote URL + login",
     "modeNpm": "NPM package + login",
     "npmTitle": "NPM package (stdio)",
-    "npmHint": "Run once: npx @ainiconva/mcp login --app-url {{origin}}. Then add the snippet — no repo clone.",
-    "npmLoginCmd": "npx @ainiconva/mcp login --app-url {{origin}}",
+    "npmHint": "Stdio MCP clients can run: npx ainiconva login --mcp --app-url {{origin}}. Everyday terminal use is login / list / whoami without --mcp.",
+    "npmLoginCmd": "npx ainiconva login --app-url {{origin}}",
     "npmStep1": "Run the login command above in a terminal on this computer.",
     "npmStep2": "Copy the NPM snippet into your client’s MCP settings and restart MCP.",
+    "cliTitle": "Terminal — your cloud account",
+    "cliIntro": "Signed-in users can list, pull, and create sessions from any terminal. Same Ainiconva account as the web app.",
+    "cliLogin": "npx ainiconva login --app-url {{origin}}",
+    "cliList": "npx ainiconva list",
+    "cliPull": "npx ainiconva pull \"Session title\"",
+    "cliPush": "npx ainiconva push \"Session title\"",
+    "cliStep1": "Run the login command in a terminal. Your browser opens; sign in to {{brand}}.",
+    "cliStep2": "Then run list, pull, push, get, search, create, or keep. Push saves this Cursor chat (or a JSON file) without using client AI tokens.",
     "openReplit": "Open in Replit",
     "configPath": "Config file",
     "copyUrl": "Copy MCP URL",
@@ -222,6 +397,15 @@
     "snippetTitle": "Cursor MCP snippet",
     "snippetHint": "From the {{brand}} repo root, paste this into Cursor MCP settings. Point args at this repository’s mcp/src/index.ts.",
     "copySnippet": "Copy snippet"
+  },
+  "cliConnect": {
+    "title": "Connecting the Ainiconva CLI",
+    "signInHint": "Sign in to your Ainiconva account so this terminal can use your cloud sessions.",
+    "working": "Returning to the local CLI…",
+    "done": "Signed in. You can close this tab and return to the terminal.",
+    "failed": "Could not reach the local CLI. Keep the login command running, then try again.",
+    "missingState": "This link is missing CLI login state. Run npx ainiconva login again.",
+    "backToConnect": "Back to Connect settings"
   },
   "mcpConnect": {
     "title": "Connecting your AI client",

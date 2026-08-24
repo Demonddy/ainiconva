@@ -15,7 +15,8 @@
     "signOut": "साइन आउट",
     "privacy": "गोपनीयता",
     "privacyPolicy": "गोपनीयता नीति",
-    "source": "स्रोत"
+    "source": "स्रोत",
+    "admin": "एडमिन"
   },
   "language": {
     "label": "भाषा",
@@ -34,6 +35,11 @@
     "done": "हो गया",
     "select": "चुनें…",
     "closeSearch": "खोज बंद करें"
+  },
+  "toast": {
+    "errorTitle": "कुछ गलत हो गया",
+    "successTitle": "पूर्ण",
+    "dismiss": "बंद करें"
   },
   "session": {
     "untitled": "बिना शीर्षक का सत्र",
@@ -73,6 +79,9 @@
     "chooseModel": "मॉडल का नाम चुनें",
     "customHttps": "कस्टम प्रदाता URL सार्वजनिक HTTPS होना चाहिए",
     "invalidAiResponse": "AI से अमान्य प्रतिक्रिया",
+    "networkOffline": "सर्वर तक नहीं पहुँचा जा सका। अपना इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।",
+    "serverUnavailable": "सर्वर ने अप्रत्याशित प्रतिक्रिया दी। थोड़ी देर बाद फिर कोशिश करें।",
+    "invalidCredentials": "ईमेल या पासवर्ड गलत है।",
     "fileEmpty": "फ़ाइल खाली है",
     "couldNotParseFile": "फ़ाइल पढ़ी नहीं जा सकी। .ainiconva.html या .ainiconva.json इस्तेमाल करें",
     "unrecognizedFormat": "अज्ञात बातचीत प्रारूप"
@@ -107,6 +116,11 @@
     "addToContext": "AI संदर्भ में जोड़ें",
     "copiedContext": "कॉपी हो गया। इस सत्र को संदर्भ के रूप में जोड़ने के लिए Cursor, Claude या ChatGPT में पेस्ट करें।",
     "empty": "अभी कोई सत्र नहीं। नया पुश करें या चैट फ़ाइल आयात करें।",
+    "emptyTitle": "अभी कोई सत्र नहीं",
+    "emptyHint": "शुरू करने के लिए नई बातचीत क्लाउड में पुश करें या चैट फ़ाइल आयात करें।",
+    "noResultsTitle": "कोई मेल खाता सत्र नहीं",
+    "noResultsHint": "कोई दूसरा खोज शब्द आज़माएँ, या सभी सत्र देखने के लिए फ़िल्टर हटाएँ।",
+    "clearSearch": "खोज साफ़ करें",
     "messageCount": "{{count}} संदेश",
     "updated": "{{when}} अपडेट हुआ"
   },
@@ -149,6 +163,7 @@
     "apiKey": "API कुंजी (केवल इस ब्राउज़र में संग्रहीत)",
     "baseUrl": "बेस URL",
     "hint": "आपकी API कुंजी इसी ब्राउज़र में रहती है और केवल अगला जवाब बनाने के लिए भेजी जाती है।",
+    "save": "सहेजें",
     "placeholder": "संदेश…",
     "send": "भेजें",
     "providers": {

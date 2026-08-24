@@ -15,7 +15,8 @@
     "signOut": "Cerrar sesión",
     "privacy": "Privacidad",
     "privacyPolicy": "Política de privacidad",
-    "source": "Código"
+    "source": "Código",
+    "admin": "Admin"
   },
   "language": {
     "label": "Idioma",
@@ -34,6 +35,11 @@
     "done": "Listo",
     "select": "Seleccionar…",
     "closeSearch": "Cerrar búsqueda"
+  },
+  "toast": {
+    "errorTitle": "Algo salió mal",
+    "successTitle": "Listo",
+    "dismiss": "Cerrar"
   },
   "session": {
     "untitled": "Sesión sin título",
@@ -73,6 +79,9 @@
     "chooseModel": "Elige un nombre de modelo",
     "customHttps": "La URL del proveedor personalizado debe ser HTTPS pública",
     "invalidAiResponse": "Respuesta de la IA no válida",
+    "networkOffline": "No se puede contactar con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
+    "serverUnavailable": "El servidor devolvió una respuesta inesperada. Inténtalo de nuevo en un momento.",
+    "invalidCredentials": "El correo o la contraseña no son correctos.",
     "fileEmpty": "El archivo está vacío",
     "couldNotParseFile": "No se pudo analizar el archivo. Usa .ainiconva.html o .ainiconva.json",
     "unrecognizedFormat": "Formato de conversación no reconocido"
@@ -107,6 +116,11 @@
     "addToContext": "Añadir al contexto de la IA",
     "copiedContext": "Copiado. Pégalo en Cursor, Claude o ChatGPT para añadir esta sesión como contexto.",
     "empty": "Aún no hay sesiones. Sube una nueva o importa un archivo de chat.",
+    "emptyTitle": "Aún no hay sesiones",
+    "emptyHint": "Sube una conversación nueva a la nube o importa un archivo de chat para empezar.",
+    "noResultsTitle": "No hay sesiones coincidentes",
+    "noResultsHint": "Prueba otro término de búsqueda o borra el filtro para ver todas las sesiones.",
+    "clearSearch": "Borrar búsqueda",
     "messageCount": "{{count}} mensajes",
     "updated": "Actualizado {{when}}"
   },
@@ -149,6 +163,7 @@
     "apiKey": "API key (solo se guarda en este navegador)",
     "baseUrl": "URL base",
     "hint": "Tu API key permanece en este navegador y solo se envía para generar la siguiente respuesta.",
+    "save": "Guardar",
     "placeholder": "Mensaje…",
     "send": "Enviar",
     "providers": {

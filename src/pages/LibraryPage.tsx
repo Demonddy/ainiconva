@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { MessageSquarePlus, Plus, Search, Star, Upload, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { CopySessionUrl } from "../components/CopySessionUrl";
+import { useToast } from "../components/Toast";
 import { useCompactOnScroll } from "../hooks/useCompactOnScroll";
 import { parseSessionInput } from "../lib/format";
 import { createSession, getSessionContext, importSessionFile, listSessions } from "../lib/sessions";
@@ -23,10 +24,9 @@ export function LibraryPage() {
   const [sessions, setSessions] = useState<SessionListRow[]>([]);
   const [query, setQuery] = useState("");
   const [title, setTitle] = useState("");
-  const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
   const [openTool, setOpenTool] = useState<"search" | "new" | null>(null);
+  const { showError, showSuccess } = useToast();
 
   async function refresh() {
     const rows = await listSessions();
@@ -35,9 +35,9 @@ export function LibraryPage() {
 
   useEffect(() => {
     refresh().catch((err: unknown) => {
-      setError(err instanceof Error ? err.message : t("errors.couldNotLoadSessions"));
+      showError(err, "errors.couldNotLoadSessions");
     });
-  }, [t]);
+  }, [showError, t]);
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 767px)");
@@ -70,12 +70,11 @@ export function LibraryPage() {
       return;
     }
     setBusy(true);
-    setError(null);
     try {
       const session = await createSession({ title: title.trim() });
       navigate(`/chat/${session.id}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("errors.couldNotCreateSession"));
+      showError(err, "errors.couldNotCreateSession");
     } finally {
       setBusy(false);
     }
@@ -83,14 +82,13 @@ export function LibraryPage() {
 
   async function onImport(file: File) {
     setBusy(true);
-    setError(null);
     try {
       const raw = await file.text();
       const parsed = parseSessionInput(raw, file.name.replace(/\.[^.]+$/, ""));
       const session = await importSessionFile(parsed);
       navigate(`/chat/${session.id}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("errors.importFailed"));
+      showError(err, "errors.importFailed");
     } finally {
       setBusy(false);
     }
@@ -226,64 +224,103 @@ export function LibraryPage() {
         />
       </div>
 
-      {error ? <p className="mb-3 text-sm text-rose-200">{error}</p> : null}
-      {notice ? <p className="mb-3 text-sm text-emerald-200">{notice}</p> : null}
-
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4">
-        <div className="grid gap-3 sm:grid-cols-2">
-          {filtered.map((session) => (
-            <div
-              key={session.id ?? session.slug}
-              className="glass rounded-3xl p-3.5 transition hover:-translate-y-0.5 hover:bg-white/10 sm:p-4"
-            >
-              <Link to={`/chat/${session.id}`} className="block">
-                <div className="mb-2 flex items-start justify-between gap-3">
-                  <h2 className="line-clamp-2 text-lg font-medium leading-snug">
-                    {displaySessionTitle(session.title, t)}
-                  </h2>
-                  {session.kept ? <Star className="h-4 w-4 shrink-0 fill-amber-200 text-amber-200" /> : null}
-                </div>
-                <p className="text-sm text-white/65">
-                  {session.source_platform}
-                  {session.source_model ? ` · ${session.source_model}` : ""} ·{" "}
-                  {t("library.messageCount", { count: session.message_count ?? 0 })}
-                </p>
-                <p className="mt-2 text-xs text-white/45">
-                  {t("library.updated", {
-                    when: session.updated_at
-                      ? new Date(session.updated_at).toLocaleString(i18n.language)
-                      : "—",
-                  })}
-                </p>
-              </Link>
-              {session.id ? (
-                <div className="mt-2 flex items-center gap-1">
-                  <CopySessionUrl id={session.id} hint={false} variant="icon" showOpenChat={false} />
+        {filtered.length ? (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {filtered.map((session) => (
+              <div
+                key={session.id ?? session.slug}
+                className="glass rounded-3xl p-3.5 transition hover:-translate-y-0.5 hover:bg-white/10 sm:p-4"
+              >
+                <Link to={`/chat/${session.id}`} className="block">
+                  <div className="mb-2 flex items-start justify-between gap-3">
+                    <h2 className="line-clamp-2 text-lg font-medium leading-snug">
+                      {displaySessionTitle(session.title, t)}
+                    </h2>
+                    {session.kept ? <Star className="h-4 w-4 shrink-0 fill-amber-200 text-amber-200" /> : null}
+                  </div>
+                  <p className="text-sm text-white/65">
+                    {session.source_platform}
+                    {session.source_model ? ` · ${session.source_model}` : ""} ·{" "}
+                    {t("library.messageCount", { count: session.message_count ?? 0 })}
+                  </p>
+                  <p className="mt-2 text-xs text-white/45">
+                    {t("library.updated", {
+                      when: session.updated_at
+                        ? new Date(session.updated_at).toLocaleString(i18n.language)
+                        : "—",
+                    })}
+                  </p>
+                </Link>
+                {session.id ? (
+                  <div className="mt-2 flex items-center gap-1">
+                    <CopySessionUrl id={session.id} hint={false} variant="icon" showOpenChat={false} />
+                    <button
+                      className="grid h-11 w-11 place-items-center rounded-2xl bg-white/10 hover:bg-white/16 md:h-9 md:w-9"
+                      type="button"
+                      title={t("library.addToContext")}
+                      onClick={async () => {
+                        try {
+                          const context = await getSessionContext(session.id!);
+                          await navigator.clipboard.writeText(context);
+                          showSuccess(t("library.copiedContext"));
+                        } catch (err) {
+                          showError(err, "errors.couldNotCopyContext");
+                        }
+                      }}
+                    >
+                      <MessageSquarePlus className="h-4 w-4" />
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="flex min-h-full flex-col items-center justify-center px-2 py-8 sm:px-4">
+            <div className="glass w-full max-w-md rounded-3xl px-6 py-10 text-center sm:py-12">
+              <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-sky-400/15 ring-1 ring-sky-200/20">
+                <MessageSquarePlus className="h-7 w-7 text-sky-100" />
+              </div>
+              <h2 className="text-lg font-medium text-white">
+                {sessions.length ? t("library.noResultsTitle") : t("library.emptyTitle")}
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-white/60">
+                {sessions.length ? t("library.noResultsHint") : t("library.emptyHint")}
+              </p>
+              <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
+                {sessions.length ? (
                   <button
-                    className="grid h-11 w-11 place-items-center rounded-2xl bg-white/10 hover:bg-white/16 md:h-9 md:w-9"
+                    className="glass rounded-full px-5 py-3 text-sm"
                     type="button"
-                    title={t("library.addToContext")}
-                    onClick={async () => {
-                      try {
-                        const context = await getSessionContext(session.id!);
-                        await navigator.clipboard.writeText(context);
-                        setNotice(t("library.copiedContext"));
-                      } catch (err) {
-                        setError(err instanceof Error ? err.message : t("errors.couldNotCopyContext"));
-                      }
-                    }}
+                    onClick={() => setQuery("")}
                   >
-                    <MessageSquarePlus className="h-4 w-4" />
+                    {t("library.clearSearch")}
                   </button>
-                </div>
-              ) : null}
+                ) : (
+                  <>
+                    <button
+                      className="glass-strong flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-medium"
+                      type="button"
+                      onClick={() => setOpenTool("new")}
+                    >
+                      <Plus className="h-4 w-4" />
+                      {t("library.pushNew")}
+                    </button>
+                    <button
+                      className="glass flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm"
+                      type="button"
+                      onClick={() => fileRef.current?.click()}
+                    >
+                      <Upload className="h-4 w-4" />
+                      {t("library.import")}
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
-          ))}
-        </div>
-
-        {!filtered.length ? (
-          <div className="glass rounded-3xl px-6 py-16 text-center text-white/65">{t("library.empty")}</div>
-        ) : null}
+          </div>
+        )}
       </div>
     </div>
   );

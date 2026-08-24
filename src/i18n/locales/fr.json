@@ -15,7 +15,8 @@
     "signOut": "Se déconnecter",
     "privacy": "Confidentialité",
     "privacyPolicy": "Politique de confidentialité",
-    "source": "Code source"
+    "source": "Code source",
+    "admin": "Admin"
   },
   "language": {
     "label": "Langue",
@@ -34,6 +35,11 @@
     "done": "Terminé",
     "select": "Sélectionner…",
     "closeSearch": "Fermer la recherche"
+  },
+  "toast": {
+    "errorTitle": "Une erreur s’est produite",
+    "successTitle": "Succès",
+    "dismiss": "Fermer"
   },
   "session": {
     "untitled": "Session sans titre",
@@ -73,6 +79,9 @@
     "chooseModel": "Choisissez un nom de modèle",
     "customHttps": "L’URL du fournisseur personnalisé doit être en HTTPS public",
     "invalidAiResponse": "Réponse de l’IA non valide",
+    "networkOffline": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
+    "serverUnavailable": "Le serveur a renvoyé une réponse inattendue. Réessayez dans un instant.",
+    "invalidCredentials": "E-mail ou mot de passe incorrect.",
     "fileEmpty": "Le fichier est vide",
     "couldNotParseFile": "Impossible d’analyser le fichier. Utilisez .ainiconva.html ou .ainiconva.json",
     "unrecognizedFormat": "Format de conversation non reconnu"
@@ -107,6 +116,11 @@
     "addToContext": "Ajouter au contexte de l’IA",
     "copiedContext": "Copié. Collez dans Cursor, Claude ou ChatGPT pour ajouter cette session comme contexte.",
     "empty": "Pas encore de sessions. Envoyez-en une nouvelle ou importez un fichier de chat.",
+    "emptyTitle": "Pas encore de sessions",
+    "emptyHint": "Envoyez une nouvelle conversation dans le cloud ou importez un fichier de chat pour commencer.",
+    "noResultsTitle": "Aucune session correspondante",
+    "noResultsHint": "Essayez un autre terme de recherche ou effacez le filtre pour voir toutes les sessions.",
+    "clearSearch": "Effacer la recherche",
     "messageCount": "{{count}} messages",
     "updated": "Mis à jour {{when}}"
   },
@@ -149,6 +163,7 @@
     "apiKey": "API key (stockée uniquement dans ce navigateur)",
     "baseUrl": "URL de base",
     "hint": "Votre API key reste dans ce navigateur et n’est envoyée que pour générer la réponse suivante.",
+    "save": "Enregistrer",
     "placeholder": "Message…",
     "send": "Envoyer",
     "providers": {

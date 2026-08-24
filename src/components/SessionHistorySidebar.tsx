@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { GitMerge, Library, Plus, Search, Settings, Star, UserRound, X } from "lucide-react";
+import { GitMerge, Library, Plus, Search, Settings, Shield, Star, UserRound, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useIsOperator } from "../hooks/useIsOperator";
 import { useCompactOnScroll } from "../hooks/useCompactOnScroll";
 import { createSession, listSessions } from "../lib/sessions";
 import type { SessionListRow } from "../lib/database.types";
@@ -9,6 +10,7 @@ import { displaySessionTitle } from "../i18n/displayTitle";
 
 export function SessionHistorySidebar() {
   const { t } = useTranslation();
+  const isOperator = useIsOperator();
   const location = useLocation();
   const navigate = useNavigate();
   const listRef = useRef<HTMLDivElement>(null);
@@ -24,6 +26,7 @@ export function SessionHistorySidebar() {
     { to: "/merge", label: t("nav.merge"), icon: GitMerge },
     { to: "/profile", label: t("nav.profile"), icon: UserRound },
     { to: "/settings", label: t("nav.settings"), icon: Settings },
+    ...(isOperator ? [{ to: "/admin", label: t("nav.admin"), icon: Shield }] : []),
   ];
 
   const activeMatch = location.pathname.match(/^\/(chat|session)\/([^/]+)/);

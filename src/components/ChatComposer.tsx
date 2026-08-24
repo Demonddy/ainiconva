@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, ChevronUp, Send } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
+  isSafeAiBaseUrl,
   loadAiPreferences,
   saveAiPreferences,
   type AiPreferences,
@@ -15,7 +16,13 @@ type Props = {
 
 const providerIds: AiProvider[] = ["openai", "openrouter", "xai", "custom"];
 
-function ProviderMenu({
+function isDraftValid(prefs: AiPreferences) {
+  if (!prefs.model.trim() || !prefs.apiKey.trim()) return false;
+  if (prefs.provider === "custom" && !isSafeAiBaseUrl(prefs.baseUrl)) return false;
+  return true;
+}
+
+function ProviderSelector({
   value,
   onChange,
 }: {
@@ -23,66 +30,29 @@ function ProviderMenu({
   onChange: (id: AiProvider) => void;
 }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const currentLabel = t(`composer.providers.${value}`);
-
-  useEffect(() => {
-    function onPointer(event: MouseEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    }
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
-    }
-    document.addEventListener("mousedown", onPointer);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, []);
 
   return (
-    <div ref={rootRef} className="relative mt-1">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-haspopup="listbox"
-        className="flex min-h-11 w-full items-center justify-between rounded-xl border border-white/15 bg-white/8 px-3 py-2 text-start text-sm text-white outline-none hover:bg-white/12"
-        onClick={() => setOpen((v) => !v)}
-      >
-        {currentLabel}
-        <ChevronDown className={`h-4 w-4 text-white/55 transition ${open ? "rotate-180" : ""}`} />
-      </button>
-      {open ? (
-        <ul
-          className="glass-strong absolute bottom-[calc(100%+8px)] start-0 z-50 w-full overflow-hidden rounded-2xl p-1 shadow-[0_16px_40px_rgba(0,0,0,0.45)]"
-          role="listbox"
-        >
-          {providerIds.map((provider) => {
-            const selected = provider === value;
-            return (
-              <li key={provider}>
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected={selected}
-                  className={`flex min-h-11 w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-sm ${
-                    selected ? "bg-white/16 text-white" : "text-white/80 hover:bg-white/10"
-                  }`}
-                  onClick={() => {
-                    onChange(provider);
-                    setOpen(false);
-                  }}
-                >
-                  {t(`composer.providers.${provider}`)}
-                  {selected ? <Check className="h-3.5 w-3.5 text-sky-200" /> : null}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
+    <div className="mt-1.5 grid grid-cols-2 gap-1.5" role="radiogroup" aria-label={t("composer.provider")}>
+      {providerIds.map((provider) => {
+        const selected = provider === value;
+        return (
+          <button
+            key={provider}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-sm font-medium transition ${
+              selected
+                ? "border-sky-300/50 bg-sky-400/20 text-white shadow-[inset_0_0_0_1px_rgba(125,211,252,0.25)]"
+                : "border-white/15 bg-white/8 text-white/75 hover:border-white/25 hover:bg-white/12"
+            }`}
+            onClick={() => onChange(provider)}
+          >
+            {selected ? <Check className="h-3.5 w-3.5 shrink-0 text-sky-200" /> : null}
+            <span className="truncate">{t(`composer.providers.${provider}`)}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -91,12 +61,9 @@ export function ChatComposer({ busy, onContinue }: Props) {
   const { t } = useTranslation();
   const [prompt, setPrompt] = useState("");
   const [prefs, setPrefs] = useState<AiPreferences>(() => loadAiPreferences());
+  const [draft, setDraft] = useState<AiPreferences>(() => loadAiPreferences());
   const [showKeys, setShowKeys] = useState(false);
   const textRef = useRef<HTMLTextAreaElement>(null);
-
-  useEffect(() => {
-    saveAiPreferences(prefs);
-  }, [prefs]);
 
   useEffect(() => {
     const el = textRef.current;
@@ -104,6 +71,24 @@ export function ChatComposer({ busy, onContinue }: Props) {
     el.style.height = "0px";
     el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
   }, [prompt]);
+
+  function openKeys() {
+    setDraft({ ...prefs });
+    setShowKeys(true);
+  }
+
+  function saveDraft() {
+    if (!isDraftValid(draft)) return;
+    const next: AiPreferences = {
+      ...draft,
+      model: draft.model.trim(),
+      apiKey: draft.apiKey.trim(),
+      baseUrl: draft.baseUrl.trim(),
+    };
+    setPrefs(next);
+    saveAiPreferences(next);
+    setShowKeys(false);
+  }
 
   async function submit() {
     const text = prompt.trim();
@@ -113,6 +98,7 @@ export function ChatComposer({ busy, onContinue }: Props) {
   }
 
   const providerLabel = t(`composer.providers.${prefs.provider}`);
+  const canSave = isDraftValid(draft);
 
   return (
     <div className="safe-bottom shrink-0 overflow-visible border-t border-white/10 bg-[#070b18]/80 px-2 pt-2 backdrop-blur-xl md:bg-black/10 md:p-3">
@@ -120,7 +106,7 @@ export function ChatComposer({ busy, onContinue }: Props) {
         <button
           type="button"
           className="flex min-h-9 w-full items-center justify-between rounded-2xl px-3 py-1.5 text-start text-[11px] text-white/50 hover:bg-white/5 md:mb-1 md:px-3 md:py-2 md:text-xs md:text-white/60"
-          onClick={() => setShowKeys((v) => !v)}
+          onClick={() => (showKeys ? setShowKeys(false) : openKeys())}
         >
           <span className="truncate">
             {providerLabel} · {prefs.model || t("composer.modelFallback")}
@@ -130,12 +116,12 @@ export function ChatComposer({ busy, onContinue }: Props) {
         </button>
 
         {showKeys ? (
-          <div className="mb-2 grid gap-2 overflow-visible border-b border-white/10 px-2 pb-3 sm:grid-cols-2">
-            <div className="text-xs text-white/55">
+          <div className="mb-2 grid gap-3 overflow-visible border-b border-white/10 px-2 pb-3 sm:grid-cols-2">
+            <div className="text-xs text-white/55 sm:col-span-2">
               {t("composer.provider")}
-              <ProviderMenu
-                value={prefs.provider}
-                onChange={(provider) => setPrefs((p) => ({ ...p, provider }))}
+              <ProviderSelector
+                value={draft.provider}
+                onChange={(provider) => setDraft((p) => ({ ...p, provider }))}
               />
             </div>
             <label className="text-xs text-white/55">
@@ -143,33 +129,41 @@ export function ChatComposer({ busy, onContinue }: Props) {
               <input
                 className="mt-1 min-h-11 w-full rounded-xl border border-white/15 bg-white/8 px-3 py-2 text-sm outline-none"
                 placeholder="gpt-4o-mini"
-                value={prefs.model}
-                onChange={(e) => setPrefs((p) => ({ ...p, model: e.target.value }))}
+                value={draft.model}
+                onChange={(e) => setDraft((p) => ({ ...p, model: e.target.value }))}
               />
             </label>
-            <label className="text-xs text-white/55 sm:col-span-2">
+            <label className="text-xs text-white/55">
               {t("composer.apiKey")}
               <input
                 className="mt-1 min-h-11 w-full rounded-xl border border-white/15 bg-white/8 px-3 py-2 text-sm outline-none"
                 type="password"
                 placeholder="sk-…"
-                value={prefs.apiKey}
-                onChange={(e) => setPrefs((p) => ({ ...p, apiKey: e.target.value }))}
+                value={draft.apiKey}
+                onChange={(e) => setDraft((p) => ({ ...p, apiKey: e.target.value }))}
                 autoComplete="off"
               />
             </label>
-            {prefs.provider === "custom" ? (
+            {draft.provider === "custom" ? (
               <label className="text-xs text-white/55 sm:col-span-2">
                 {t("composer.baseUrl")}
                 <input
                   className="mt-1 min-h-11 w-full rounded-xl border border-white/15 bg-white/8 px-3 py-2 text-sm outline-none"
                   placeholder="https://api.example.com/v1"
-                  value={prefs.baseUrl}
-                  onChange={(e) => setPrefs((p) => ({ ...p, baseUrl: e.target.value }))}
+                  value={draft.baseUrl}
+                  onChange={(e) => setDraft((p) => ({ ...p, baseUrl: e.target.value }))}
                 />
               </label>
             ) : null}
             <p className="text-[11px] leading-relaxed text-white/40 sm:col-span-2">{t("composer.hint")}</p>
+            <button
+              type="button"
+              className="glass-strong flex min-h-11 w-full items-center justify-center rounded-xl px-4 py-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-40 sm:col-span-2"
+              disabled={!canSave}
+              onClick={saveDraft}
+            >
+              {t("composer.save")}
+            </button>
           </div>
         ) : null}
 

@@ -2,6 +2,8 @@
 
 Ainiconva offers **remote MCP with login** (recommended). Add one URL in your AI client, sign in when prompted — no repo clone, no manual tokens.
 
+**Terminal:** `npx ainiconva login`, then `list` / `pull` / `push` / `create`. `push` saves the current Cursor chat (or a JSON file) without spending client AI tokens. See `mcp/README.md`.
+
 **Operator deploy guide:** [MCP_REMOTE_DEPLOY.md](MCP_REMOTE_DEPLOY.md)
 
 ## Recommended: remote MCP + login
@@ -16,7 +18,7 @@ Ainiconva offers **remote MCP with login** (recommended). Add one URL in your AI
 ### NPM package (Phase A — stdio clients)
 
 ```bash
-npx @ainiconva/mcp login --app-url https://YOUR_AINICONVA_APP.workers.dev
+npx ainiconva login --mcp --app-url https://YOUR_AINICONVA_APP.workers.dev
 ```
 
 ```json
@@ -24,7 +26,7 @@ npx @ainiconva/mcp login --app-url https://YOUR_AINICONVA_APP.workers.dev
   "mcpServers": {
     "ainiconva": {
       "command": "npx",
-      "args": ["-y", "@ainiconva/mcp"],
+      "args": ["-y", "ainiconva"],
       "env": { "AINICONVA_APP_URL": "https://YOUR_AINICONVA_APP.workers.dev" }
     }
   }
@@ -76,6 +78,7 @@ Claude Desktop (stdio-only) — use the bridge:
 | `add_to_context` | Load session into **this** chat |
 | `merge_sessions` | Merge two sessions |
 | `keep_session` | Star/keep a session |
+| `create_session` | Create an empty named session |
 
 **Prompt:** `continue_session` · **Resource:** `ainiconva://session/{uuid}`
 

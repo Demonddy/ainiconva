@@ -18,6 +18,7 @@ import {
 import { ActionSheet, ActionSheetItem } from "../components/ActionSheet";
 import { ChatTranscript } from "../components/ChatTranscript";
 import { ChatComposer } from "../components/ChatComposer";
+import { useToast } from "../components/Toast";
 import type { AiPreferences } from "../lib/aiPreferences";
 import { continueChat } from "../lib/continueChat";
 import {
@@ -49,27 +50,15 @@ export function ChatPage() {
   const [kept, setKept] = useState(false);
   const [title, setTitle] = useState("");
   const [model, setModel] = useState("");
-  const [notice, setNotice] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [continuing, setContinuing] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
-  const toastTimer = useRef<number | null>(null);
+  const { showSuccess, showError } = useToast();
 
-  function flash(message: string, kind: "ok" | "err" = "ok") {
-    if (kind === "err") {
-      setError(message);
-      setNotice(null);
-    } else {
-      setNotice(message);
-      setError(null);
-    }
-    if (toastTimer.current) window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => {
-      setNotice(null);
-      if (kind === "err") setError(null);
-    }, 2800);
+  function flash(message: string, kind: "ok" | "err" = "ok", fallbackKey?: string) {
+    if (kind === "err") showError(new Error(message), fallbackKey);
+    else showSuccess(message);
   }
 
   async function pull() {
@@ -91,11 +80,8 @@ export function ChatPage() {
 
   useEffect(() => {
     pull().catch((err: unknown) => {
-      flash(err instanceof Error ? err.message : t("errors.couldNotPullSession"), "err");
+      showError(err, "errors.couldNotPullSession");
     });
-    return () => {
-      if (toastTimer.current) window.clearTimeout(toastTimer.current);
-    };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reload when the session id changes
   }, [id]);
 
@@ -116,7 +102,7 @@ export function ChatPage() {
       await updateSessionMeta(id, { title: next });
       setSession({ ...session, title: next });
     } catch (err) {
-      flash(err instanceof Error ? err.message : t("errors.couldNotSaveTitle"), "err");
+      showError(err, "errors.couldNotSaveTitle");
     }
   }
 
@@ -132,7 +118,7 @@ export function ChatPage() {
       flash(t("chat.pushed"));
       await pull();
     } catch (err) {
-      flash(err instanceof Error ? err.message : t("errors.pushFailed"), "err");
+      showError(err, "errors.pushFailed");
     } finally {
       setBusy(false);
     }
@@ -154,7 +140,7 @@ export function ChatPage() {
       await updateSessionMeta(id, { source_model: prefs.model });
       await replaceMessages(id, next);
     } catch (err) {
-      flash(err instanceof Error ? err.message : t("errors.couldNotContinueChat"), "err");
+      showError(err, "errors.couldNotContinueChat");
     } finally {
       setContinuing(false);
     }
@@ -196,7 +182,7 @@ export function ChatPage() {
     if (!session) return;
     const { data, error: rpcError } = await supabase.rpc("session_share_secret", { p_id: session.id });
     if (rpcError || typeof data !== "string" || !data) {
-      flash(t("errors.couldNotShare"), "err");
+      showError(rpcError ?? new Error(t("errors.couldNotShare")), "errors.couldNotShare");
       return;
     }
     await navigator.clipboard.writeText(sessionViewUrl(session.id, data));
@@ -210,9 +196,7 @@ export function ChatPage() {
 
   if (!session) {
     return (
-      <div className="grid h-full place-items-center px-6 text-sm text-white/70">
-        {error ?? t("chat.pulling")}
-      </div>
+      <div className="grid h-full place-items-center px-6 text-sm text-white/70">{t("chat.pulling")}</div>
     );
   }
 
@@ -422,16 +406,6 @@ export function ChatPage() {
         </div>
         </div>
       </header>
-
-      {(notice || error) && (
-        <div
-          className={`toast-in pointer-events-none absolute inset-x-3 top-[calc(env(safe-area-inset-top)+3.25rem)] z-10 rounded-2xl px-3 py-2 text-center text-xs md:top-14 ${
-            error ? "bg-rose-500/20 text-rose-50" : "bg-emerald-500/20 text-emerald-50"
-          }`}
-        >
-          {error ?? notice}
-        </div>
-      )}
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3 md:px-4 md:py-4">
         <ChatTranscript messages={messages} />

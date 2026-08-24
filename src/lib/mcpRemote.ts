@@ -81,7 +81,7 @@ function ainiconvaMcpSnippet(origin: string) {
       mcpServers: {
         ainiconva: {
           command: "npx",
-          args: ["-y", "@ainiconva/mcp"],
+          args: ["-y", "ainiconva"],
           env: { AINICONVA_APP_URL: origin },
         },
       },
@@ -157,11 +157,11 @@ export function buildMcpClientConfigs(remoteUrl: string, _origin: string): McpCl
   ];
 }
 
-/** Stdio-only fallback using @ainiconva/mcp (wraps mcp-remote + OAuth). */
+/** Stdio-only fallback using ainiconva (wraps mcp-remote + OAuth). */
 export function stdioClientSnippet(origin: string, remoteUrl: string) {
   return {
     ainiconvaMcp: ainiconvaMcpSnippet(origin),
     mcpRemote: mcpRemoteBridgeSnippet(remoteUrl),
-    loginCmd: `npx @ainiconva/mcp login --app-url ${origin}`,
+    loginCmd: `npx ainiconva login --app-url ${origin}`,
   };
 }

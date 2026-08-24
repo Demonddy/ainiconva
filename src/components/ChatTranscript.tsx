@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import type { SessionMessage } from "../lib/format";
+import { conversationMessages, type SessionMessage } from "../lib/format";
 import { looksEncrypted } from "../lib/sessionUrl";
 
 function isUserMessage(message: SessionMessage) {
@@ -54,13 +54,14 @@ export function MessageBubble({ message }: { message: SessionMessage }) {
 
 export function ChatTranscript({ messages }: { messages: SessionMessage[] }) {
   const { t } = useTranslation();
-  if (!messages.length) {
+  const turns = conversationMessages(messages);
+  if (!turns.length) {
     return <div className="glass rounded-3xl px-6 py-16 text-center text-white/70">{t("chat.empty")}</div>;
   }
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-3 overflow-x-hidden">
-      {messages.map((message, index) => (
+      {turns.map((message, index) => (
         <MessageBubble key={`${message.role}-${index}-${message.created_at ?? ""}`} message={message} />
       ))}
     </div>

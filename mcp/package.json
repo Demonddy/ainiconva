@@ -1,7 +1,7 @@
 {
-  "name": "@ainiconva/mcp",
-  "version": "0.4.0",
-  "description": "Ainiconva MCP server — cloud sessions in any AI client (login or env token)",
+  "name": "ainiconva",
+  "version": "0.6.0",
+  "description": "Ainiconva CLI — sign in and use your cloud sessions from the terminal",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -17,7 +17,7 @@
     "claude"
   ],
   "bin": {
-    "ainiconva-mcp": "dist/cli.js"
+    "ainiconva": "dist/cli.js"
   },
   "files": [
     "dist",

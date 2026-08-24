@@ -3,7 +3,13 @@ import { ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { ApiCall } from "./apiClient.js";
 import { textResult } from "./apiClient.js";
-import { sessionToContextPrompt, type SessionFile, type SessionMessage } from "./format.js";
+import {
+  conversationMessages,
+  isContextLoadNoise,
+  sessionToContextPrompt,
+  type SessionFile,
+  type SessionMessage,
+} from "./format.js";
 
 const messageSchema = z.object({
   role: z.enum(["system", "user", "assistant"]),
@@ -32,14 +38,16 @@ type PulledSession = {
 };
 
 function asSessionFile(pulled: PulledSession): SessionFile & { id: string } {
-  const messages: SessionMessage[] = pulled.messages
-    .filter((m) => m.role === "user" || m.role === "assistant" || m.role === "system")
-    .map((m) => ({
-      role: m.role as SessionMessage["role"],
-      content: m.content,
-      ...(m.model ? { model: m.model } : {}),
-      ...(m.created_at ? { created_at: m.created_at } : {}),
-    }));
+  const messages: SessionMessage[] = conversationMessages(
+    pulled.messages
+      .filter((m) => m.role === "user" || m.role === "assistant" || m.role === "system")
+      .map((m) => ({
+        role: m.role as SessionMessage["role"],
+        content: m.content,
+        ...(m.model ? { model: m.model } : {}),
+        ...(m.created_at ? { created_at: m.created_at } : {}),
+      })),
+  );
   return {
     format: "ainiconva/v1",
     id: pulled.id,
@@ -77,7 +85,7 @@ export function registerAiniconvaTools(server: McpServer, callApi: ApiCall) {
     "list_sessions",
     {
       description:
-        "List Ainiconva cloud conversation sessions. After the user picks one, call add_to_context so this chat can continue that session.",
+        "List Ainiconva cloud conversation sessions. After the user picks one, call add_to_context so this chat can continue that session. Do not summarize the list as the chat reply unless the user only asked to list.",
     },
     async () => textResult(await callApi("list_sessions")),
   );
@@ -86,7 +94,7 @@ export function registerAiniconvaTools(server: McpServer, callApi: ApiCall) {
     "add_to_context",
     {
       description:
-        "Pull a session from the user's Ainiconva cloud and add it to THIS client chat as prior context. Use when the user says upload/pull/load/continue a saved session. Then continue from the last message; do not start a new thread.",
+        "Pull a session from the user's Ainiconva cloud and continue it in THIS client chat. Treat assistant turns as prior AI replies (use them; do not ignore them). Do not summarize or recap the session as your reply. Continue from the last message; do not start a new thread.",
       inputSchema: {
         id: z.string().uuid().optional().describe("Session UUID from list_sessions"),
         query: z.string().min(2).max(120).optional().describe("Title or search text if id is unknown"),
@@ -103,7 +111,8 @@ export function registerAiniconvaTools(server: McpServer, callApi: ApiCall) {
   server.registerTool(
     "get_session",
     {
-      description: "Fetch a full Ainiconva session as structured JSON (user prompts + AI replies)",
+      description:
+        "Fetch a full Ainiconva session as structured JSON (user prompts + AI replies). For continuing a chat, prefer add_to_context. A lookup summary is for the human only — do not push it as an assistant chat turn.",
       inputSchema: { id: z.string().uuid() },
     },
     async ({ id }) => textResult(await callApi("get_session", { id })),
@@ -113,7 +122,7 @@ export function registerAiniconvaTools(server: McpServer, callApi: ApiCall) {
     "pull_session",
     {
       description:
-        "Pull a saved conversation from Ainiconva cloud. Prefer add_to_context when the user wants it loaded into the current chat.",
+        "Pull a saved conversation from Ainiconva cloud. Prefer add_to_context when the user wants it loaded into the current chat. Do not recap the transcript as an assistant message.",
       inputSchema: { id: z.string().uuid() },
     },
     async ({ id }) => {
@@ -128,7 +137,8 @@ export function registerAiniconvaTools(server: McpServer, callApi: ApiCall) {
   server.registerTool(
     "push_session",
     {
-      description: "Save or update the current conversation into Ainiconva cloud",
+      description:
+        "Save or update the current conversation into Ainiconva cloud. Send only real user prompts and AI replies. Skip context-load wrappers, pull/get recaps, and tool-only noise — those must not be stored as chat AI responses.",
       inputSchema: {
         title: z.string().min(1).max(200),
         messages: z.array(messageSchema).min(1).max(1000),
@@ -137,7 +147,15 @@ export function registerAiniconvaTools(server: McpServer, callApi: ApiCall) {
         source_model: z.string().max(80).optional(),
       },
     },
-    async (input) => textResult(await callApi("push_session", input)),
+    async (input) => {
+      const messages = input.messages.filter((m) => !isContextLoadNoise(m.content));
+      if (!messages.length) {
+        throw new Error(
+          "No conversation turns to save. Skip context-load wrappers and recaps; push the actual user and assistant messages.",
+        );
+      }
+      return textResult(await callApi("push_session", { ...input, messages }));
+    },
   );
 
   server.registerTool(
@@ -160,6 +178,19 @@ export function registerAiniconvaTools(server: McpServer, callApi: ApiCall) {
       },
     },
     async (input) => textResult(await callApi("merge_sessions", input)),
+  );
+
+  server.registerTool(
+    "create_session",
+    {
+      description: "Create a named empty Ainiconva cloud session. Do not dump the current chat.",
+      inputSchema: {
+        title: z.string().min(1).max(200),
+        source_platform: z.string().max(40).optional(),
+      },
+    },
+    async ({ title, source_platform }) =>
+      textResult(await callApi("create_session", { title, source_platform: source_platform ?? "mcp" })),
   );
 
   server.registerTool(

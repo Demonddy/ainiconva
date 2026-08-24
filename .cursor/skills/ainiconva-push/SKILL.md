@@ -17,7 +17,13 @@ Examples:
 - `/ainiconva-push "Cursor MCP connection test"`
 - `/ainiconva-push Cursor MCP connection test`
 
-If no title is given, ask for one.
+You can also push from a terminal without spending client tokens:
+
+```bash
+npx ainiconva push "Cursor MCP connection test"
+```
+
+That reads the latest Cursor chat for this project. Use `--file chat.json` for an export, `--list-chats` to pick another, or `--id` to update a cloud session.
 
 ## Steps
 
@@ -27,5 +33,5 @@ If no title is given, ask for one.
    - `title`
    - `id` when updating
    - `source_platform`: `"cursor"`
-   - `messages`: this chat’s user and assistant turns (`role` + `content`). Skip empty tool-only noise. At least one message is required.
+   - `messages`: this chat’s user and assistant turns (`role` + `content`). Skip empty tool-only noise, Ainiconva context-load wrappers, and pull/get recaps — those must not be stored as AI responses. At least one real conversation message is required.
 4. Reply with the cloud `id`, `url`, title, and `message_count`.

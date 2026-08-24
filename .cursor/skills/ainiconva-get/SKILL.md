@@ -28,4 +28,4 @@ If no argument is given, call `list_sessions` and ask which one.
    - If Ainiconva MCP is connected, call `get_session` with `{ "id": "<uuid-or-url>" }`.
    - If MCP is not connected, GET the session URL (JSON) and summarize it.
    - Otherwise call `search_sessions` (and `list_sessions` if needed). Unique title match; if ambiguous, ask.
-3. Reply with `id`, `url`, title, message count, and a short summary. Do not continue the pulled conversation unless the user then asks to.
+3. Reply with `id`, `url`, title, message count, and a short summary for the human reading this chat. That summary is metadata, not an AI turn in the saved session — do not push it. Do not continue the pulled conversation unless the user then asks to.

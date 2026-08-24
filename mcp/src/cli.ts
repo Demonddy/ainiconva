@@ -1,39 +1,138 @@
 #!/usr/bin/env node
 import { runLocalMcpServer } from "./server.js";
 import { openConnectPage, runOAuthLogin, runRemoteMcpProxy } from "./oauth-proxy.js";
+import { runAccountLogin } from "./cli-login.js";
+import { hasFlag } from "./config.js";
+import {
+  runCreate,
+  runGet,
+  runKeep,
+  runList,
+  runLogout,
+  runPull,
+  runPush,
+  runSearch,
+  runWhoami,
+} from "./commands.js";
 
 const argv = process.argv.slice(2);
 const cmd = argv[0];
+const rest = argv.slice(1);
 
 function hasLocalPat() {
   return Boolean(process.env.AINICONVA_TOKEN?.trim() && process.env.AINICONVA_URL?.trim());
 }
 
-if (cmd === "login" || cmd === "--login") {
-  await runOAuthLogin(argv.slice(1));
-} else if (cmd === "connect" || cmd === "setup") {
-  await openConnectPage(argv.slice(1));
-} else if (cmd === "help" || cmd === "--help" || cmd === "-h") {
-  console.log(`Ainiconva MCP
+function printHelp() {
+  console.log(`Ainiconva
 
-Fastest (recommended): add remote URL in your AI client — no npm install
-  https://YOUR_APP/mcp
-  Sign in when the client prompts (OAuth PKCE, same as Cursor / Claude Code).
+Sign in once, then use your cloud account from this terminal.
+
+  npx ainiconva login --app-url https://YOUR_APP
+  npx ainiconva list
+  npx ainiconva pull "Session title"
+  npx ainiconva get <id>
+  npx ainiconva search <text>
+  npx ainiconva push "Session title"
+  npx ainiconva create "New chat"
+  npx ainiconva keep <id>
+  npx ainiconva whoami
+  npx ainiconva logout
 
 Commands:
-  npx @ainiconva/mcp              Stdio bridge to remote MCP (OAuth via mcp-remote)
-  npx @ainiconva/mcp login        Browser OAuth login (PKCE → localhost callback)
-  npx @ainiconva/mcp connect      Open Connect settings in the app
+  login [--app-url URL]     Browser sign-in to your Ainiconva account
+  login --token ain_live_…  Sign in with a personal access token (CI)
+  login --mcp               MCP OAuth for stdio AI clients (mcp-remote)
+  connect                   Open Connect settings in the app
+  list [--json]             List your cloud sessions
+  search <text>             Search titles and messages
+  get <id-or-title>         Print a session as JSON
+  pull <id-or-title>        Same as get; add --context to print paste-ready context
+  push [title]              Save a chat to the cloud without using client AI tokens
+                            --cursor (default in a terminal): this Cursor workspace chat
+                            --file chat.json | --chat <uuid> | pipe JSON on stdin
+                            --id <uuid> to update, --new to always create, --list-chats
+  create <title>            Create an empty cloud session
+  keep <id-or-title>        Star a session (--off to unstar)
+  whoami                    Show the signed-in account
+  logout                    Forget CLI tokens (does not revoke MCP)
 
 Environment:
-  AINICONVA_APP_URL               Your deployed app origin (required once)
-  AINICONVA_TOKEN + AINICONVA_URL Legacy PAT mode for CI (skips OAuth)
+  AINICONVA_APP_URL         Deployed app origin
+  AINICONVA_TOKEN + AINICONVA_URL   Legacy PAT for CI / stdio MCP
 
-Stdio-only clients (Claude Desktop): use mcp-remote directly:
-  npx -y mcp-remote https://YOUR_APP/mcp
+AI clients (Cursor, Claude): add https://YOUR_APP/mcp and sign in when prompted.
+No-args invocation still starts the MCP stdio bridge.
 `);
-} else if (hasLocalPat()) {
-  await runLocalMcpServer();
-} else {
-  await runRemoteMcpProxy(argv);
 }
+
+async function runCli() {
+  try {
+    if (cmd === "help" || cmd === "--help" || cmd === "-h") {
+      printHelp();
+      return;
+    }
+    if (cmd === "login" || cmd === "--login") {
+      if (hasFlag(rest, ["--mcp"])) await runOAuthLogin(rest);
+      else await runAccountLogin(rest);
+      return;
+    }
+    if (cmd === "connect" || cmd === "setup") {
+      await openConnectPage(rest);
+      return;
+    }
+    if (cmd === "logout") {
+      await runLogout();
+      return;
+    }
+    if (cmd === "whoami") {
+      await runWhoami(rest);
+      return;
+    }
+    if (cmd === "list" || cmd === "ls") {
+      await runList(rest);
+      return;
+    }
+    if (cmd === "search") {
+      await runSearch(rest);
+      return;
+    }
+    if (cmd === "get") {
+      await runGet(rest);
+      return;
+    }
+    if (cmd === "pull") {
+      await runPull(rest);
+      return;
+    }
+    if (cmd === "keep") {
+      await runKeep(rest);
+      return;
+    }
+    if (cmd === "push") {
+      await runPush(rest);
+      return;
+    }
+    if (cmd === "create") {
+      await runCreate(rest);
+      return;
+    }
+
+    if (cmd) {
+      console.error(`Unknown command: ${cmd}`);
+      printHelp();
+      process.exit(1);
+    }
+
+    if (hasLocalPat()) {
+      await runLocalMcpServer();
+      return;
+    }
+    await runRemoteMcpProxy(argv);
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exit(1);
+  }
+}
+
+await runCli();

@@ -227,3 +227,30 @@ option {
   font-size: 0.8em;
   color: rgba(244, 246, 255, 0.9);
 }
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.admin-table th {
+  padding: 0.75rem 1rem;
+  text-align: start;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(244, 246, 255, 0.45);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.admin-table td {
+  padding: 0.85rem 1rem;
+  vertical-align: top;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.admin-table tbody tr:last-child td {
+  border-bottom: 0;
+}

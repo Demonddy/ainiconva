@@ -9,7 +9,8 @@ gain your control now. only on ainiconva encrypted,secure and reliable cloud env
 - View them as a real chat: **your prompts on the left**, **AI replies on the right**
 - Export a portable `.ainiconva.html` file that *looks like chat* and embeds machine-readable JSON
 - Also export `.ainiconva.json` (`messages: [{ role, content }]`) for ChatGPT / Claude / Cursor
-- Connect Cursor or Claude through MCP with an Ainiconva access token
+- Connect Cursor or Claude through MCP with an Ainiconva account
+- **Terminal CLI:** sign in once, then `list` / `pull` / `push` / `create` from any shell — `push` does not use client AI tokens
 - **Add to AI context:** pull a cloud session into any client chat and continue it
 
 ## Pull a session into a client AI
@@ -32,6 +33,8 @@ npm run dev
 
 Open `http://localhost:5173`, create an account, then push a session.
 
+Operators who run the service can open **`/admin`** for accounts, session metadata, MCP tokens, rate limits, and audit. Encrypted chat bodies are not shown. See [docs/ADMIN.md](docs/ADMIN.md).
+
 ## Deploy (Cloudflare + Supabase)
 
 Keep **Supabase** for auth, Postgres, encryption, and the MCP API. Host the Vite app on **Cloudflare Workers** static assets (free tier CDN, R2 available separately).
@@ -52,7 +55,7 @@ Plus GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the 
 
 ## MCP
 
-Full guide: **[docs/MCP_SETUP.md](docs/MCP_SETUP.md)** · Deploy remote MCP: **[docs/MCP_REMOTE_DEPLOY.md](docs/MCP_REMOTE_DEPLOY.md)**
+Full guide: **[docs/MCP_SETUP.md](docs/MCP_SETUP.md)** · Deploy remote MCP: **[docs/MCP_REMOTE_DEPLOY.md](docs/MCP_REMOTE_DEPLOY.md)** · **Demo & ads:** **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)**
 
 **Users (recommended):** In the app, open **Connect**, copy the remote MCP snippet for your client, sign in when prompted. No repo clone.
 
@@ -70,7 +73,7 @@ Claude Desktop: `npx -y mcp-remote https://YOUR_AINICONVA_APP/mcp`
 
 Tools: `list_sessions`, `add_to_context`, `get_session`, `pull_session`, `push_session`, `search_sessions`, `merge_sessions`, `keep_session`. Prompt: `continue_session`. Resources: `ainiconva://session/{id}`.
 
-**Developers:** Local stdio via `npx @ainiconva/mcp login` + `npx @ainiconva/mcp`, or legacy `npm run mcp` with PAT. See `mcp/README.md`.
+**Developers:** Local stdio via `npx ainiconva login` + `npx ainiconva`, or legacy `npm run mcp` with PAT. See `mcp/README.md`.
 
 ## Portable file
 

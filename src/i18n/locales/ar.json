@@ -15,7 +15,8 @@
     "signOut": "تسجيل الخروج",
     "privacy": "الخصوصية",
     "privacyPolicy": "سياسة الخصوصية",
-    "source": "المصدر"
+    "source": "المصدر",
+    "admin": "الإدارة"
   },
   "language": {
     "label": "اللغة",
@@ -34,6 +35,11 @@
     "done": "تم",
     "select": "اختر…",
     "closeSearch": "إغلاق البحث"
+  },
+  "toast": {
+    "errorTitle": "حدث خطأ ما",
+    "successTitle": "تم",
+    "dismiss": "إغلاق"
   },
   "session": {
     "untitled": "جلسة بلا عنوان",
@@ -73,6 +79,9 @@
     "chooseModel": "اختر اسم النموذج",
     "customHttps": "يجب أن يكون عنوان URL للمزوّد المخصّص عبر HTTPS عامًا",
     "invalidAiResponse": "استجابة غير صالحة من الذكاء الاصطناعي",
+    "networkOffline": "تعذّر الوصول إلى الخادم. تحقق من اتصال الإنترنت وحاول مرة أخرى.",
+    "serverUnavailable": "أعاد الخادم استجابة غير متوقعة. حاول مرة أخرى بعد قليل.",
+    "invalidCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
     "fileEmpty": "الملف فارغ",
     "couldNotParseFile": "تعذّر تحليل الملف. استخدم .ainiconva.html أو .ainiconva.json",
     "unrecognizedFormat": "تنسيق محادثة غير معروف"
@@ -107,6 +116,11 @@
     "addToContext": "إضافة إلى سياق الذكاء الاصطناعي",
     "copiedContext": "تم النسخ. الصق في Cursor أو Claude أو ChatGPT لإضافة هذه الجلسة كسياق.",
     "empty": "لا جلسات بعد. ادفع جلسة جديدة أو استورد ملف دردشة.",
+    "emptyTitle": "لا جلسات بعد",
+    "emptyHint": "ادفع محادثة جديدة إلى السحابة أو استورد ملف دردشة للبدء.",
+    "noResultsTitle": "لا توجد جلسات مطابقة",
+    "noResultsHint": "جرّب مصطلح بحث آخر أو امسح التصفية لعرض جميع الجلسات.",
+    "clearSearch": "مسح البحث",
     "messageCount": "{{count}} رسالة",
     "updated": "حُدّثت {{when}}"
   },
@@ -149,6 +163,7 @@
     "apiKey": "مفتاح API (يُحفظ في هذا المتصفح فقط)",
     "baseUrl": "عنوان URL الأساسي",
     "hint": "يبقى مفتاح API في هذا المتصفح ويُرسل فقط لتوليد الرد التالي.",
+    "save": "حفظ",
     "placeholder": "رسالة…",
     "send": "إرسال",
     "providers": {

@@ -15,7 +15,8 @@
     "signOut": "サインアウト",
     "privacy": "プライバシー",
     "privacyPolicy": "プライバシーポリシー",
-    "source": "ソース"
+    "source": "ソース",
+    "admin": "管理"
   },
   "language": {
     "label": "言語",
@@ -34,6 +35,11 @@
     "done": "完了",
     "select": "選択…",
     "closeSearch": "検索を閉じる"
+  },
+  "toast": {
+    "errorTitle": "問題が発生しました",
+    "successTitle": "完了",
+    "dismiss": "閉じる"
   },
   "session": {
     "untitled": "無題のセッション",
@@ -73,6 +79,9 @@
     "chooseModel": "モデル名を選んでください",
     "customHttps": "カスタムプロバイダーの URL は公開 HTTPS である必要があります",
     "invalidAiResponse": "AI からの応答が無効です",
+    "networkOffline": "サーバーに接続できません。インターネット接続を確認して、もう一度お試しください。",
+    "serverUnavailable": "サーバーから予期しない応答が返されました。しばらくしてからもう一度お試しください。",
+    "invalidCredentials": "メールアドレスまたはパスワードが正しくありません。",
     "fileEmpty": "ファイルが空です",
     "couldNotParseFile": "ファイルを解析できませんでした。.ainiconva.html または .ainiconva.json を使用してください",
     "unrecognizedFormat": "認識できない会話形式です"
@@ -107,6 +116,11 @@
     "addToContext": "AI コンテキストに追加",
     "copiedContext": "コピーしました。Cursor、Claude、または ChatGPT に貼り付けて、このセッションをコンテキストとして追加してください。",
     "empty": "まだセッションがありません。新しくプッシュするか、チャットファイルをインポートしてください。",
+    "emptyTitle": "まだセッションがありません",
+    "emptyHint": "新しい会話をクラウドにプッシュするか、チャットファイルをインポートして始めましょう。",
+    "noResultsTitle": "一致するセッションがありません",
+    "noResultsHint": "別の検索語を試すか、フィルターを解除してすべてのセッションを表示してください。",
+    "clearSearch": "検索をクリア",
     "messageCount": "{{count}} 件のメッセージ",
     "updated": "{{when}} に更新"
   },
@@ -149,6 +163,7 @@
     "apiKey": "API キー（このブラウザにのみ保存）",
     "baseUrl": "ベース URL",
     "hint": "API キーはこのブラウザ内に留まり、次の返信を生成するときだけ送信されます。",
+    "save": "保存",
     "placeholder": "メッセージ…",
     "send": "送信",
     "providers": {

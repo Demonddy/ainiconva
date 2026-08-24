@@ -1,9 +1,10 @@
-import type { SessionMessage } from "./format";
+import { conversationMessages, type SessionMessage } from "./format";
 import { mcpApiBase } from "./sessionUrl";
 import { supabase } from "./supabase";
 import type { AiPreferences } from "./aiPreferences";
 import { providerBaseUrl } from "./aiPreferences";
 import { publicEnv } from "./runtimeEnv";
+import { readJsonBody } from "./userFacingError";
 import i18n from "../i18n";
 
 export async function continueChat(input: {
@@ -42,17 +43,17 @@ export async function continueChat(input: {
       api_key: input.prefs.apiKey.trim(),
       provider: input.prefs.provider,
       base_url: baseUrl,
-      messages: input.messages
+      messages: conversationMessages(input.messages)
         .filter((m) => m.role === "user" || m.role === "assistant")
         .map((m) => ({ role: m.role, content: m.content })),
     }),
   });
 
-  const body = (await res.json()) as {
+  const body = await readJsonBody<{
     error?: string;
     user?: SessionMessage;
     assistant?: SessionMessage;
-  };
+  }>(res);
   if (!res.ok) throw new Error(body.error || i18n.t("errors.couldNotContinueChat"));
   if (!body.user || !body.assistant) throw new Error(i18n.t("errors.invalidAiResponse"));
 

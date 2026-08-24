@@ -1,5 +1,11 @@
 import { supabase } from "./supabase";
-import { slugify, type SessionFile, type SessionMessage, sessionToContextPrompt } from "./format";
+import {
+  conversationMessages,
+  slugify,
+  type SessionFile,
+  type SessionMessage,
+  sessionToContextPrompt,
+} from "./format";
 import { looksEncrypted } from "./sessionUrl";
 import type { AccessTokenRow, MessageRow, SessionListRow, SessionRow } from "./database.types";
 import { isPlaceholderSessionTitle } from "../i18n/displayTitle";
@@ -121,14 +127,15 @@ export async function deleteSession(id: string): Promise<void> {
 
 export async function replaceMessages(sessionId: string, messages: SessionMessage[]): Promise<void> {
   const userId = await requireUserId();
-  if (messages.length > 1000) throw new Error(i18n.t("errors.tooManyMessages"));
+  const turns = conversationMessages(messages);
+  if (turns.length > 1000) throw new Error(i18n.t("errors.tooManyMessages"));
 
   const { error: delError } = await supabase.from("messages").delete().eq("session_id", sessionId);
   if (delError) throw delError;
 
-  if (!messages.length) return;
+  if (!turns.length) return;
 
-  const rows = messages.map((m, seq) => ({
+  const rows = turns.map((m, seq) => ({
     session_id: sessionId,
     user_id: userId,
     role: m.role,
@@ -161,7 +168,7 @@ export async function mergeSessions(
   title: string,
 ): Promise<SessionRow> {
   const [left, right] = await Promise.all([getSession(leftId), getSession(rightId)]);
-  const messages: SessionMessage[] = [
+  const messages: SessionMessage[] = conversationMessages([
     ...left.messages.map((m) => ({
       role: m.role as SessionMessage["role"],
       content: m.content,
@@ -174,7 +181,7 @@ export async function mergeSessions(
       model: m.model ?? undefined,
       created_at: m.created_at,
     })),
-  ];
+  ]);
   return createSession({
     title,
     source_platform: "ainiconva",

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { KeyRound, LogOut } from "lucide-react";
+import { KeyRound, LogOut, Shield } from "lucide-react";
+import { PasswordInput } from "../components/PasswordInput";
+import { useIsOperator } from "../hooks/useIsOperator";
 import { useTranslation } from "react-i18next";
 import { UserAvatar } from "../components/UserAvatar";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
@@ -30,6 +32,7 @@ const emptyDraft: ProfileDraft = {
 export function ProfilePage() {
   const { t, i18n } = useTranslation();
   const { user, signOut, updatePassword, refreshProfile } = useAuth();
+  const isOperator = useIsOperator();
   const navigate = useNavigate();
   const [profile, setProfile] = useState<ProfileRow | null>(null);
   const [stats, setStats] = useState<ProfileStats | null>(null);
@@ -244,25 +247,21 @@ export function ProfilePage() {
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-sm">
             {t("profile.newPassword")}
-            <input
-              className="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 outline-none"
-              type="password"
+            <PasswordInput
+              value={password}
+              onChange={setPassword}
               autoComplete="new-password"
               minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
               required
             />
           </label>
           <label className="block text-sm">
             {t("profile.confirm")}
-            <input
-              className="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 outline-none"
-              type="password"
+            <PasswordInput
+              value={confirm}
+              onChange={setConfirm}
               autoComplete="new-password"
               minLength={8}
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
               required
             />
           </label>
@@ -274,6 +273,12 @@ export function ProfilePage() {
       </form>
 
       <section className="flex flex-wrap items-center gap-2">
+        {isOperator ? (
+          <Link className="glass rounded-full px-4 py-2 text-sm" to="/admin">
+            <Shield className="me-1 inline h-3.5 w-3.5" />
+            {t("nav.admin")}
+          </Link>
+        ) : null}
         <Link className="glass rounded-full px-4 py-2 text-sm" to="/donate">
           {t("nav.donate")}
         </Link>

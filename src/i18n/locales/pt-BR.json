@@ -15,7 +15,8 @@
     "signOut": "Sair",
     "privacy": "Privacidade",
     "privacyPolicy": "Política de Privacidade",
-    "source": "Código"
+    "source": "Código",
+    "admin": "Admin"
   },
   "language": {
     "label": "Idioma",
@@ -34,6 +35,11 @@
     "done": "Concluído",
     "select": "Selecionar…",
     "closeSearch": "Fechar busca"
+  },
+  "toast": {
+    "errorTitle": "Algo deu errado",
+    "successTitle": "Concluído",
+    "dismiss": "Fechar"
   },
   "session": {
     "untitled": "Sessão sem título",
@@ -73,6 +79,9 @@
     "chooseModel": "Escolha um nome de modelo",
     "customHttps": "A URL do provedor personalizado deve ser HTTPS público",
     "invalidAiResponse": "Resposta inválida da IA",
+    "networkOffline": "Não foi possível alcançar o servidor. Verifique sua conexão e tente novamente.",
+    "serverUnavailable": "O servidor retornou uma resposta inesperada. Tente novamente em instantes.",
+    "invalidCredentials": "E-mail ou senha incorretos.",
     "fileEmpty": "O arquivo está vazio",
     "couldNotParseFile": "Não foi possível analisar o arquivo. Use .ainiconva.html ou .ainiconva.json",
     "unrecognizedFormat": "Formato de conversa não reconhecido"
@@ -107,6 +116,11 @@
     "addToContext": "Adicionar ao contexto da IA",
     "copiedContext": "Copiado. Cole no Cursor, Claude ou ChatGPT para adicionar esta sessão como contexto.",
     "empty": "Ainda não há sessões. Envie uma nova ou importe um arquivo de chat.",
+    "emptyTitle": "Ainda não há sessões",
+    "emptyHint": "Envie uma nova conversa para a nuvem ou importe um arquivo de chat para começar.",
+    "noResultsTitle": "Nenhuma sessão encontrada",
+    "noResultsHint": "Tente outro termo de busca ou limpe o filtro para ver todas as sessões.",
+    "clearSearch": "Limpar busca",
     "messageCount": "{{count}} mensagens",
     "updated": "Atualizado {{when}}"
   },
@@ -149,6 +163,7 @@
     "apiKey": "API key (armazenada só neste navegador)",
     "baseUrl": "URL base",
     "hint": "Sua API key fica neste navegador e só é enviada para gerar a próxima resposta.",
+    "save": "Salvar",
     "placeholder": "Mensagem…",
     "send": "Enviar",
     "providers": {

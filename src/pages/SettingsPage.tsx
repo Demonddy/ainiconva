@@ -78,6 +78,30 @@ export function SettingsPage() {
       </section>
 
       <section className="glass rounded-3xl p-4 sm:p-5">
+        <h2 className="text-lg font-medium">{t("settings.cliTitle")}</h2>
+        <p className="mt-2 text-sm text-white/70">{t("settings.cliIntro")}</p>
+        <ol className="mt-3 list-decimal space-y-2 ps-5 text-sm text-white/75">
+          <li>{t("settings.cliStep1", { origin })}</li>
+          <li>{t("settings.cliStep2")}</li>
+        </ol>
+        <p className="mt-4 break-all rounded-2xl bg-black/30 px-3 py-2.5 font-mono text-xs text-emerald-100">
+          {t("settings.cliLogin", { origin })}
+        </p>
+        <p className="mt-2 break-all rounded-2xl bg-black/20 px-3 py-2.5 font-mono text-xs">{t("settings.cliList")}</p>
+        <p className="mt-2 break-all rounded-2xl bg-black/20 px-3 py-2.5 font-mono text-xs">{t("settings.cliPull")}</p>
+        <p className="mt-2 break-all rounded-2xl bg-black/20 px-3 py-2.5 font-mono text-xs">{t("settings.cliPush")}</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button
+            className="glass-strong rounded-full px-4 py-2.5 text-sm font-medium"
+            type="button"
+            onClick={() => void copy(t("settings.cliLogin", { origin }), "cli-login")}
+          >
+            {copied === "cli-login" ? t("settings.copied") : t("settings.copySnippet")}
+          </button>
+        </div>
+      </section>
+
+      <section className="glass rounded-3xl p-4 sm:p-5">
         <h2 className="mb-3 font-medium">{t("settings.pickClient")}</h2>
         <div className="mb-4 flex flex-wrap gap-2">
           {clients.map((client) => (

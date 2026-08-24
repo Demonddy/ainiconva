@@ -72,7 +72,7 @@
       "Create private share links when you ask for them",
       "Forward continue-chat requests to the AI provider you chose",
       "Prevent abuse (rate limits, invalid tokens, oversized payloads)",
-      "Operate, debug, and protect the Service"
+      "Operate, debug, and protect the Service, including a private operator console that shows account and session metadata (not decrypted message bodies) so we can handle support and abuse"
     ],
     "basis": "Where data-protection law requires a legal basis, we rely on: performance of the contract to provide the Service you requested; our legitimate interests in security and reliable operation; and your instructions when you enter optional profile details or continue a chat with a third-party model."
   },

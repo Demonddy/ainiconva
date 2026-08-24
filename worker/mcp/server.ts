@@ -13,7 +13,7 @@ export type McpAuthProps = {
 export class AiniconvaMCP extends McpAgent<Env, Record<string, never>, McpAuthProps> {
   server = new McpServer({
     name: "ainiconva",
-    version: "0.3.0",
+    version: "0.5.0",
   });
 
   async init() {

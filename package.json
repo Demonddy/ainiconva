@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "mcp": "tsx mcp/src/cli.ts",
     "mcp:login": "tsx mcp/src/cli.ts login",
+    "ainiconva": "tsx mcp/src/cli.ts",
     "mcp:build": "npm run build --prefix mcp",
     "worker:dev": "wrangler dev",
     "cf:login": "wrangler login",

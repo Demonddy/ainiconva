@@ -14,7 +14,7 @@ function spawnInherit(command: string, args: string[], options: SpawnOptions = {
   });
 }
 
-function openBrowser(url: string) {
+export function openBrowser(url: string) {
   const escaped = url.replace(/"/g, '\\"');
   const cmd =
     process.platform === "win32"
@@ -43,7 +43,7 @@ export async function runOAuthLogin(argv: string[]) {
 
   console.error("\nSigned in. OAuth tokens saved by mcp-remote (~/.mcp-auth/).");
   console.error("Add to MCP config:");
-  console.error(`  npx -y @ainiconva/mcp  (with AINICONVA_APP_URL=${appUrl})`);
+  console.error(`  npx -y ainiconva  (with AINICONVA_APP_URL=${appUrl})`);
 }
 
 /** Stdio MCP proxy → remote /mcp with stored OAuth (via mcp-remote). */
