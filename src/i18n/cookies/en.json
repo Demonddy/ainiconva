@@ -1,0 +1,62 @@
+{
+  "kicker": "Legal",
+  "title": "Cookie Policy",
+  "officialNotice": "The English version is the official legal text. This policy explains how {{brand}} uses cookies and similar technologies. It should be read with our Privacy Policy.",
+  "intro": "{{brand}} is a web application. Like most signed-in apps, we use cookies and browser storage that are necessary to keep you logged in and to remember preferences you set. We do not use advertising cookies, marketing pixels, or cross-site trackers.",
+  "contents": "Contents",
+  "contentsAria": "Cookie policy contents",
+  "sections": {
+    "what": "1. What are cookies?",
+    "how": "2. How we use them",
+    "types": "3. Categories we use",
+    "third": "4. Third parties",
+    "control": "5. Your choices",
+    "changes": "6. Changes",
+    "contact": "7. Contact"
+  },
+  "what": {
+    "p1": "Cookies are small text files stored on your device. “Similar technologies” include local storage, session storage, and similar browser mechanisms that store data locally."
+  },
+  "how": {
+    "p1": "We use these technologies to:",
+    "items": [
+      "Authenticate you and keep your session secure after sign-in",
+      "Remember language and interface preferences",
+      "Store optional AI continue-chat preferences (provider, model, API key) only on your device",
+      "Remember that you acknowledged this Cookie Policy notice",
+      "Operate security controls such as CSRF protection where applicable"
+    ]
+  },
+  "types": {
+    "intro": "Under common EU/UK classifications:",
+    "strictTitle": "Strictly necessary",
+    "strict": "Required for sign-in, account security, and core Service functions. These do not require consent under ePrivacy rules for essential services, but we still describe them here for transparency.",
+    "prefTitle": "Preferences (first-party)",
+    "pref": "Language selection and “cookie notice dismissed” flags stored locally. They do not track you across other websites.",
+    "funcTitle": "Functional (first-party, optional features)",
+    "func": "Local AI preferences (including an API key if you choose to save one). Clearing site data removes them. Anyone with access to your browser profile can read a stored key.",
+    "analyticsTitle": "Analytics and advertising",
+    "analytics": "We do not set third-party advertising cookies and do not run marketing pixels on the Service. Infrastructure providers (Cloudflare, Supabase) may process technical request logs as described in the Privacy Policy; that is not advertising tracking."
+  },
+  "third": {
+    "p1": "Authentication and API traffic may involve cookies or tokens managed by our processors (for example Supabase Auth session storage). Cloudflare may set security-related cookies when protecting the site. Those processors act on our instructions to deliver the Service."
+  },
+  "control": {
+    "p1": "You can:",
+    "items": [
+      "Sign out to end the server-side session associated with your browser",
+      "Clear cookies and site data in your browser settings",
+      "Use private/incognito windows (you will need to sign in again)",
+      "Revoke MCP tokens in Connect settings"
+    ],
+    "p2": "If you block all cookies or local storage, sign-in and some features may not work.",
+    "p3": "Because we do not use optional advertising cookies, we do not show a multi-category consent banner. We show a short notice so you know essential storage is used and can open this policy."
+  },
+  "changes": {
+    "p1": "We may update this Cookie Policy by posting a revised version with a new “Last updated” date. Material changes will be noted when reasonably possible."
+  },
+  "contact": {
+    "p1": "Questions: privacy@ainiconva.com · https://privacy.ainiconva.com",
+    "p2": "Cookie Policy URL: https://cookies.ainiconva.com"
+  }
+}

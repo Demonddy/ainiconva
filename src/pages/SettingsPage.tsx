@@ -203,59 +203,59 @@ export function SettingsPage() {
         {showAdvanced ? (
           <div className="mt-4 space-y-4 border-t border-white/10 pt-4">
             <p className="text-sm text-white/60">{t("settings.advancedHint")}</p>
-            <form
+        <form
               className="flex flex-col gap-2 sm:flex-row"
-              onSubmit={async (event) => {
-                event.preventDefault();
-                setError(null);
-                try {
-                  const created = await createAccessToken(name.trim() || "MCP");
-                  setFreshToken(created.token);
-                  await refresh();
-                } catch (err) {
+          onSubmit={async (event) => {
+            event.preventDefault();
+            setError(null);
+            try {
+              const created = await createAccessToken(name.trim() || "MCP");
+              setFreshToken(created.token);
+              await refresh();
+            } catch (err) {
                   setError(err instanceof Error ? err.message : t("errors.couldNotCreateToken"));
-                }
-              }}
-            >
-              <input
-                className="flex-1 rounded-2xl border border-white/20 bg-white/10 px-3 py-3 outline-none"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
+            }
+          }}
+        >
+          <input
+            className="flex-1 rounded-2xl border border-white/20 bg-white/10 px-3 py-3 outline-none"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
                 placeholder={t("settings.tokenName")}
-              />
-              <button className="glass-strong rounded-full px-4 py-3 text-sm" type="submit">
+          />
+          <button className="glass-strong rounded-full px-4 py-3 text-sm" type="submit">
                 {t("settings.createToken")}
-              </button>
-            </form>
-            {freshToken ? (
+          </button>
+        </form>
+        {freshToken ? (
               <p className="break-all rounded-2xl bg-emerald-400/10 p-3 text-sm">
                 {t("settings.copyToken")}
-                <br />
-                <code>{freshToken}</code>
-              </p>
-            ) : null}
-            <ul className="space-y-2 text-sm">
-              {tokens.map((token) => (
-                <li key={token.id} className="flex items-center justify-between gap-3 rounded-2xl bg-white/8 px-3 py-2">
-                  <span>
-                    {token.name} · {token.token_prefix}…{" "}
+            <br />
+            <code>{freshToken}</code>
+          </p>
+        ) : null}
+        <ul className="space-y-2 text-sm">
+          {tokens.map((token) => (
+            <li key={token.id} className="flex items-center justify-between gap-3 rounded-2xl bg-white/8 px-3 py-2">
+              <span>
+                {token.name} · {token.token_prefix}…{" "}
                     {token.revoked_at ? <span className="text-white/45">{t("settings.revoked")}</span> : null}
-                  </span>
-                  {!token.revoked_at ? (
-                    <button
-                      className="text-rose-100"
-                      type="button"
-                      onClick={async () => {
-                        await revokeAccessToken(token.id);
-                        await refresh();
-                      }}
-                    >
+              </span>
+              {!token.revoked_at ? (
+                <button
+                  className="text-rose-100"
+                  type="button"
+                  onClick={async () => {
+                    await revokeAccessToken(token.id);
+                    await refresh();
+                  }}
+                >
                       {t("settings.revoke")}
-                    </button>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
+                </button>
+              ) : null}
+            </li>
+          ))}
+        </ul>
           </div>
         ) : null}
       </section>

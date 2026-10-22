@@ -16,7 +16,10 @@
     "privacy": "プライバシー",
     "privacyPolicy": "プライバシーポリシー",
     "source": "ソース",
-    "admin": "管理"
+    "admin": "管理",
+    "termsOfService": "利用規約",
+    "cookiePolicy": "クッキーポリシー",
+    "support": "サポート"
   },
   "language": {
     "label": "言語",
@@ -104,7 +107,7 @@
     "enterLibrary": "ライブラリへ",
     "createAiniconva": "{{brand}} アカウントを作成",
     "confirmEmail": "メールを確認してアカウントを有効化したあと、サインインしてください。",
-    "signupLegal": "アカウントを作成すると、{{brand}} の<privacy>プライバシーポリシー</privacy>に同意したことになります。セッションを保存するのは、プッシュ、プル、エクスポートできるようにするためであり、モデルの学習に使うためではありません。"
+    "signupLegal": "アカウントを作成すると、{{brand}}の<terms>利用規約</terms>に同意し、<privacy>プライバシーポリシー</privacy>および<cookies>クッキーポリシー</cookies>を確認したことになります。"
   },
   "library": {
     "searchChats": "チャットを検索",
@@ -302,5 +305,13 @@
         "qrAlt": "TRON USDT TRC-20 受取用 QR コード"
       }
     }
+  },
+  "legal": {
+    "effective": "Effective {{date}} · Last updated {{date}}"
+  },
+  "cookies": {
+    "noticeAria": "Cookie通知",
+    "noticeBody": "ログイン維持と設定保存のため必須のブラウザ保存領域を使用します。広告Cookieは使いません。",
+    "noticeOk": "了解"
   }
 }

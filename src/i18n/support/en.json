@@ -1,0 +1,58 @@
+{
+  "kicker": "Help",
+  "title": "Support",
+  "officialNotice": "We aim to respond to support requests within a few business days. For privacy or legal requests, use the dedicated addresses below so we can route them correctly.",
+  "intro": "Need help with {{brand}}? Use this page for product questions, account issues, MCP connection problems, and abuse reports.",
+  "contents": "Contents",
+  "contentsAria": "Support contents",
+  "sections": {
+    "contact": "1. Contact",
+    "channels": "2. Channels",
+    "faq": "3. Common questions",
+    "abuse": "4. Abuse and security",
+    "status": "5. Status and status pages"
+  },
+  "contact": {
+    "p1": "Email us at support@ainiconva.com from the address on your {{brand}} account when possible. Include: your account email, what you tried, error messages, and your AI client (Cursor, Claude, etc.).",
+    "p2": "Do not send passwords, MCP tokens, or API keys by email. Revoke a leaked token in Connect immediately."
+  },
+  "channels": {
+    "items": [
+      "Product support: support@ainiconva.com · https://support.ainiconva.com",
+      "Privacy and data requests: privacy@ainiconva.com · https://privacy.ainiconva.com",
+      "Legal / Terms: legal@ainiconva.com · https://terms.ainiconva.com",
+      "Cookies: https://cookies.ainiconva.com",
+      "Source and issues: github.com/Demonddy/ainiconva"
+    ]
+  },
+  "faq": {
+    "items": [
+      {
+        "q": "I cannot sign in.",
+        "a": "Confirm you verified your email. Check that Supabase redirect URLs include the site you are using. Try a private window or clear site data for ainiconva.com, then sign in again."
+      },
+      {
+        "q": "MCP will not connect.",
+        "a": "Copy https://ainiconva.com/mcp (or your Worker MCP URL) from Connect, paste it into your client, approve OAuth, and sign in with the same {{brand}} account. Restart the client if tools do not appear."
+      },
+      {
+        "q": "My library is empty after login.",
+        "a": "Confirm you are on the same account used when you pushed sessions. Check MCP login email vs web login email."
+      },
+      {
+        "q": "How do I delete my account or data?",
+        "a": "Delete sessions in the Library, revoke tokens in Connect, then email privacy@ainiconva.com from your account address to request full account deletion."
+      },
+      {
+        "q": "Where are the legal documents?",
+        "a": "Terms: terms.ainiconva.com · Privacy: privacy.ainiconva.com · Cookies: cookies.ainiconva.com"
+      }
+    ]
+  },
+  "abuse": {
+    "p1": "Report phishing, unauthorized access, or malware related to {{brand}} to support@ainiconva.com with subject “Security”. For a suspected token leak, revoke the token first, then email us."
+  },
+  "status": {
+    "p1": "If the app is unreachable, check your network and https://ainiconva.com. Infrastructure depends on Cloudflare and Supabase; widespread outages on those providers can affect {{brand}}."
+  }
+}

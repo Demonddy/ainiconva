@@ -16,7 +16,10 @@
     "privacy": "الخصوصية",
     "privacyPolicy": "سياسة الخصوصية",
     "source": "المصدر",
-    "admin": "الإدارة"
+    "admin": "الإدارة",
+    "termsOfService": "شروط الخدمة",
+    "cookiePolicy": "سياسة ملفات تعريف الارتباط",
+    "support": "الدعم"
   },
   "language": {
     "label": "اللغة",
@@ -104,7 +107,7 @@
     "enterLibrary": "دخول المكتبة",
     "createAiniconva": "إنشاء حساب {{brand}}",
     "confirmEmail": "تحقق من بريدك لتأكيد الحساب، ثم سجّل الدخول.",
-    "signupLegal": "بإنشاء حساب فإنك تقرّ ب<privacy>سياسة الخصوصية</privacy> الخاصة بـ {{brand}}. نخزّن جلساتك لتتمكّن من دفعها وسحبها وتصديرها — لا لتدريب نموذج عليها."
+    "signupLegal": "بإنشاء حساب فإنك توافق على <terms>شروط الخدمة</terms> الخاصة بـ {{brand}} وتقر بـ <privacy>سياسة الخصوصية</privacy> و<cookies>سياسة ملفات تعريف الارتباط</cookies>."
   },
   "library": {
     "searchChats": "البحث في الدردشات",
@@ -302,5 +305,13 @@
         "qrAlt": "رمز QR لاستلام USDT TRC-20 على TRON"
       }
     }
+  },
+  "legal": {
+    "effective": "Effective {{date}} · Last updated {{date}}"
+  },
+  "cookies": {
+    "noticeAria": "إشعار ملفات تعريف الارتباط",
+    "noticeBody": "نستخدم تخزين المتصفح الضروري لإبقائك مسجلاً وتذكر التفضيلات. لا نستخدم ملفات تعريف الارتباط الإعلانية.",
+    "noticeOk": "حسناً"
   }
 }

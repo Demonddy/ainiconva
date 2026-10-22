@@ -15,8 +15,19 @@
     "signOut": "Sign out",
     "privacy": "Privacy",
     "privacyPolicy": "Privacy Policy",
+    "termsOfService": "Terms of Service",
+    "cookiePolicy": "Cookie Policy",
+    "support": "Support",
     "source": "Source",
     "admin": "Admin"
+  },
+  "legal": {
+    "effective": "Effective {{date}} · Last updated {{date}}"
+  },
+  "cookies": {
+    "noticeAria": "Cookie notice",
+    "noticeBody": "We use essential browser storage to keep you signed in and remember preferences. We do not use advertising cookies.",
+    "noticeOk": "Got it"
   },
   "language": {
     "label": "Language",
@@ -256,7 +267,7 @@
     "saveNewPassword": "Save new password",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
-    "signupLegal": "By creating an account you acknowledge {{brand}}'s <privacy>Privacy Policy</privacy>. We store your sessions so you can push, pull, and export them — not to train a model on them."
+    "signupLegal": "By creating an account you agree to {{brand}}'s <terms>Terms of Service</terms> and acknowledge the <privacy>Privacy Policy</privacy> and <cookies>Cookie Policy</cookies>. We store your sessions so you can push, pull, and export them — not to train a model on them."
   },
   "library": {
     "searchChats": "Search chats",

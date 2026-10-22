@@ -16,7 +16,10 @@
     "privacy": "隐私",
     "privacyPolicy": "隐私政策",
     "source": "源码",
-    "admin": "管理"
+    "admin": "管理",
+    "termsOfService": "服务条款",
+    "cookiePolicy": "Cookie 政策",
+    "support": "支持"
   },
   "language": {
     "label": "语言",
@@ -104,7 +107,7 @@
     "enterLibrary": "进入资料库",
     "createAiniconva": "创建 {{brand}} 账户",
     "confirmEmail": "请查收邮件以确认账户，然后再登录。",
-    "signupLegal": "创建账户即表示你已知悉 {{brand}} 的<privacy>隐私政策</privacy>。我们存储你的会话，是为了让你能够推送、拉取和导出它们——而不是用它们来训练模型。"
+    "signupLegal": "创建账户即表示您同意 {{brand}} 的<terms>服务条款</terms>，并确认已阅读<privacy>隐私政策</privacy>与<cookies>Cookie 政策</cookies>。"
   },
   "library": {
     "searchChats": "搜索对话",
@@ -302,5 +305,13 @@
         "qrAlt": "TRON USDT TRC-20 收款 QR 码"
       }
     }
+  },
+  "legal": {
+    "effective": "Effective {{date}} · Last updated {{date}}"
+  },
+  "cookies": {
+    "noticeAria": "Cookie 提示",
+    "noticeBody": "我们使用必要的浏览器存储以保持登录并记住偏好。我们不使用广告 Cookie。",
+    "noticeOk": "知道了"
   }
 }

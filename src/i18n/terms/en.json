@@ -1,0 +1,101 @@
+{
+  "kicker": "Legal",
+  "title": "Terms of Service",
+  "officialNotice": "The English version is the official legal text. Other languages, if provided, are for convenience only. These Terms are a contract between you and Ainiconva. They are not a substitute for advice from your own lawyer.",
+  "intro": "These Terms of Service (“Terms”) govern your access to and use of {{brand}} websites, APIs, CLI, Model Context Protocol (MCP) tools, and related services (the “Service”). By creating an account, connecting an MCP client, or using the Service, you agree to these Terms and to our Privacy Policy and Cookie Policy.",
+  "contents": "Contents",
+  "contentsAria": "Terms contents",
+  "sections": {
+    "agreement": "1. Agreement",
+    "service": "2. The Service",
+    "accounts": "3. Accounts",
+    "acceptable": "4. Acceptable use",
+    "content": "5. Your content",
+    "mcp": "6. MCP and third-party AI",
+    "ip": "7. Our intellectual property",
+    "donations": "8. Donations",
+    "disclaimer": "9. Disclaimers",
+    "liability": "10. Limitation of liability",
+    "indemnity": "11. Indemnity",
+    "termination": "12. Suspension and termination",
+    "changes": "13. Changes",
+    "law": "14. Governing law",
+    "contact": "15. Contact"
+  },
+  "agreement": {
+    "p1": "If you use the Service on behalf of an organization, you represent that you have authority to bind that organization, and “you” includes that organization.",
+    "p2": "If you do not agree, do not use the Service."
+  },
+  "service": {
+    "p1": "{{brand}} provides encrypted cloud storage and tools for AI conversation sessions: create, store, export, share, merge, and continue sessions, including via MCP and a terminal CLI.",
+    "p2": "{{brand}} is a library and connectivity layer. We are not an AI model provider. Models you use through Cursor, Claude, ChatGPT, OpenRouter, or other clients are provided by those third parties under their own terms.",
+    "p3": "We may change, suspend, or discontinue features with reasonable notice when practicable. Beta or experimental features may change without notice."
+  },
+  "accounts": {
+    "p1": "You must provide accurate registration information and keep your credentials confidential. You are responsible for activity under your account.",
+    "p2": "You must be at least 16 years old (or the higher age of digital consent in your country). The Service is not directed to children under 16.",
+    "p3": "Notify us promptly at support@ainiconva.com if you suspect unauthorized access. We may require email verification and may refuse or reclaim usernames that infringe rights or cause confusion."
+  },
+  "acceptable": {
+    "intro": "You agree not to:",
+    "items": [
+      "Violate applicable law, including export controls, privacy, and intellectual property laws",
+      "Upload malware, attempt to probe or disrupt the Service, or circumvent rate limits, authentication, or encryption",
+      "Access another user’s sessions, tokens, or accounts without authorization",
+      "Use the Service to store or distribute illegal content, or content you do not have rights to process",
+      "Misrepresent affiliation with {{brand}}, or use the Service to phish, spam, or defraud others",
+      "Resell the Service as a competing white-label product without a separate written agreement",
+      "Abuse share links or MCP access in a way that harms other users or the infrastructure"
+    ],
+    "p2": "We may investigate and take action (including suspension) for suspected violations."
+  },
+  "content": {
+    "p1": "You retain ownership of the conversation content and other materials you submit (“Your Content”). You grant {{brand}} a limited, worldwide, non-exclusive license to host, encrypt, transmit, display, and process Your Content solely to operate and improve the Service as you direct (for example, when you pull a session into an AI client).",
+    "p2": "You represent that you have the rights needed to submit Your Content and that doing so does not violate law or third-party rights.",
+    "p3": "You can delete sessions and export files. Deletion removes content from active systems; backups and logs may persist for a limited operational period as described in the Privacy Policy.",
+    "p4": "Share links that include a secret grant read access to anyone with the URL. Treat them like passwords."
+  },
+  "mcp": {
+    "p1": "When you connect MCP or continue a chat, transcripts and prompts may be sent to third-party AI providers you choose. Those providers’ terms and privacy policies apply to that processing. {{brand}} is not responsible for their models, outputs, retention, or outages.",
+    "p2": "API keys you store in the browser remain on your device except when sent to our API to fulfill a continue-chat request you initiate. We do not store those keys in our database.",
+    "p3": "MCP access tokens are secrets. You are responsible for rotating and revoking them."
+  },
+  "ip": {
+    "p1": "The Service, including software, branding, and documentation (excluding Your Content), is owned by {{brand}} and its licensors. These Terms do not grant you a license to copy, modify, or redistribute our software except as allowed by an applicable open-source license for published source code.",
+    "p2": "Feedback you provide may be used by us without obligation to you."
+  },
+  "donations": {
+    "p1": "Optional cryptocurrency donations are voluntary and non-refundable once confirmed on-chain. Donations do not purchase equity, tokens of ownership, or guaranteed features. Blockchain transactions are public and irreversible."
+  },
+  "disclaimer": {
+    "p1": "THE SERVICE IS PROVIDED “AS IS” AND “AS AVAILABLE.” TO THE MAXIMUM EXTENT PERMITTED BY LAW, WE DISCLAIM ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.",
+    "p2": "We do not warrant that the Service will be uninterrupted, error-free, or that encryption or backups will prevent all loss. You are responsible for exporting important sessions.",
+    "p3": "AI outputs obtained through third-party models may be inaccurate or inappropriate. You are responsible for how you use those outputs."
+  },
+  "liability": {
+    "p1": "TO THE MAXIMUM EXTENT PERMITTED BY LAW, {{brand}} AND ITS OPERATORS WILL NOT BE LIABLE FOR INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR FOR LOST PROFITS, DATA, OR GOODWILL, ARISING FROM YOUR USE OF THE SERVICE.",
+    "p2": "OUR TOTAL LIABILITY FOR ANY CLAIM ARISING OUT OF THESE TERMS OR THE SERVICE WILL NOT EXCEED THE GREATER OF (A) THE AMOUNTS YOU PAID US FOR THE SERVICE IN THE TWELVE MONTHS BEFORE THE CLAIM (CURRENTLY ZERO FOR THE FREE SERVICE) OR (B) ONE HUNDRED U.S. DOLLARS (US $100).",
+    "p3": "Some jurisdictions do not allow certain limitations; in those places, our liability is limited to the fullest extent allowed."
+  },
+  "indemnity": {
+    "p1": "You will defend and indemnify {{brand}} and its operators against claims, damages, and expenses (including reasonable legal fees) arising from Your Content, your misuse of the Service, or your violation of these Terms or applicable law."
+  },
+  "termination": {
+    "p1": "You may stop using the Service and request account deletion as described in the Privacy Policy.",
+    "p2": "We may suspend or terminate access if you breach these Terms, if required by law, or to protect the Service or other users. We will try to provide notice when reasonable.",
+    "p3": "Sections that by nature should survive (including intellectual property, disclaimers, liability limits, and indemnity) survive termination."
+  },
+  "changes": {
+    "p1": "We may update these Terms by posting a revised version with a new “Last updated” date. Material changes will be highlighted when reasonably possible. Continued use after the effective date constitutes acceptance. If you disagree, stop using the Service and delete your account."
+  },
+  "law": {
+    "p1": "These Terms are governed by the laws of the jurisdiction in which the {{brand}} operator principally resides, excluding conflict-of-law rules, unless mandatory consumer protections in your country of residence require otherwise.",
+    "p2": "Before filing a claim, you agree to contact legal@ainiconva.com and attempt good-faith resolution for at least thirty (30) days.",
+    "p3": "Courts or arbitration forums with competent jurisdiction over the operator may hear disputes, subject to any non-waivable consumer rights you have locally."
+  },
+  "contact": {
+    "p1": "Questions about these Terms: legal@ainiconva.com",
+    "p2": "Product support: support@ainiconva.com · https://support.ainiconva.com",
+    "p3": "Privacy: privacy@ainiconva.com · https://privacy.ainiconva.com"
+  }
+}

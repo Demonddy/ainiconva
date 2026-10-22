@@ -218,6 +218,10 @@ export function PrivacyPage() {
         <Section id="contact" title={t("sections.contact")}>
           <p>{t("contact.p1")}</p>
           <p>
+            <a className="text-sky-200/90 underline-offset-2 hover:underline" href="mailto:privacy@ainiconva.com">
+              privacy@ainiconva.com
+            </a>
+            {" · "}
             <a
               className="text-sky-200/90 underline-offset-2 hover:underline"
               href="https://github.com/Demonddy/ainiconva"

@@ -17,6 +17,11 @@ import { CliConnectPage } from "./pages/CliConnectPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { DonatePage } from "./pages/DonatePage";
 import { PrivacyPage } from "./pages/PrivacyPage";
+import { TermsPage } from "./pages/TermsPage";
+import { CookiesPage } from "./pages/CookiesPage";
+import { SupportPage } from "./pages/SupportPage";
+import { CookieNotice } from "./components/CookieNotice";
+import { SubdomainLegalGate } from "./components/SubdomainLegalGate";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage";
 import { AdminOverviewPage } from "./pages/admin/AdminOverviewPage";
 import { AdminUsersPage } from "./pages/admin/AdminUsersPage";
@@ -58,10 +63,15 @@ export default function App() {
         <ToastProvider>
           <AuthProvider>
             <BrowserRouter>
+            <SubdomainLegalGate>
+            <CookieNotice />
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/donate" element={<DonatePage />} />
               <Route path="/privacy" element={<PrivacyPage />} />
+              <Route path="/terms" element={<TermsPage />} />
+              <Route path="/cookies" element={<CookiesPage />} />
+              <Route path="/support" element={<SupportPage />} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/share/:id" element={<SharePage />} />
               <Route path="/connect/mcp" element={<McpConnectPage />} />
@@ -88,6 +98,7 @@ export default function App() {
                 </Route>
               </Route>
             </Routes>
+            </SubdomainLegalGate>
             </BrowserRouter>
           </AuthProvider>
         </ToastProvider>

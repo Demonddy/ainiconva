@@ -144,7 +144,7 @@
     "p1": "If we change this policy in a material way, we will update this page and the “Last updated” date. Continued use of the Service after the update means you accept the revised policy. For significant changes that affect your rights, we will provide additional notice where reasonably possible, such as an in-app notice or an email to the address on your account."
   },
   "contact": {
-    "p1": "Privacy questions, access requests, and deletion requests: open an issue on the {{brand}} source repository and title it so we can see it is a privacy request.",
-    "p3": "If we publish a dedicated privacy email later, we will list it here. Until then, GitHub is the official channel."
+    "p1": "Privacy questions, access requests, and deletion requests: email privacy@ainiconva.com from the address on your account, or visit https://privacy.ainiconva.com. You may also open a GitHub issue titled as a privacy request.",
+    "p3": "Support: support@ainiconva.com · Terms: legal@ainiconva.com · https://terms.ainiconva.com · Cookies: https://cookies.ainiconva.com"
   }
 }

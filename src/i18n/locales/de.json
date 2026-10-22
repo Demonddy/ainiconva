@@ -16,7 +16,10 @@
     "privacy": "Datenschutz",
     "privacyPolicy": "Datenschutzerklärung",
     "source": "Quellcode",
-    "admin": "Admin"
+    "admin": "Admin",
+    "termsOfService": "Nutzungsbedingungen",
+    "cookiePolicy": "Cookie-Richtlinie",
+    "support": "Support"
   },
   "language": {
     "label": "Sprache",
@@ -104,7 +107,7 @@
     "enterLibrary": "Zur Bibliothek",
     "createAiniconva": "{{brand}}-Konto erstellen",
     "confirmEmail": "Prüfe deine E-Mail, um das Konto zu bestätigen, und melde dich dann an.",
-    "signupLegal": "Mit dem Erstellen eines Kontos nimmst du die <privacy>Datenschutzerklärung</privacy> von {{brand}} zur Kenntnis. Wir speichern deine Sitzungen, damit du sie hochladen, abrufen und exportieren kannst — nicht, um ein Modell damit zu trainieren."
+    "signupLegal": "Mit dem Erstellen eines Kontos akzeptierst du die <terms>Nutzungsbedingungen</terms> von {{brand}} und nimmst die <privacy>Datenschutzerklärung</privacy> sowie die <cookies>Cookie-Richtlinie</cookies> zur Kenntnis."
   },
   "library": {
     "searchChats": "Chats durchsuchen",
@@ -302,5 +305,13 @@
         "qrAlt": "QR-Code zum Empfang von USDT TRC-20 auf TRON"
       }
     }
+  },
+  "legal": {
+    "effective": "Effective {{date}} · Last updated {{date}}"
+  },
+  "cookies": {
+    "noticeAria": "Cookie-Hinweis",
+    "noticeBody": "Wir verwenden notwendiges Browser-Speicher, um dich angemeldet zu halten und Einstellungen zu speichern. Wir nutzen keine Werbe-Cookies.",
+    "noticeOk": "Verstanden"
   }
 }

@@ -19,24 +19,66 @@ const privacyModules = import.meta.glob("./privacy/*.json", { eager: true, impor
   string,
   Record<string, unknown>
 >;
+const termsModules = import.meta.glob("./terms/*.json", { eager: true, import: "default" }) as Record<
+  string,
+  Record<string, unknown>
+>;
+const cookiesModules = import.meta.glob("./cookies/*.json", { eager: true, import: "default" }) as Record<
+  string,
+  Record<string, unknown>
+>;
+const supportModules = import.meta.glob("./support/*.json", { eager: true, import: "default" }) as Record<
+  string,
+  Record<string, unknown>
+>;
+
+type Bundle = {
+  translation?: Record<string, unknown>;
+  privacy?: Record<string, unknown>;
+  terms?: Record<string, unknown>;
+  cookies?: Record<string, unknown>;
+  support?: Record<string, unknown>;
+};
 
 function localeFromPath(path: string): AppLocale | null {
   const file = path.split("/").pop()?.replace(/\.json$/, "") ?? "";
   return isAppLocale(file) ? file : null;
 }
 
-function buildResources() {
-  const resources: Record<string, { translation?: Record<string, unknown>; privacy?: Record<string, unknown> }> = {};
-
-  for (const [path, data] of Object.entries(uiModules)) {
+function mergeNs(
+  resources: Record<string, Bundle>,
+  modules: Record<string, Record<string, unknown>>,
+  ns: keyof Bundle,
+) {
+  for (const [path, data] of Object.entries(modules)) {
     const locale = localeFromPath(path);
     if (!locale) continue;
-    resources[locale] = { ...resources[locale], translation: data };
+    resources[locale] = { ...resources[locale], [ns]: data };
   }
-  for (const [path, data] of Object.entries(privacyModules)) {
-    const locale = localeFromPath(path);
-    if (!locale) continue;
-    resources[locale] = { ...resources[locale], privacy: data };
+}
+
+function buildResources() {
+  const resources: Record<string, Bundle> = {};
+
+  mergeNs(resources, uiModules, "translation");
+  mergeNs(resources, privacyModules, "privacy");
+  mergeNs(resources, termsModules, "terms");
+  mergeNs(resources, cookiesModules, "cookies");
+  mergeNs(resources, supportModules, "support");
+
+  // Legal docs: English is official; fall back for locales without translations.
+  const en = resources.en;
+  if (en) {
+    for (const locale of LOCALES) {
+      if (locale === "en") continue;
+      const bundle = resources[locale] ?? {};
+      resources[locale] = {
+        ...bundle,
+        terms: bundle.terms ?? en.terms,
+        cookies: bundle.cookies ?? en.cookies,
+        support: bundle.support ?? en.support,
+      };
+    }
   }
 
   for (const locale of LOCALES) {
@@ -59,7 +101,7 @@ function buildResources() {
 export async function initI18n() {
   await i18n.use(LanguageDetector).use(initReactI18next).init({
     resources: buildResources(),
-    ns: ["translation", "privacy"],
+    ns: ["translation", "privacy", "terms", "cookies", "support"],
     defaultNS: "translation",
     fallbackLng: "en",
     supportedLngs: [...LOCALES, "zh-cn", "pt-br", "zh", "zh-Hans", "pt"],

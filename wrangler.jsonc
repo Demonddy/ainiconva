@@ -8,6 +8,16 @@
   "workers_dev": true,
   "preview_urls": true,
   "keep_vars": true,
+  // Attach after ainiconva.com is on this Cloudflare account (see docs/CUSTOM_DOMAINS.md).
+  // "routes": [
+  //   { "pattern": "ainiconva.com", "custom_domain": true },
+  //   { "pattern": "www.ainiconva.com", "custom_domain": true },
+  //   { "pattern": "terms.ainiconva.com", "custom_domain": true },
+  //   { "pattern": "privacy.ainiconva.com", "custom_domain": true },
+  //   { "pattern": "cookies.ainiconva.com", "custom_domain": true },
+  //   { "pattern": "support.ainiconva.com", "custom_domain": true },
+  //   { "pattern": "legal.ainiconva.com", "custom_domain": true }
+  // ],
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application",

@@ -164,14 +164,24 @@ export function HomePage() {
                   <Trans
                     i18nKey="auth.signupLegal"
                     components={{
+                      terms: <Link className="text-white/75 underline-offset-2 hover:underline" to="/terms" />,
                       privacy: <Link className="text-white/75 underline-offset-2 hover:underline" to="/privacy" />,
+                      cookies: <Link className="text-white/75 underline-offset-2 hover:underline" to="/cookies" />,
                     }}
                   />
                 </p>
               ) : (
                 <p className="mt-3 text-center text-xs text-white/45">
+                  <Link className="underline-offset-2 hover:text-white/75 hover:underline" to="/terms">
+                    {t("nav.termsOfService")}
+                  </Link>
+                  {" · "}
                   <Link className="underline-offset-2 hover:text-white/75 hover:underline" to="/privacy">
                     {t("nav.privacyPolicy")}
+                  </Link>
+                  {" · "}
+                  <Link className="underline-offset-2 hover:text-white/75 hover:underline" to="/support">
+                    {t("nav.support")}
                   </Link>
                 </p>
               )}

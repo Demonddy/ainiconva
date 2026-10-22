@@ -23,6 +23,18 @@ gain your control now. only on ainiconva encrypted,secure and reliable cloud env
 
 That calls `add_to_context`. The model should treat the transcript as prior history and continue from the last message.
 
+## Legal & support
+
+| Document | Path (any host) | Production subdomain |
+| --- | --- | --- |
+| Terms of Service | `/terms` | https://terms.ainiconva.com |
+| Privacy Policy | `/privacy` | https://privacy.ainiconva.com |
+| Cookie Policy | `/cookies` | https://cookies.ainiconva.com |
+| Support | `/support` | https://support.ainiconva.com |
+
+Emails: `support@ainiconva.com`, `privacy@ainiconva.com`, `legal@ainiconva.com`.  
+Domain wiring: **[docs/CUSTOM_DOMAINS.md](docs/CUSTOM_DOMAINS.md)**.
+
 ## Web app
 
 ```bash

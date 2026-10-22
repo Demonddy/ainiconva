@@ -16,7 +16,10 @@
     "privacy": "Confidentialité",
     "privacyPolicy": "Politique de confidentialité",
     "source": "Code source",
-    "admin": "Admin"
+    "admin": "Admin",
+    "termsOfService": "Conditions d’utilisation",
+    "cookiePolicy": "Politique de cookies",
+    "support": "Assistance"
   },
   "language": {
     "label": "Langue",
@@ -104,7 +107,7 @@
     "enterLibrary": "Entrer dans la bibliothèque",
     "createAiniconva": "Créer un compte {{brand}}",
     "confirmEmail": "Vérifiez votre e-mail pour confirmer le compte, puis connectez-vous.",
-    "signupLegal": "En créant un compte, vous reconnaissez la <privacy>Politique de confidentialité</privacy> d’{{brand}}. Nous stockons vos sessions pour que vous puissiez les envoyer, les récupérer et les exporter — pas pour entraîner un modèle avec elles."
+    "signupLegal": "En créant un compte, vous acceptez les <terms>Conditions d’utilisation</terms> d’{{brand}} et prenez connaissance de la <privacy>Politique de confidentialité</privacy> et de la <cookies>Politique de cookies</cookies>."
   },
   "library": {
     "searchChats": "Rechercher des chats",
@@ -302,5 +305,13 @@
         "qrAlt": "Code QR de réception USDT TRC-20 sur TRON"
       }
     }
+  },
+  "legal": {
+    "effective": "Effective {{date}} · Last updated {{date}}"
+  },
+  "cookies": {
+    "noticeAria": "Avis cookies",
+    "noticeBody": "Nous utilisons un stockage navigateur essentiel pour vous connecter et mémoriser vos préférences. Pas de cookies publicitaires.",
+    "noticeOk": "Compris"
   }
 }
