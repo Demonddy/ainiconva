@@ -90,10 +90,18 @@
     "addApiKey": "Add your model API key to continue",
     "chooseModel": "Choose a model name",
     "customHttps": "Custom provider URL must be public HTTPS",
+    "localLlmUrl": "Local LLM URL must be http://127.0.0.1, http://localhost, or http://[::1]",
+    "localLlmFailed": "Could not reach your local LLM. Start Ollama or LM Studio, allow this site in CORS (OLLAMA_ORIGINS), and check the base URL.",
     "invalidAiResponse": "Invalid response from AI",
     "networkOffline": "Can't reach the server. Check your internet connection and try again.",
     "serverUnavailable": "The server returned an unexpected response. Try again in a moment.",
     "invalidCredentials": "Email or password is incorrect.",
+    "weakPassword": "Please choose a stronger password. Ainiconva does not accept weak or commonly used passwords.",
+    "authLinkInvalid": "This link or code is missing, expired, or already used. Request a new one.",
+    "couldNotSendCode": "Could not send a one-time code. Check the address and try again.",
+    "couldNotUpdateEmail": "Could not start the email change. Try again.",
+    "emailUnchanged": "Enter a different email address.",
+    "mfaRequired": "Enter the code from your authenticator app to continue.",
     "fileEmpty": "File is empty",
     "couldNotParseFile": "Could not parse file. Use .ainiconva.html or .ainiconva.json",
     "unrecognizedFormat": "Unrecognized conversation format"
@@ -248,6 +256,16 @@
     "createAccount": "Create account",
     "email": "Email",
     "password": "Password",
+    "passwordPolicy": "Use a strong, unique password: at least 12 characters, with uppercase, lowercase, a number, and a symbol. Do not reuse passwords from other sites.",
+    "passwordRule": {
+      "length": "At least {{count}} characters",
+      "lower": "A lowercase letter",
+      "upper": "An uppercase letter",
+      "digit": "A number",
+      "special": "A symbol (!@#…)",
+      "common": "Not a common or repeated password",
+      "email": "Does not contain your email name"
+    },
     "enterLibrary": "Enter library",
     "createAiniconva": "Create {{brand}} account",
     "confirmEmail": "Check your email to confirm the account, then sign in.",
@@ -259,7 +277,7 @@
     "backToSignIn": "Back to sign in",
     "requestReset": "Request a new link",
     "resetTitle": "Choose a new password",
-    "resetBody": "Pick a strong password with at least 8 characters.",
+    "resetBody": "Choose a strong unique password. Weak and commonly used passwords are not accepted.",
     "resetInvalid": "This reset link is missing or expired. Request a fresh one from the sign-in page.",
     "resetDone": "Password updated. You are signed in.",
     "newPassword": "New password",
@@ -267,7 +285,78 @@
     "saveNewPassword": "Save new password",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
-    "signupLegal": "By creating an account you agree to {{brand}}'s <terms>Terms of Service</terms> and acknowledge the <privacy>Privacy Policy</privacy> and <cookies>Cookie Policy</cookies>. We store your sessions so you can push, pull, and export them — not to train a model on them."
+    "signupLegal": "By creating an account you agree to {{brand}}'s <terms>Terms of Service</terms> and acknowledge the <privacy>Privacy Policy</privacy> and <cookies>Cookie Policy</cookies>. We store your sessions so you can push, pull, and export them — not to train a model on them. You will set up an authenticator app for two-step verification after sign-in.",
+    "useMagicLink": "Sign in with a one-time email code",
+    "oneTimeCode": "One-time code",
+    "flows": {
+      "verifying": "Checking this secure link…",
+      "signup": {
+        "title": "Confirm your email",
+        "body": "Open the link we sent, or enter the email and one-time code from the message. This activates the account so you can sign in and set up two-step verification.",
+        "cta": "Confirm email",
+        "success": "Email confirmed. Continue into your library."
+      },
+      "invite": {
+        "title": "Accept your invitation",
+        "body": "You were invited to {{brand}}. Open the invite link, or enter the email and one-time code from the message, then choose a strong password.",
+        "cta": "Accept invitation",
+        "success": "Invitation accepted.",
+        "passwordTitle": "Choose your password",
+        "passwordBody": "Invited accounts must set a strong unique password before using the library. Weak and commonly used passwords are not accepted.",
+        "savePassword": "Save password and continue",
+        "passwordSet": "Password saved. Continue into your library."
+      },
+      "magic": {
+        "title": "Sign in with email",
+        "body": "We will send a one-time link and code to an existing {{brand}} account. After you sign in, confirm with your authenticator app. This does not create a new account.",
+        "send": "Send sign-in code",
+        "sent": "If that email is registered, a sign-in code is on its way. Check your inbox.",
+        "cta": "Sign in",
+        "success": "Signed in. Continue into your library.",
+        "resend": "Use a different email"
+      },
+      "email_change": {
+        "title": "Confirm your new email",
+        "body": "Open the link sent to the new address, or enter that email and the one-time code. Your current email stays in effect until this is confirmed.",
+        "cta": "Confirm new email",
+        "success": "Email address updated.",
+        "sent": "Check the new inbox for a confirmation link. Your current email stays active until you confirm.",
+        "profileTitle": "Sign-in email",
+        "profileBody": "Changing email requires confirmation at the new address and may ask you to re-enter a verification code.",
+        "newEmail": "New email",
+        "profileCta": "Send confirmation"
+      },
+      "recovery": {
+        "cta": "Continue",
+        "body": "Open the reset link from your email, or enter the email and one-time code, then choose a new strong password."
+      },
+      "reauth": {
+        "title": "Confirm it is you",
+        "body": "A sensitive change needs a one-time code from your email before it can proceed. This protects your password and sign-in email.",
+        "send": "Send verification code",
+        "sent": "A verification code is on its way. Enter it below.",
+        "cta": "Verify",
+        "success": "Identity confirmed. You can continue."
+      }
+    }
+  },
+  "mfa": {
+    "enrollTitle": "Protect this account",
+    "enrollBody": "Two-step verification is required. Scan the QR code with an authenticator app (1Password, Authy, Google Authenticator, or Apple Passwords), then enter the 6-digit code. Keep a backup of the secret in a password manager.",
+    "qrAlt": "Authenticator QR code",
+    "manualSecret": "Can't scan? Enter this secret",
+    "code": "Authenticator code",
+    "enable": "Enable two-step verification",
+    "enrollFailed": "Could not start authenticator setup. Try again.",
+    "challengeTitle": "Two-step verification",
+    "challengeBody": "Enter the current code from your authenticator app to confirm it is you.",
+    "verify": "Verify and continue",
+    "verifyFailed": "That code is not valid. Wait for a new code and try again.",
+    "noFactor": "No authenticator is registered on this account.",
+    "skip": "Set up later",
+    "profileTitle": "Two-step verification",
+    "profileBody": "Your encrypted sessions are protected with a password plus an authenticator app. This is required on every sign-in.",
+    "profileEnabled": "Authenticator app is enabled for this account."
   },
   "library": {
     "searchChats": "Search chats",
@@ -326,6 +415,7 @@
     "apiKey": "API key (stored only in this browser)",
     "baseUrl": "Base URL",
     "hint": "Your API key stays in this browser and is sent only to generate the next reply.",
+    "localHint": "Replies stay on this computer. Default is Ollama at http://127.0.0.1:11434/v1. Allow this site with OLLAMA_ORIGINS if the request is blocked.",
     "save": "Save",
     "placeholder": "Message…",
     "send": "Send",
@@ -333,7 +423,8 @@
       "openai": "OpenAI",
       "openrouter": "OpenRouter",
       "xai": "xAI (Grok)",
-      "custom": "Custom"
+      "custom": "Custom",
+      "local": "Local LLM"
     }
   },
   "copyUrl": {
@@ -387,13 +478,13 @@
     "npmStep1": "Run the login command above in a terminal on this computer.",
     "npmStep2": "Copy the NPM snippet into your client’s MCP settings and restart MCP.",
     "cliTitle": "Terminal — your cloud account",
-    "cliIntro": "Signed-in users can list, pull, and create sessions from any terminal. Same Ainiconva account as the web app.",
+    "cliIntro": "Signed-in users can list, pull, merge, delete, and create sessions from any terminal. Same Ainiconva account as the web app.",
     "cliLogin": "npx ainiconva login --app-url {{origin}}",
     "cliList": "npx ainiconva list",
     "cliPull": "npx ainiconva pull \"Session title\"",
     "cliPush": "npx ainiconva push \"Session title\"",
     "cliStep1": "Run the login command in a terminal. Your browser opens; sign in to {{brand}}.",
-    "cliStep2": "Then run list, pull, push, get, search, create, or keep. Push saves this Cursor chat (or a JSON file) without using client AI tokens.",
+    "cliStep2": "Then run list, pull, push, get, search, create, merge, keep, or delete. Push saves this Cursor chat (or a JSON file) without using client AI tokens.",
     "openReplit": "Open in Replit",
     "configPath": "Config file",
     "copyUrl": "Copy MCP URL",
@@ -452,7 +543,7 @@
     "save": "Save profile",
     "saved": "Profile saved",
     "passwordTitle": "Password",
-    "passwordHint": "Updates the password for {{email}}.",
+    "passwordHint": "Use a strong unique password. Weak and commonly used passwords are rejected.",
     "newPassword": "New password",
     "confirm": "Confirm",
     "updatePassword": "Update password",

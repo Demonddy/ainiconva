@@ -9,7 +9,12 @@ const TOKEN_RE = /^ain_live_[0-9a-f]{64}$/;
 const MAX_MESSAGES = 1000;
 const MAX_CONTENT = 100_000;
 const PRIVATE_HOST =
-  /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[0-1])\.|169\.254\.|0\.0\.0\.0|::1|\[::1\])/i;
+  /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[0-1])\.|169\.254\.|0\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|198\.1[89]\.|22[4-9]\.|2[3-5]\d\.|::1|\[::1\])/i;
+const PRIVATE_SUFFIX = /(\.localhost|\.local|\.internal|\.home\.arpa)$/i;
+const AI_TIMEOUT_MS = 60_000;
+
+/** Validation failures whose message is safe to show the caller. */
+class ClientError extends Error {}
 
 const PROVIDER_BASE: Record<string, string> = {
   openai: "https://api.openai.com/v1",
@@ -24,28 +29,29 @@ const SECURITY_HEADERS = {
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
 };
 
+/**
+ * Browser origins allowed to call this API. Any *.workers.dev / *.pages.dev origin used to
+ * be accepted, which let anyone's Cloudflare deployment call it cross-origin. Deployments
+ * list their own origins in the ALLOWED_ORIGINS secret (comma-separated).
+ */
 function allowedOrigins() {
   const extra = (Deno.env.get("ALLOWED_ORIGINS") ?? "")
     .split(",")
-    .map((s) => s.trim())
+    .map((s) => s.trim().replace(/\/$/, ""))
     .filter(Boolean);
-  return new Set(["http://localhost:5173", "http://127.0.0.1:5173", ...extra]);
-}
-
-function isCloudflarePreviewOrigin(origin: string) {
-  try {
-    const url = new URL(origin);
-    if (url.protocol !== "https:") return false;
-    const host = url.hostname.toLowerCase();
-    return host.endsWith(".workers.dev") || host.endsWith(".pages.dev");
-  } catch {
-    return false;
-  }
+  return new Set([
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "https://ainiconva.com",
+    "https://www.ainiconva.com",
+    "https://ainiconva.powchcharles.workers.dev",
+    ...extra,
+  ]);
 }
 
 function isAllowedOrigin(origin: string) {
   if (!origin) return false;
-  return allowedOrigins().has(origin) || isCloudflarePreviewOrigin(origin);
+  return allowedOrigins().has(origin);
 }
 
 function corsFor(req: Request): Record<string, string> {
@@ -67,7 +73,7 @@ function isSafeAiBaseUrl(raw: string) {
     if (url.username || url.password) return false;
     if (url.port && url.port !== "443") return false;
     const host = url.hostname.toLowerCase();
-    if (host.includes(":") || PRIVATE_HOST.test(host)) return false;
+    if (host.includes(":") || PRIVATE_HOST.test(host) || PRIVATE_SUFFIX.test(host)) return false;
     if (!/^[a-z0-9.-]+$/.test(host) || !host.includes(".")) return false;
     return true;
   } catch {
@@ -75,12 +81,38 @@ function isSafeAiBaseUrl(raw: string) {
   }
 }
 
-function resolveAiBaseUrl(provider: unknown, rawBase: unknown) {
+function isPrivateIp(ip: string) {
+  const lower = ip.toLowerCase();
+  if (lower.includes(":")) {
+    if (lower.startsWith("::ffff:")) return isPrivateIp(lower.slice("::ffff:".length));
+    return lower === "::" || lower === "::1" || /^(fc|fd|fe[89ab])/.test(lower);
+  }
+  return PRIVATE_HOST.test(lower);
+}
+
+/** A public-looking custom host must not resolve to a private, loopback, or metadata address. */
+async function resolvesToPublicHost(rawBase: string) {
+  try {
+    const host = new URL(rawBase).hostname;
+    if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) return !isPrivateIp(host);
+    const results = await Promise.allSettled([
+      Deno.resolveDns(host, "A"),
+      Deno.resolveDns(host, "AAAA"),
+    ]);
+    const ips = results.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
+    return ips.length > 0 && ips.every((ip) => !isPrivateIp(ip));
+  } catch {
+    return false;
+  }
+}
+
+async function resolveAiBaseUrl(provider: unknown, rawBase: unknown) {
   if (typeof provider === "string" && PROVIDER_BASE[provider]) {
     return PROVIDER_BASE[provider];
   }
   const custom = typeof rawBase === "string" ? rawBase.trim().replace(/\/$/, "") : "";
   if (!custom || !isSafeAiBaseUrl(custom)) return null;
+  if (!(await resolvesToPublicHost(custom))) return null;
   return custom;
 }
 
@@ -120,26 +152,26 @@ function isContextLoadNoise(content: string): boolean {
 }
 
 function parseMessages(value: unknown): IncomingMessage[] {
-  if (!Array.isArray(value)) throw new Error("messages must be an array");
+  if (!Array.isArray(value)) throw new ClientError("messages must be an array");
   if (value.length < 1 || value.length > MAX_MESSAGES) {
-    throw new Error(`messages must contain 1–${MAX_MESSAGES} items`);
+    throw new ClientError(`messages must contain 1–${MAX_MESSAGES} items`);
   }
   const parsed = value.map((item, index) => {
     const rec = asRecord(item);
     const role = rec?.role;
     const content = typeof rec?.content === "string" ? rec.content.trim() : "";
     if (role !== "system" && role !== "user" && role !== "assistant") {
-      throw new Error(`Invalid role at ${index}`);
+      throw new ClientError(`Invalid role at ${index}`);
     }
     if (!content || content.length > MAX_CONTENT) {
-      throw new Error(`Invalid content at ${index}`);
+      throw new ClientError(`Invalid content at ${index}`);
     }
     const model = typeof rec?.model === "string" ? rec.model.slice(0, 80) : undefined;
     return { role, content, model };
   });
   const turns = parsed.filter((m) => !isContextLoadNoise(m.content));
   if (!turns.length) {
-    throw new Error(
+    throw new ClientError(
       "No conversation turns to save. Skip context-load wrappers and recaps; push the actual user and assistant messages.",
     );
   }
@@ -268,6 +300,13 @@ Deno.serve(async (req) => {
       headers: { ...cors, "Content-Type": "application/json" },
     });
 
+  // Database and upstream errors stay in logs; callers only see validation messages.
+  const failure = (err: unknown) => {
+    if (err instanceof ClientError) return json(400, { error: err.message });
+    console.error("mcp-api request failed", err);
+    return json(500, { error: "Request failed" });
+  };
+
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -369,14 +408,7 @@ Deno.serve(async (req) => {
       }
       return json(200, body);
     } catch (err) {
-      const rec = asRecord(err);
-      const message =
-        err instanceof Error
-          ? err.message
-          : typeof rec?.message === "string" && rec.message
-            ? rec.message
-            : "Request failed";
-      return json(400, { error: message });
+      return failure(err);
     }
   }
 
@@ -604,6 +636,13 @@ Deno.serve(async (req) => {
         if (!UUID_RE.test(sourceId) || !UUID_RE.test(targetId) || sourceId === targetId) {
           return json(400, { error: "source_id and target_id required" });
         }
+        const { data: owned, error: oErr } = await admin
+          .from("sessions")
+          .select("id")
+          .eq("user_id", userId)
+          .in("id", [sourceId, targetId]);
+        if (oErr) throw oErr;
+        if ((owned ?? []).length !== 2) return json(404, { error: "Session not found" });
         const { data: leftMsgs, error: lErr } = await admin
           .from("messages_decrypted")
           .select("role, content, model, created_at")
@@ -676,12 +715,27 @@ Deno.serve(async (req) => {
         }
         return json(200, { id, url: await sessionUrlForOwner(admin, id), kept: keep });
       }
+      case "delete_session": {
+        const id = parseSessionRef(payload.id);
+        if (!UUID_RE.test(id)) return json(400, { error: "id required" });
+        const { data: existing, error: eErr } = await admin
+          .from("sessions")
+          .select("id")
+          .eq("id", id)
+          .eq("user_id", userId)
+          .maybeSingle();
+        if (eErr) throw eErr;
+        if (!existing) return json(404, { error: "Session not found" });
+        const { error } = await admin.from("sessions").delete().eq("id", id).eq("user_id", userId);
+        if (error) throw error;
+        return json(200, { id, deleted: true });
+      }
       case "continue_chat": {
         const sessionId = parseSessionRef(payload.session_id);
         const prompt = typeof payload.prompt === "string" ? payload.prompt.trim() : "";
         const model = typeof payload.model === "string" ? payload.model.trim().slice(0, 80) : "";
         const apiKey = typeof payload.api_key === "string" ? payload.api_key.trim() : "";
-        const baseUrl = resolveAiBaseUrl(payload.provider, payload.base_url);
+        const baseUrl = await resolveAiBaseUrl(payload.provider, payload.base_url);
         if (!UUID_RE.test(sessionId) || !prompt || !model || !apiKey) {
           return json(400, { error: "session_id, prompt, model, api_key required" });
         }
@@ -737,11 +791,14 @@ Deno.serve(async (req) => {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({ model, messages: chatMessages }),
-        });
-        const aiBody = asRecord(await aiRes.json()) ?? {};
-        if (!aiRes.ok) {
+          // Never follow redirects: a public host could bounce the request to an internal one.
+          redirect: "manual",
+          signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+        }).catch(() => null);
+        if (!aiRes?.ok) {
           return json(400, { error: "AI request failed" });
         }
+        const aiBody = asRecord(await aiRes.json().catch(() => null)) ?? {};
         const choices = aiBody.choices;
         const first = Array.isArray(choices) ? asRecord(choices[0]) : null;
         const message = first ? asRecord(first.message) : null;
@@ -792,13 +849,6 @@ Deno.serve(async (req) => {
         return json(400, { error: "Unknown action" });
     }
   } catch (err) {
-    const rec = asRecord(err);
-    const message =
-      err instanceof Error
-        ? err.message
-        : typeof rec?.message === "string" && rec.message
-          ? rec.message
-          : "Request failed";
-    return json(400, { error: message });
+    return failure(err);
   }
 });

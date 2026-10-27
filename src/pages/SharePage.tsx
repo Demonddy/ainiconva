@@ -6,7 +6,7 @@ import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import type { SessionMessage } from "../lib/format";
 import { mcpApiBase } from "../lib/sessionUrl";
 import { displaySessionTitle } from "../i18n/displayTitle";
-import { BRAND } from "../i18n/brand";
+import { BrandLockup } from "../components/BrandMark";
 
 type SharePayload = {
   title?: string;
@@ -57,8 +57,8 @@ export function SharePage() {
       <header className="mb-4 px-1 py-2 sm:glass sm:rounded-3xl sm:px-5 sm:py-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs uppercase tracking-[0.14em] text-white/55">{BRAND}</p>
-            <h1 className="mt-1 text-xl font-semibold">{displaySessionTitle(title || t("share.fallbackTitle"), t)}</h1>
+            <BrandLockup size="sm" />
+            <h1 className="mt-3 text-xl font-semibold">{displaySessionTitle(title || t("share.fallbackTitle"), t)}</h1>
             <p className="mt-1 text-sm text-white/60">{t("share.layout")}</p>
           </div>
           <LanguageSwitcher compact />

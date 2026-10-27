@@ -1,5 +1,11 @@
 # Ainiconva
 
+<p align="center">
+  <img src="public/logo-mark.svg" alt="Ainiconva" width="72" height="72" />
+</p>
+
+<p align="center"><strong>GitHub for AI conversations</strong></p>
+
 your data, your conversations
 gain your control now. only on ainiconva encrypted,secure and reliable cloud environment a GitHub for AI conversations. Push, pull, keep, merge, and export chat sessions locally on your computer instantly or use any ai model even your local LLM for context and continue chatting anytime, as you want.
 
@@ -10,7 +16,7 @@ gain your control now. only on ainiconva encrypted,secure and reliable cloud env
 - Export a portable `.ainiconva.html` file that *looks like chat* and embeds machine-readable JSON
 - Also export `.ainiconva.json` (`messages: [{ role, content }]`) for ChatGPT / Claude / Cursor
 - Connect Cursor or Claude through MCP with an Ainiconva account
-- **Terminal CLI:** sign in once, then `list` / `pull` / `push` / `create` from any shell — `push` does not use client AI tokens
+- **Terminal CLI:** sign in once, then `list` / `pull` / `push` / `create` / `merge` / `delete` from any shell — `push` does not use client AI tokens
 - **Add to AI context:** pull a cloud session into any client chat and continue it
 
 ## Pull a session into a client AI
@@ -53,7 +59,7 @@ Keep **Supabase** for auth, Postgres, encryption, and the MCP API. Host the Vite
 
 1. In the **new** Cloudflare account, run `npx wrangler login`, then `npm run deploy`.
 2. Copy the printed `*.workers.dev` URL.
-3. In Supabase Auth: set Site URL to that origin, and add it under Redirect URLs.
+3. In Supabase Auth: set Site URL to that origin, add it under Redirect URLs, and load the branded email templates from `supabase/templates/` (see [docs/AUTH_EMAIL.md](docs/AUTH_EMAIL.md)).
 4. Set Edge Function secret `ALLOWED_ORIGINS` to the same origin (comma-separated if you have a custom domain too).
 5. Optional R2 bucket for later file storage: `npm run cf:r2`.
 
@@ -83,7 +89,7 @@ Full guide: **[docs/MCP_SETUP.md](docs/MCP_SETUP.md)** · Deploy remote MCP: **[
 
 Claude Desktop: `npx -y mcp-remote https://YOUR_AINICONVA_APP/mcp`
 
-Tools: `list_sessions`, `add_to_context`, `get_session`, `pull_session`, `push_session`, `search_sessions`, `merge_sessions`, `keep_session`. Prompt: `continue_session`. Resources: `ainiconva://session/{id}`.
+Tools: `list_sessions`, `add_to_context`, `get_session`, `pull_session`, `push_session`, `search_sessions`, `merge_sessions`, `keep_session`, `delete_session`. Prompt: `continue_session`. Resources: `ainiconva://session/{id}`.
 
 **Developers:** Local stdio via `npx ainiconva login` + `npx ainiconva`, or legacy `npm run mcp` with PAT. See `mcp/README.md`.
 

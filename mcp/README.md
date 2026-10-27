@@ -13,7 +13,9 @@ npx ainiconva pull "Session title"
 npx ainiconva get <uuid>
 npx ainiconva search auth
 npx ainiconva create "New chat"
+npx ainiconva merge "Part 1" "Part 2"
 npx ainiconva keep <uuid>
+npx ainiconva delete <uuid> --yes
 npx ainiconva logout
 ```
 

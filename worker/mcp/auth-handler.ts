@@ -2,6 +2,7 @@ import type { AuthRequest, OAuthHelpers } from "@cloudflare/workers-oauth-provid
 import { Hono } from "hono";
 import { createClient } from "@supabase/supabase-js";
 import type { McpAuthProps } from "./server.ts";
+import { mintMcpAccessToken } from "./mcp-token.ts";
 import {
   OAuthError,
   addApprovedClient,
@@ -161,11 +162,28 @@ app.post("/oauth/complete-supabase", async (c) => {
     const { user } = await verifySupabaseSession(c.env, accessToken);
     const email = user.email ?? "";
     const label = email || user.id;
+    const supabaseUrl = c.env.VITE_SUPABASE_URL;
+    const anonKey = c.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+    if (!supabaseUrl || !anonKey) {
+      throw new OAuthError("server_error", "Supabase is not configured on this Worker", 500);
+    }
+    const userClient = createClient(supabaseUrl, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: `Bearer ${accessToken}` } },
+    });
+    let clientLabel = oauthReqInfo.clientId;
+    try {
+      const info = await c.env.OAUTH_PROVIDER.lookupClient(oauthReqInfo.clientId);
+      if (info?.clientName?.trim()) clientLabel = info.clientName.trim();
+    } catch {
+      /* use client id */
+    }
+    const mcpAccessToken = await mintMcpAccessToken(userClient, clientLabel);
 
     const { redirectTo } = await c.env.OAUTH_PROVIDER.completeAuthorization({
       metadata: { label },
       props: {
-        accessToken,
+        accessToken: mcpAccessToken,
         email,
         userId: user.id,
       } satisfies McpAuthProps,

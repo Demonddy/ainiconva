@@ -173,7 +173,8 @@
       "openai": "OpenAI",
       "openrouter": "OpenRouter",
       "xai": "xAI (Grok)",
-      "custom": "Personalizado"
+      "custom": "Personalizado",
+      "local": "LLM local"
     }
   },
   "copyUrl": {

@@ -23,6 +23,9 @@ import { SupportPage } from "./pages/SupportPage";
 import { CookieNotice } from "./components/CookieNotice";
 import { SubdomainLegalGate } from "./components/SubdomainLegalGate";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage";
+import { AuthConfirmPage } from "./pages/AuthConfirmPage";
+import { MagicLinkPage } from "./pages/MagicLinkPage";
+import { ReauthenticatePage } from "./pages/ReauthenticatePage";
 import { AdminOverviewPage } from "./pages/admin/AdminOverviewPage";
 import { AdminUsersPage } from "./pages/admin/AdminUsersPage";
 import { AdminSessionsPage } from "./pages/admin/AdminSessionsPage";
@@ -32,7 +35,7 @@ import { AdminAuditPage } from "./pages/admin/AdminAuditPage";
 import { AdminOperatorsPage } from "./pages/admin/AdminOperatorsPage";
 import { supabaseConfigured } from "./lib/supabase";
 import { DocumentMeta } from "./i18n/DocumentMeta";
-import { BRAND } from "./i18n/brand";
+import { BrandLockup } from "./components/BrandMark";
 
 function RedirectSessionToChat() {
   const { id } = useParams();
@@ -44,7 +47,9 @@ function MissingBuildEnv() {
   return (
     <div className="mx-auto flex h-full max-w-lg flex-col justify-center px-4">
       <div className="glass rounded-[32px] p-6">
-        <p className="mb-2 text-sm uppercase tracking-[0.18em] text-white/60">{BRAND}</p>
+        <div className="mb-4">
+          <BrandLockup />
+        </div>
         <h1 className="text-2xl font-semibold">{t("env.title")}</h1>
         <p className="mt-3 text-sm text-white/70">{t("env.p1")}</p>
         <p className="mt-3 text-sm text-white/70">{t("env.p2")}</p>
@@ -73,6 +78,11 @@ export default function App() {
               <Route path="/cookies" element={<CookiesPage />} />
               <Route path="/support" element={<SupportPage />} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
+              <Route path="/auth/confirm" element={<AuthConfirmPage flow="signup" />} />
+              <Route path="/auth/invite" element={<AuthConfirmPage flow="invite" />} />
+              <Route path="/auth/change-email" element={<AuthConfirmPage flow="email_change" />} />
+              <Route path="/auth/magic" element={<MagicLinkPage />} />
+              <Route path="/auth/reauthenticate" element={<ReauthenticatePage />} />
               <Route path="/share/:id" element={<SharePage />} />
               <Route path="/connect/mcp" element={<McpConnectPage />} />
               <Route path="/connect/cli" element={<CliConnectPage />} />

@@ -87,7 +87,7 @@ npx ainiconva push "Demo session from Cursor"
 | Merge | Merge page | “Combine two threads into one session.” |
 | Export | Chat → Export | “`.ainiconva.html` opens in any browser; JSON works in other tools.” |
 | Connect MCP | Connect settings | “Works with Cursor, Claude Code, Antigravity, Lovable, Replit, Windsurf, Cline, Claude Desktop.” |
-| CLI | `npx ainiconva` | “Same account as the web — list, pull, push, search from any terminal.” |
+| CLI | `npx ainiconva` | “Same account as the web — list, pull, push, merge, delete from any terminal.” |
 | Profile + locale | Profile | “Display name and language follow you.” |
 
 ---
@@ -151,6 +151,8 @@ Merge my Ainiconva sessions "Part 1" and "Part 2".
 npx ainiconva login --app-url https://YOUR_APP
 npx ainiconva list
 npx ainiconva pull "Session title" --context
+npx ainiconva merge "Part 1" "Part 2"
+npx ainiconva delete "Old draft" --yes
 ```
 
 Full details: [MCP_SETUP.md](./MCP_SETUP.md)

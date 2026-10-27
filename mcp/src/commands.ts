@@ -160,6 +160,44 @@ export async function runCreate(argv: string[]) {
   printJson(await callApi("create_session", { title, source_platform: "cli" }));
 }
 
+export function parseMergeArgs(argv: string[]): { source: string; target: string; title: string } {
+  const refs = positional(argv);
+  if (refs.length < 2) {
+    throw new Error('Usage: npx ainiconva merge <source> <target> [--title "Merged session"]');
+  }
+  const title = flagValue(argv, ["--title", "-t"]) || (refs.length > 2 ? refs.slice(2).join(" ").trim() : "");
+  return {
+    source: refs[0],
+    target: refs[1],
+    title: title || "Merged session",
+  };
+}
+
+export async function runMerge(argv: string[]) {
+  const { source, target, title } = parseMergeArgs(argv);
+  const { callApi } = await resolveAccount(argv);
+  const sourceId = await resolveSessionId(callApi, source);
+  const targetId = await resolveSessionId(callApi, target);
+  if (sourceId === targetId) throw new Error("Pick two different sessions");
+  printJson(await callApi("merge_sessions", { source_id: sourceId, target_id: targetId, title }));
+}
+
+export function parseDeleteArgs(argv: string[]): { ref: string; yes: boolean } {
+  const ref = positional(argv).join(" ").trim();
+  if (!ref) throw new Error("Usage: npx ainiconva delete <id-or-title> --yes");
+  return { ref, yes: hasFlag(argv, ["--yes", "-y"]) };
+}
+
+export async function runDelete(argv: string[]) {
+  const { ref, yes } = parseDeleteArgs(argv);
+  if (!yes) {
+    throw new Error("Refusing to delete without --yes. Usage: npx ainiconva delete <id-or-title> --yes");
+  }
+  const { callApi } = await resolveAccount(argv);
+  const id = await resolveSessionId(callApi, ref);
+  printJson(await callApi("delete_session", { id }));
+}
+
 async function readStdin(): Promise<string> {
   if (process.stdin.isTTY) return "";
   const chunks: Buffer[] = [];

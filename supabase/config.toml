@@ -11,3 +11,49 @@ major_version = 17
 
 [functions.mcp-api]
 verify_jwt = false
+
+# Auth emails: local CLI / Mailpit. Hosted project: paste the same HTML in
+# Dashboard → Authentication → Email Templates (see docs/AUTH_EMAIL.md).
+[auth.email.template.confirmation]
+subject = "Confirm your Ainiconva account"
+content_path = "./templates/confirmation.html"
+
+[auth.email.template.invite]
+subject = "You are invited to Ainiconva"
+content_path = "./templates/invite.html"
+
+[auth.email.template.magic_link]
+subject = "Your Ainiconva sign-in code"
+content_path = "./templates/magic_link.html"
+
+[auth.email.template.email_change]
+subject = "Confirm your new Ainiconva email"
+content_path = "./templates/email_change.html"
+
+[auth.email.template.recovery]
+subject = "Reset your Ainiconva password"
+content_path = "./templates/recovery.html"
+
+[auth.email.template.reauthentication]
+subject = "{{ .Token }} is your Ainiconva verification code"
+content_path = "./templates/reauthentication.html"
+
+[auth.email.notification.password_changed]
+enabled = true
+subject = "Your Ainiconva password was changed"
+content_path = "./templates/password_changed.html"
+
+[auth.email.notification.email_changed]
+enabled = true
+subject = "Your Ainiconva email address was changed"
+content_path = "./templates/email_changed.html"
+
+[auth.email.notification.mfa_factor_enrolled]
+enabled = true
+subject = "A verification method was added to your Ainiconva account"
+content_path = "./templates/mfa_enrolled.html"
+
+[auth.email.notification.mfa_factor_unenrolled]
+enabled = true
+subject = "A verification method was removed from your Ainiconva account"
+content_path = "./templates/mfa_unenrolled.html"

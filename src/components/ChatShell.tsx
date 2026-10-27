@@ -1,7 +1,7 @@
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { GitMerge, HeartHandshake, Library, LogOut, Settings } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { BRAND } from "../i18n/brand";
+import { BrandLockup } from "./BrandMark";
 import { useAuth } from "../hooks/useAuth";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { SessionHistorySidebar } from "./SessionHistorySidebar";
@@ -36,13 +36,7 @@ export function ChatShell() {
         }
       >
         <button type="button" className="flex min-w-0 items-center gap-2.5" onClick={() => navigate("/library")}>
-          <span className="grid h-8 w-8 place-items-center rounded-xl bg-white/15 text-xs font-semibold sm:h-9 sm:w-9 sm:rounded-2xl sm:text-sm">
-            Ai
-          </span>
-          <span className="min-w-0 text-start">
-            <span className="block truncate text-sm font-semibold tracking-tight">{BRAND}</span>
-            <span className="hidden truncate text-xs text-white/60 sm:block">{t("brand.tagline")}</span>
-          </span>
+          <BrandLockup tagline={t("brand.tagline")} />
         </button>
         <div className="flex shrink-0 items-center gap-2">
           <LanguageSwitcher compact />

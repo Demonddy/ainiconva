@@ -1,4 +1,5 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { BrandMark } from "./BrandMark";
 import { Library, GitMerge, Settings, LogOut } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 
@@ -26,9 +27,7 @@ export function AppShell() {
           className="flex items-center gap-3"
           onClick={() => navigate("/library")}
         >
-          <span className="grid h-9 w-9 place-items-center rounded-2xl bg-white/15 text-sm font-semibold">
-            Ai
-          </span>
+          <BrandMark className="h-9 w-9" />
           <span>
             <span className="block text-sm font-semibold tracking-tight">Ainiconva</span>
             <span className="block text-xs text-white/60">GitHub for AI chats</span>

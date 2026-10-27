@@ -1,4 +1,4 @@
-export type AiProvider = "openai" | "openrouter" | "xai" | "custom";
+export type AiProvider = "openai" | "openrouter" | "xai" | "custom" | "local";
 
 export type AiPreferences = {
   provider: AiProvider;
@@ -9,6 +9,9 @@ export type AiPreferences = {
 
 const KEY = "ainiconva:ai-preferences";
 
+export const LOCAL_AI_DEFAULT_BASE = "http://127.0.0.1:11434/v1";
+export const LOCAL_AI_DEFAULT_MODEL = "llama3.2";
+
 const defaults: AiPreferences = {
   provider: "openai",
   model: "gpt-4o-mini",
@@ -16,11 +19,22 @@ const defaults: AiPreferences = {
   baseUrl: "",
 };
 
+const providers: AiProvider[] = ["openai", "openrouter", "xai", "custom", "local"];
+
+export function isAiProvider(value: unknown): value is AiProvider {
+  return typeof value === "string" && providers.includes(value as AiProvider);
+}
+
 export function loadAiPreferences(): AiPreferences {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return { ...defaults };
-    return { ...defaults, ...(JSON.parse(raw) as Partial<AiPreferences>) };
+    const parsed = JSON.parse(raw) as Partial<AiPreferences>;
+    return {
+      ...defaults,
+      ...parsed,
+      provider: isAiProvider(parsed.provider) ? parsed.provider : defaults.provider,
+    };
   } catch {
     return { ...defaults };
   }
@@ -36,6 +50,11 @@ export function providerBaseUrl(provider: AiProvider, custom?: string) {
       return "https://openrouter.ai/api/v1";
     case "xai":
       return "https://api.x.ai/v1";
+    case "local": {
+      const url = (custom || LOCAL_AI_DEFAULT_BASE).trim().replace(/\/$/, "");
+      if (!isLoopbackAiBaseUrl(url)) return "";
+      return url;
+    }
     case "custom": {
       const url = (custom || "").trim().replace(/\/$/, "");
       if (!isSafeAiBaseUrl(url)) return "";
@@ -46,6 +65,7 @@ export function providerBaseUrl(provider: AiProvider, custom?: string) {
   }
 }
 
+/** Public HTTPS hosts only — never loopback, LAN, or metadata. Used by the cloud continue-chat path. */
 export function isSafeAiBaseUrl(raw: string) {
   try {
     const url = new URL(raw);
@@ -65,4 +85,33 @@ export function isSafeAiBaseUrl(raw: string) {
   } catch {
     return false;
   }
+}
+
+function isLoopbackHost(host: string) {
+  const h = host.toLowerCase().replace(/^\[|\]$/g, "");
+  return h === "localhost" || h === "127.0.0.1" || h === "::1";
+}
+
+/**
+ * Browser-only local LLM endpoints (Ollama, LM Studio, llama.cpp).
+ * The Edge Function must never fetch these — that would be SSRF.
+ */
+export function isLoopbackAiBaseUrl(raw: string) {
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return false;
+    if (url.username || url.password) return false;
+    if (!isLoopbackHost(url.hostname)) return false;
+    if (url.port) {
+      const port = Number(url.port);
+      if (!Number.isInteger(port) || port < 1 || port > 65535) return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function usesLocalAi(prefs: Pick<AiPreferences, "provider">) {
+  return prefs.provider === "local";
 }

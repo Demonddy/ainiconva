@@ -6,7 +6,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { useAuth } from "../hooks/useAuth";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import { LegalLinks } from "../components/LegalLinks";
-import { BRAND } from "../i18n/brand";
+import { BrandLockup } from "../components/BrandMark";
 
 const EFFECTIVE = "August 19, 2026";
 
@@ -46,7 +46,7 @@ export function PrivacyPage() {
         </Link>
         <div className="flex items-center gap-2">
           <LanguageSwitcher compact />
-          <span className="text-sm font-semibold tracking-tight">{BRAND}</span>
+          <BrandLockup size="sm" />
         </div>
       </header>
 

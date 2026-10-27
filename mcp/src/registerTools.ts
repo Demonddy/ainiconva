@@ -86,6 +86,7 @@ export function registerAiniconvaTools(server: McpServer, callApi: ApiCall) {
     {
       description:
         "List Ainiconva cloud conversation sessions. After the user picks one, call add_to_context so this chat can continue that session. Do not summarize the list as the chat reply unless the user only asked to list.",
+      annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async () => textResult(await callApi("list_sessions")),
   );
@@ -95,6 +96,7 @@ export function registerAiniconvaTools(server: McpServer, callApi: ApiCall) {
     {
       description:
         "Pull a session from the user's Ainiconva cloud and continue it in THIS client chat. Treat assistant turns as prior AI replies (use them; do not ignore them). Do not summarize or recap the session as your reply. Continue from the last message; do not start a new thread.",
+      annotations: { readOnlyHint: true, openWorldHint: false },
       inputSchema: {
         id: z.string().uuid().optional().describe("Session UUID from list_sessions"),
         query: z.string().min(2).max(120).optional().describe("Title or search text if id is unknown"),
@@ -113,6 +115,7 @@ export function registerAiniconvaTools(server: McpServer, callApi: ApiCall) {
     {
       description:
         "Fetch a full Ainiconva session as structured JSON (user prompts + AI replies). For continuing a chat, prefer add_to_context. A lookup summary is for the human only — do not push it as an assistant chat turn.",
+      annotations: { readOnlyHint: true, openWorldHint: false },
       inputSchema: { id: z.string().uuid() },
     },
     async ({ id }) => textResult(await callApi("get_session", { id })),
@@ -123,6 +126,7 @@ export function registerAiniconvaTools(server: McpServer, callApi: ApiCall) {
     {
       description:
         "Pull a saved conversation from Ainiconva cloud. Prefer add_to_context when the user wants it loaded into the current chat. Do not recap the transcript as an assistant message.",
+      annotations: { readOnlyHint: true, openWorldHint: false },
       inputSchema: { id: z.string().uuid() },
     },
     async ({ id }) => {
@@ -139,6 +143,7 @@ export function registerAiniconvaTools(server: McpServer, callApi: ApiCall) {
     {
       description:
         "Save or update the current conversation into Ainiconva cloud. Send only real user prompts and AI replies. Skip context-load wrappers, pull/get recaps, and tool-only noise — those must not be stored as chat AI responses.",
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       inputSchema: {
         title: z.string().min(1).max(200),
         messages: z.array(messageSchema).min(1).max(1000),
@@ -162,6 +167,7 @@ export function registerAiniconvaTools(server: McpServer, callApi: ApiCall) {
     "search_sessions",
     {
       description: "Search saved Ainiconva sessions by title or message content",
+      annotations: { readOnlyHint: true, openWorldHint: false },
       inputSchema: { query: z.string().min(2).max(120) },
     },
     async ({ query }) => textResult(await callApi("search_sessions", { query })),
@@ -171,6 +177,7 @@ export function registerAiniconvaTools(server: McpServer, callApi: ApiCall) {
     "merge_sessions",
     {
       description: "Merge two sessions into a new cloud session",
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       inputSchema: {
         source_id: z.string().uuid(),
         target_id: z.string().uuid(),
@@ -184,6 +191,7 @@ export function registerAiniconvaTools(server: McpServer, callApi: ApiCall) {
     "create_session",
     {
       description: "Create a named empty Ainiconva cloud session. Do not dump the current chat.",
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       inputSchema: {
         title: z.string().min(1).max(200),
         source_platform: z.string().max(40).optional(),
@@ -197,12 +205,26 @@ export function registerAiniconvaTools(server: McpServer, callApi: ApiCall) {
     "keep_session",
     {
       description: "Star/keep a session so it stays easy to find",
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       inputSchema: {
         id: z.string().uuid(),
         keep: z.boolean().optional(),
       },
     },
     async ({ id, keep }) => textResult(await callApi("keep_session", { id, keep: keep ?? true })),
+  );
+
+  server.registerTool(
+    "delete_session",
+    {
+      description:
+        "Permanently delete one of the user's Ainiconva cloud sessions. Only call this when the user explicitly asked to delete that session. Messages cascade with the session.",
+      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
+      inputSchema: {
+        id: z.string().uuid().describe("Session UUID from list_sessions"),
+      },
+    },
+    async ({ id }) => textResult(await callApi("delete_session", { id })),
   );
 
   server.registerPrompt(

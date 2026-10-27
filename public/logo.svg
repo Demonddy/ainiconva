@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 72" role="img" aria-labelledby="ainiconva-lockup-title">
+  <title id="ainiconva-lockup-title">Ainiconva  GitHub for AI conversations</title>
+  <defs>
+    <linearGradient id="ainiconva-lockup-tile" x1="8" y1="4" x2="64" y2="68" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#243056"/>
+      <stop offset="1" stop-color="#0b1020"/>
+    </linearGradient>
+    <linearGradient id="ainiconva-lockup-user" x1="14" y1="16" x2="42" y2="32" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#c5ddff"/>
+      <stop offset="1" stop-color="#3b6cff"/>
+    </linearGradient>
+    <linearGradient id="ainiconva-lockup-ai" x1="28" y1="30" x2="58" y2="46" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#edd5ff"/>
+      <stop offset="1" stop-color="#a855f7"/>
+    </linearGradient>
+    <linearGradient id="ainiconva-lockup-keep" x1="30" y1="46" x2="46" y2="62" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#99f6e4"/>
+      <stop offset="1" stop-color="#2dd4bf"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="64" height="64" rx="16" fill="url(#ainiconva-lockup-tile)"/>
+  <rect x="5.25" y="5.25" width="61.5" height="61.5" rx="14.75" fill="none" stroke="#ffffff" stroke-opacity=".16"/>
+  <rect x="14" y="17" width="28" height="12" rx="6" fill="url(#ainiconva-lockup-user)"/>
+  <rect x="30" y="32" width="28" height="12" rx="6" fill="url(#ainiconva-lockup-ai)"/>
+  <path
+    d="M28 29v6c0 4 3.5 8 8 8h0c4.5 0 8-4 8-8v-3"
+    fill="none"
+    stroke="url(#ainiconva-lockup-keep)"
+    stroke-width="2.6"
+    stroke-linecap="round"
+  />
+  <circle cx="36" cy="53.5" r="5.25" fill="url(#ainiconva-lockup-keep)"/>
+  <text x="84" y="38" fill="#f4f6ff" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif" font-size="28" font-weight="650" letter-spacing="-0.04em">Ainiconva</text>
+  <text x="84" y="58" fill="#9aa3bd" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif" font-size="13" font-weight="500" letter-spacing="0.04em">GitHub for AI conversations</text>
+</svg>

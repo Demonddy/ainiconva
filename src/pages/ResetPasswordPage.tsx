@@ -1,32 +1,60 @@
-import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, KeyRound } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { KeyRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { AuthEmailInput, AuthOtpInput, AuthScreen } from "../components/AuthScreen";
 import { PasswordInput } from "../components/PasswordInput";
-import { LanguageSwitcher } from "../components/LanguageSwitcher";
+import { PasswordRequirements } from "../components/PasswordRequirements";
+import { isStrongPassword, PASSWORD_MIN_LENGTH } from "../lib/passwordPolicy";
 import { useToast } from "../components/Toast";
 import { useAuth } from "../hooks/useAuth";
+import { readAuthSearchParams, verifyEmailOtp } from "../lib/authOtp";
 import { supabase } from "../lib/supabase";
-import { BRAND } from "../i18n/brand";
 
 export function ResetPasswordPage() {
   const { t } = useTranslation();
   const { updatePassword } = useAuth();
   const navigate = useNavigate();
   const { showError, showSuccess } = useToast();
+  const [searchParams] = useSearchParams();
+  const parsed = readAuthSearchParams(searchParams.toString());
+
   const [ready, setReady] = useState(false);
   const [checking, setChecking] = useState(true);
+  const [email, setEmail] = useState(parsed.email);
+  const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
+  const started = useRef(false);
 
   useEffect(() => {
     let mounted = true;
-    supabase.auth.getSession().then(({ data }) => {
+
+    async function fromLink() {
+      if (parsed.tokenHash) {
+        if (started.current) return;
+        started.current = true;
+        try {
+          await verifyEmailOtp({ type: "recovery", tokenHash: parsed.tokenHash });
+          if (!mounted) return;
+          setReady(true);
+          setChecking(false);
+          return;
+        } catch (err) {
+          if (!mounted) return;
+          setChecking(false);
+          showError(err, "errors.authLinkInvalid");
+          return;
+        }
+      }
+      const { data } = await supabase.auth.getSession();
       if (!mounted) return;
       setReady(Boolean(data.session));
       setChecking(false);
-    });
+    }
+
+    void fromLink();
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "PASSWORD_RECOVERY" || session) {
         setReady(Boolean(session));
@@ -37,12 +65,30 @@ export function ResetPasswordPage() {
       mounted = false;
       sub.subscription.unsubscribe();
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [parsed.tokenHash]);
+
+  async function onVerifyCode(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    try {
+      await verifyEmailOtp({ type: "recovery", email, token: code });
+      setReady(true);
+    } catch (err) {
+      showError(err, "errors.authLinkInvalid");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (password !== confirm) {
       showError(new Error(t("errors.passwordsMismatch")));
+      return;
+    }
+    if (!isStrongPassword(password, email)) {
+      showError(new Error(t("errors.weakPassword")));
       return;
     }
     setBusy(true);
@@ -58,62 +104,62 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <div className="safe-top safe-bottom mx-auto flex min-h-dvh max-w-lg flex-col px-4 py-8">
-      <div className="mb-6 flex items-center justify-between gap-3">
-        <Link className="glass inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm" to="/">
-          <ArrowLeft className="h-4 w-4" />
-          {t("common.backHome")}
-        </Link>
-        <LanguageSwitcher compact />
-      </div>
-
-      <section className="glass rounded-[32px] p-6 sm:p-8">
-        <p className="text-xs uppercase tracking-[0.16em] text-white/50">{BRAND}</p>
-        <h1 className="mt-2 text-2xl font-semibold">{t("auth.resetTitle")}</h1>
-
-        {checking ? (
-          <p className="mt-4 text-sm text-white/60">{t("common.loading")}</p>
-        ) : !ready ? (
-          <div className="mt-4 space-y-3">
-            <p className="text-sm leading-relaxed text-white/70">{t("auth.resetInvalid")}</p>
-            <Link className="glass inline-flex rounded-full px-4 py-2 text-sm" to="/">
+    <AuthScreen
+      title={t("auth.resetTitle")}
+      body={checking ? t("auth.flows.verifying") : ready ? t("auth.resetBody") : t("auth.flows.recovery.body")}
+    >
+      {checking ? (
+        <p className="text-sm text-white/60">{t("common.loading")}</p>
+      ) : !ready ? (
+        <form className="space-y-4" onSubmit={onVerifyCode}>
+          <AuthEmailInput value={email} onChange={setEmail} label={t("auth.email")} />
+          <AuthOtpInput value={code} onChange={setCode} label={t("auth.oneTimeCode")} />
+          <button
+            className="glass-strong w-full rounded-full py-3 text-sm font-medium disabled:opacity-60"
+            disabled={busy || code.length < 6}
+            type="submit"
+          >
+            {busy ? t("common.working") : t("auth.flows.recovery.cta")}
+          </button>
+          <p className="text-center text-xs text-white/45">
+            <Link className="underline-offset-2 hover:text-white/75 hover:underline" to="/">
               {t("auth.requestReset")}
             </Link>
-          </div>
-        ) : (
-          <form className="mt-5 space-y-4" onSubmit={onSubmit}>
-            <p className="text-sm text-white/65">{t("auth.resetBody")}</p>
-            <label className="block text-sm">
-              {t("auth.newPassword")}
-              <PasswordInput
-                value={password}
-                onChange={setPassword}
-                autoComplete="new-password"
-                minLength={8}
-                required
-              />
-            </label>
-            <label className="block text-sm">
-              {t("auth.confirmPassword")}
-              <PasswordInput
-                value={confirm}
-                onChange={setConfirm}
-                autoComplete="new-password"
-                minLength={8}
-                required
-              />
-            </label>
-            <button
-              className="glass-strong w-full rounded-full py-3 text-sm font-medium disabled:opacity-60"
-              disabled={busy}
-              type="submit"
-            >
-              <KeyRound className="me-1 inline h-4 w-4" />
-              {busy ? t("common.working") : t("auth.saveNewPassword")}
-            </button>
-          </form>
-        )}
-      </section>
-    </div>
+          </p>
+        </form>
+      ) : (
+        <form className="space-y-4" onSubmit={onSubmit}>
+          <label className="block text-sm">
+            {t("auth.newPassword")}
+            <PasswordInput
+              value={password}
+              onChange={setPassword}
+              autoComplete="new-password"
+              minLength={PASSWORD_MIN_LENGTH}
+              required
+            />
+          </label>
+          <PasswordRequirements password={password} email={email} />
+          <label className="block text-sm">
+            {t("auth.confirmPassword")}
+            <PasswordInput
+              value={confirm}
+              onChange={setConfirm}
+              autoComplete="new-password"
+              minLength={PASSWORD_MIN_LENGTH}
+              required
+            />
+          </label>
+          <button
+            className="glass-strong w-full rounded-full py-3 text-sm font-medium disabled:opacity-60"
+            disabled={busy}
+            type="submit"
+          >
+            <KeyRound className="me-1 inline h-4 w-4" />
+            {busy ? t("common.working") : t("auth.saveNewPassword")}
+          </button>
+        </form>
+      )}
+    </AuthScreen>
   );
 }

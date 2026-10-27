@@ -5,6 +5,7 @@ import type { ProfileRow } from "../lib/database.types";
 import { fetchAdminGate } from "../lib/admin";
 import { getProfile } from "../lib/profile";
 import { syncLocaleFromProfile } from "../i18n";
+import { assertStrongPassword } from "../lib/passwordPolicy";
 
 type AuthContextValue = {
   user: User | null;
@@ -102,10 +103,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (error) throw error;
       },
       signUp: async (email, password) => {
+        assertStrongPassword(password, email);
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin },
+          options: { emailRedirectTo: `${window.location.origin}/auth/confirm` },
         });
         if (error) throw error;
         return { needsConfirm: !data.session };
@@ -115,6 +117,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (error) throw error;
       },
       updatePassword: async (password: string) => {
+        assertStrongPassword(password, session?.user?.email ?? "");
         const { error } = await supabase.auth.updateUser({ password });
         if (error) throw error;
       },

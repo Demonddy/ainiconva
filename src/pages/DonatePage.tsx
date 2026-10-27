@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../hooks/useAuth";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import { LegalLinks } from "../components/LegalLinks";
-import { BRAND } from "../i18n/brand";
+import { BrandLockup } from "../components/BrandMark";
 import {
   DONATION_NETWORKS,
   getDonationNetwork,
@@ -74,7 +74,7 @@ export function DonatePage() {
         )}
         <div className="flex items-center gap-2">
           <LanguageSwitcher compact />
-          <span className="text-sm font-semibold tracking-tight">{BRAND}</span>
+          <BrandLockup size="sm" />
         </div>
       </header>
 

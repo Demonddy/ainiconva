@@ -1,6 +1,7 @@
 import OAuthProvider from "@cloudflare/workers-oauth-provider";
 import { AiniconvaMCP } from "./mcp/server.ts";
 import { authHandler } from "./mcp/auth-handler.ts";
+import { mcpTokenExchange } from "./mcp/mcp-token.ts";
 
 const oauthProvider = new OAuthProvider({
   apiHandler: AiniconvaMCP.serve("/mcp"),
@@ -9,6 +10,7 @@ const oauthProvider = new OAuthProvider({
   clientRegistrationEndpoint: "/register",
   defaultHandler: authHandler,
   tokenEndpoint: "/token",
+  tokenExchangeCallback: mcpTokenExchange,
 });
 
 const OAUTH_PREFIXES = ["/mcp", "/authorize", "/token", "/register", "/oauth/", "/.well-known/"];

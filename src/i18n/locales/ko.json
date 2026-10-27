@@ -173,7 +173,8 @@
       "openai": "OpenAI",
       "openrouter": "OpenRouter",
       "xai": "xAI (Grok)",
-      "custom": "사용자 지정"
+      "custom": "사용자 지정",
+      "local": "로컬 LLM"
     }
   },
   "copyUrl": {

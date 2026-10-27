@@ -2,8 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, ChevronUp, Send } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
+  isLoopbackAiBaseUrl,
   isSafeAiBaseUrl,
   loadAiPreferences,
+  LOCAL_AI_DEFAULT_BASE,
+  LOCAL_AI_DEFAULT_MODEL,
   saveAiPreferences,
   type AiPreferences,
   type AiProvider,
@@ -14,10 +17,12 @@ type Props = {
   onContinue: (prompt: string, prefs: AiPreferences) => void | Promise<void>;
 };
 
-const providerIds: AiProvider[] = ["openai", "openrouter", "xai", "custom"];
+const providerIds: AiProvider[] = ["openai", "openrouter", "xai", "custom", "local"];
 
 function isDraftValid(prefs: AiPreferences) {
-  if (!prefs.model.trim() || !prefs.apiKey.trim()) return false;
+  if (!prefs.model.trim()) return false;
+  if (prefs.provider === "local") return isLoopbackAiBaseUrl(prefs.baseUrl || LOCAL_AI_DEFAULT_BASE);
+  if (!prefs.apiKey.trim()) return false;
   if (prefs.provider === "custom" && !isSafeAiBaseUrl(prefs.baseUrl)) return false;
   return true;
 }
@@ -83,7 +88,8 @@ export function ChatComposer({ busy, onContinue }: Props) {
       ...draft,
       model: draft.model.trim(),
       apiKey: draft.apiKey.trim(),
-      baseUrl: draft.baseUrl.trim(),
+      baseUrl:
+        draft.baseUrl.trim() || (draft.provider === "local" ? LOCAL_AI_DEFAULT_BASE : ""),
     };
     setPrefs(next);
     saveAiPreferences(next);
@@ -121,7 +127,18 @@ export function ChatComposer({ busy, onContinue }: Props) {
               {t("composer.provider")}
               <ProviderSelector
                 value={draft.provider}
-                onChange={(provider) => setDraft((p) => ({ ...p, provider }))}
+                onChange={(provider) =>
+                  setDraft((p) => ({
+                    ...p,
+                    provider,
+                    ...(provider === "local"
+                      ? {
+                          baseUrl: p.baseUrl.trim() && isLoopbackAiBaseUrl(p.baseUrl) ? p.baseUrl : LOCAL_AI_DEFAULT_BASE,
+                          model: p.model.trim() || LOCAL_AI_DEFAULT_MODEL,
+                        }
+                      : {}),
+                  }))
+                }
               />
             </div>
             <label className="text-xs text-white/55">
@@ -133,6 +150,7 @@ export function ChatComposer({ busy, onContinue }: Props) {
                 onChange={(e) => setDraft((p) => ({ ...p, model: e.target.value }))}
               />
             </label>
+            {draft.provider === "local" ? null : (
             <label className="text-xs text-white/55">
               {t("composer.apiKey")}
               <input
@@ -144,18 +162,21 @@ export function ChatComposer({ busy, onContinue }: Props) {
                 autoComplete="off"
               />
             </label>
-            {draft.provider === "custom" ? (
+            )}
+            {draft.provider === "custom" || draft.provider === "local" ? (
               <label className="text-xs text-white/55 sm:col-span-2">
                 {t("composer.baseUrl")}
                 <input
                   className="mt-1 min-h-11 w-full rounded-xl border border-white/15 bg-white/8 px-3 py-2 text-sm outline-none"
-                  placeholder="https://api.example.com/v1"
+                  placeholder={draft.provider === "local" ? LOCAL_AI_DEFAULT_BASE : "https://api.example.com/v1"}
                   value={draft.baseUrl}
                   onChange={(e) => setDraft((p) => ({ ...p, baseUrl: e.target.value }))}
                 />
               </label>
             ) : null}
-            <p className="text-[11px] leading-relaxed text-white/40 sm:col-span-2">{t("composer.hint")}</p>
+            <p className="text-[11px] leading-relaxed text-white/40 sm:col-span-2">
+              {t(draft.provider === "local" ? "composer.localHint" : "composer.hint")}
+            </p>
             <button
               type="button"
               className="glass-strong flex min-h-11 w-full items-center justify-center rounded-xl px-4 py-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-40 sm:col-span-2"

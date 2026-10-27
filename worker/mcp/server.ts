@@ -19,7 +19,7 @@ export class AiniconvaMCP extends McpAgent<Env, Record<string, never>, McpAuthPr
   async init() {
     const props = this.props;
     if (!props?.accessToken) {
-      throw new Error("Ainiconva MCP: missing Supabase access token in OAuth props");
+      throw new Error("Ainiconva MCP: missing access token in OAuth props");
     }
     const apiUrl = this.env.VITE_MCP_API_URL;
     if (!apiUrl) {

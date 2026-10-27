@@ -5,10 +5,12 @@ import { runAccountLogin } from "./cli-login.js";
 import { hasFlag } from "./config.js";
 import {
   runCreate,
+  runDelete,
   runGet,
   runKeep,
   runList,
   runLogout,
+  runMerge,
   runPull,
   runPush,
   runSearch,
@@ -35,7 +37,9 @@ Sign in once, then use your cloud account from this terminal.
   npx ainiconva search <text>
   npx ainiconva push "Session title"
   npx ainiconva create "New chat"
+  npx ainiconva merge "Part 1" "Part 2"
   npx ainiconva keep <id>
+  npx ainiconva delete <id> --yes
   npx ainiconva whoami
   npx ainiconva logout
 
@@ -53,7 +57,9 @@ Commands:
                             --file chat.json | --chat <uuid> | pipe JSON on stdin
                             --id <uuid> to update, --new to always create, --list-chats
   create <title>            Create an empty cloud session
+  merge <a> <b>             Merge two sessions into a new one (--title)
   keep <id-or-title>        Star a session (--off to unstar)
+  delete <id-or-title>      Permanently delete a session (requires --yes)
   whoami                    Show the signed-in account
   logout                    Forget CLI tokens (does not revoke MCP)
 
@@ -115,6 +121,14 @@ async function runCli() {
     }
     if (cmd === "create") {
       await runCreate(rest);
+      return;
+    }
+    if (cmd === "merge") {
+      await runMerge(rest);
+      return;
+    }
+    if (cmd === "delete" || cmd === "rm") {
+      await runDelete(rest);
       return;
     }
 

@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { LegalLinks } from "./LegalLinks";
 import { useAuth } from "../hooks/useAuth";
-import { BRAND } from "../i18n/brand";
+import { BrandLockup } from "./BrandMark";
 
 const EFFECTIVE = "October 21, 2026";
 
@@ -41,7 +41,7 @@ export function LegalDocument({
         </Link>
         <div className="flex items-center gap-2">
           <LanguageSwitcher compact />
-          <span className="text-sm font-semibold tracking-tight">{BRAND}</span>
+          <BrandLockup size="sm" />
         </div>
       </header>
 

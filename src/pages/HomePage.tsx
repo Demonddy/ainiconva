@@ -5,9 +5,11 @@ import { DonateCta } from "../components/DonateCta";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import { LegalLinks } from "../components/LegalLinks";
 import { PasswordInput } from "../components/PasswordInput";
+import { PasswordRequirements } from "../components/PasswordRequirements";
 import { useToast } from "../components/Toast";
 import { useAuth } from "../hooks/useAuth";
-import { BRAND } from "../i18n/brand";
+import { BrandLockup } from "../components/BrandMark";
+import { isStrongPassword, PASSWORD_MIN_LENGTH } from "../lib/passwordPolicy";
 
 type AuthMode = "in" | "up" | "reset";
 
@@ -29,6 +31,10 @@ export function HomePage() {
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (mode === "up" && !isStrongPassword(password, email.trim())) {
+      showError(new Error(t("errors.weakPassword")));
+      return;
+    }
     setBusy(true);
     try {
       if (mode === "reset") {
@@ -59,7 +65,9 @@ export function HomePage() {
       </div>
       <div className="grid items-start gap-8 md:grid-cols-2 md:items-center">
         <section className="pt-1">
-          <p className="mb-3 text-sm uppercase tracking-[0.18em] text-white/60">{BRAND}</p>
+          <div className="mb-5">
+            <BrandLockup size="lg" tagline={t("brand.tagline")} />
+          </div>
           <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">{t("auth.headline")}</h1>
           <p className="mt-4 max-w-md text-white/70">{t("auth.body")}</p>
           <ul className="mt-6 space-y-2 text-sm text-white/60">
@@ -135,11 +143,15 @@ export function HomePage() {
                   value={password}
                   onChange={setPassword}
                   autoComplete={mode === "in" ? "current-password" : "new-password"}
-                  minLength={8}
+                  minLength={mode === "up" ? PASSWORD_MIN_LENGTH : undefined}
                   required
                 />
               </label>
-              {mode === "in" ? (
+              {mode === "up" ? (
+                <div className="mb-4">
+                  <PasswordRequirements password={password} email={email} />
+                </div>
+              ) : (
                 <div className="mb-4 text-end">
                   <button
                     type="button"
@@ -149,8 +161,6 @@ export function HomePage() {
                     {t("auth.forgotPassword")}
                   </button>
                 </div>
-              ) : (
-                <div className="mb-4" />
               )}
               <button
                 className="glass-strong w-full rounded-full py-3 text-sm font-medium disabled:opacity-60"
@@ -171,19 +181,26 @@ export function HomePage() {
                   />
                 </p>
               ) : (
-                <p className="mt-3 text-center text-xs text-white/45">
-                  <Link className="underline-offset-2 hover:text-white/75 hover:underline" to="/terms">
-                    {t("nav.termsOfService")}
-                  </Link>
-                  {" · "}
-                  <Link className="underline-offset-2 hover:text-white/75 hover:underline" to="/privacy">
-                    {t("nav.privacyPolicy")}
-                  </Link>
-                  {" · "}
-                  <Link className="underline-offset-2 hover:text-white/75 hover:underline" to="/support">
-                    {t("nav.support")}
-                  </Link>
-                </p>
+                <>
+                  <p className="mt-3 text-center text-sm">
+                    <Link className="text-white/70 underline-offset-2 hover:text-white hover:underline" to="/auth/magic">
+                      {t("auth.useMagicLink")}
+                    </Link>
+                  </p>
+                  <p className="mt-3 text-center text-xs text-white/45">
+                    <Link className="underline-offset-2 hover:text-white/75 hover:underline" to="/terms">
+                      {t("nav.termsOfService")}
+                    </Link>
+                    {" · "}
+                    <Link className="underline-offset-2 hover:text-white/75 hover:underline" to="/privacy">
+                      {t("nav.privacyPolicy")}
+                    </Link>
+                    {" · "}
+                    <Link className="underline-offset-2 hover:text-white/75 hover:underline" to="/support">
+                      {t("nav.support")}
+                    </Link>
+                  </p>
+                </>
               )}
             </>
           )}

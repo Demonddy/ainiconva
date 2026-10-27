@@ -2,7 +2,7 @@
 
 Ainiconva offers **remote MCP with login** (recommended). Add one URL in your AI client, sign in when prompted — no repo clone, no manual tokens.
 
-**Terminal:** `npx ainiconva login`, then `list` / `pull` / `push` / `create`. `push` saves the current Cursor chat (or a JSON file) without spending client AI tokens. See `mcp/README.md`.
+**Terminal:** `npx ainiconva login`, then `list` / `pull` / `push` / `create` / `merge` / `delete`. `push` saves the current Cursor chat (or a JSON file) without spending client AI tokens. See `mcp/README.md`.
 
 **Operator deploy guide:** [MCP_REMOTE_DEPLOY.md](MCP_REMOTE_DEPLOY.md)
 
@@ -79,6 +79,7 @@ Claude Desktop (stdio-only) — use the bridge:
 | `merge_sessions` | Merge two sessions |
 | `keep_session` | Star/keep a session |
 | `create_session` | Create an empty named session |
+| `delete_session` | Permanently delete a session |
 
 **Prompt:** `continue_session` · **Resource:** `ainiconva://session/{uuid}`
 

@@ -47,26 +47,6 @@ function jwtExpired(token: string, skewSeconds = 60): boolean {
   }
 }
 
-export async function storeBrowserSession(input: {
-  appUrl: string;
-  mcpApiUrl: string;
-  supabaseUrl: string;
-  supabasePublishableKey: string;
-  accessToken: string;
-  refreshToken: string;
-}) {
-  return patchConfig({
-    appUrl: input.appUrl,
-    mcpApiUrl: input.mcpApiUrl,
-    supabaseUrl: input.supabaseUrl,
-    supabasePublishableKey: input.supabasePublishableKey,
-    accessToken: input.accessToken,
-    refreshToken: input.refreshToken,
-    pat: undefined,
-    email: jwtEmail(input.accessToken),
-  });
-}
-
 export async function storePat(input: { appUrl: string; mcpApiUrl: string; pat: string }) {
   return patchConfig({
     appUrl: input.appUrl,

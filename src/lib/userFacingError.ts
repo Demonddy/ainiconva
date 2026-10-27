@@ -46,6 +46,19 @@ export function userFacingError(err: unknown, fallbackKey = "errors.serverUnavai
     return i18n.t("errors.invalidCredentials");
   }
 
+  if (
+    lower.includes("token has expired") ||
+    lower.includes("otp_expired") ||
+    lower.includes("invalid or expired") ||
+    lower.includes("email link is invalid")
+  ) {
+    return i18n.t("errors.authLinkInvalid");
+  }
+
+  if (lower.includes("weak_password") || err.name === "WeakPasswordError") {
+    return i18n.t("errors.weakPassword");
+  }
+
   if (isTechnicalMessage(message)) return fallback;
 
   return message;

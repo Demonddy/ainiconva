@@ -1,7 +1,7 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { Activity, KeyRound, LayoutDashboard, Library, LogOut, ScrollText, Shield, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { BRAND } from "../i18n/brand";
+import { BrandLockup } from "./BrandMark";
 import { useAuth } from "../hooks/useAuth";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
@@ -23,13 +23,7 @@ export function AdminShell() {
     <div className="mx-auto flex h-dvh max-w-7xl flex-col overflow-hidden px-3 pb-[calc(4.25rem+env(safe-area-inset-bottom))] pt-[max(6px,env(safe-area-inset-top))] sm:px-6 md:pb-4 md:pt-4">
       <header className="glass relative z-30 mb-2 flex min-w-0 shrink-0 items-center justify-between gap-3 rounded-2xl px-2.5 sm:mb-3 sm:rounded-3xl sm:px-4 sm:py-2.5">
         <button type="button" className="flex min-w-0 items-center gap-2.5" onClick={() => navigate("/admin")}>
-          <span className="grid h-8 w-8 place-items-center rounded-xl bg-violet-400/25 text-xs font-semibold sm:h-9 sm:w-9 sm:rounded-2xl sm:text-sm">
-            <Shield className="h-4 w-4" />
-          </span>
-          <span className="min-w-0 text-start">
-            <span className="block truncate text-sm font-semibold tracking-tight">{t("admin.brand")}</span>
-            <span className="hidden truncate text-xs text-white/60 sm:block">{BRAND}</span>
-          </span>
+          <BrandLockup kicker={t("admin.brand")} tagline={t("brand.name")} />
         </button>
         <div className="flex shrink-0 items-center gap-2">
           <LanguageSwitcher compact />

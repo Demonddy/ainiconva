@@ -27,3 +27,4 @@ Recognize:
 | `/ainiconva-pull "title-or-url"` or pull/resume session | `pull_session` | Continue the loaded conversation. Fallback: GET the URL. |
 | `/ainiconva-get "title-or-url"` or get/show session | `get_session` | Context only. Fallback: GET the URL. |
 | `/ainiconva-merge "a" "b"` or merge sessions | `merge_sessions` | Two titles, UUIDs, or URLs. |
+| `/ainiconva-delete "title-or-url"` or delete a session | `delete_session` | Only when the user explicitly asked to delete. |
