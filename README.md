@@ -51,6 +51,8 @@ npm run dev
 
 Open `http://localhost:5173`, create an account, then push a session.
 
+The web app is a **Progressive Web App**. After two visits, browsers that support it offer **Install** (Windows, macOS, Linux, Android). On iPhone and iPad use Share → Add to Home Screen. Installed Ainiconva opens as its own window, same account and encrypted library.
+
 Operators who run the service can open **`/admin`** for accounts, session metadata, MCP tokens, rate limits, and audit. Encrypted chat bodies are not shown. See [docs/ADMIN.md](docs/ADMIN.md).
 
 ## Deploy (Cloudflare + Supabase)

@@ -24,6 +24,22 @@
   "legal": {
     "effective": "Effective {{date}} · Last updated {{date}}"
   },
+  "install": {
+    "title": "Install Ainiconva",
+    "body": "Add this app to your device. It works on Windows, macOS, Linux, Android, iPhone, and iPad — same encrypted library, as its own window.",
+    "cta": "Install",
+    "later": "Not now",
+    "manual": "Use the share menu on this device",
+    "settingsTitle": "Install on this device",
+    "settingsBody": "Download Ainiconva as an app for this computer or phone. After two visits we also remind you here.",
+    "how": {
+      "ios": "On iPhone or iPad: tap Share, then Add to Home Screen. On iPad you can also add it to the Dock.",
+      "android": "Chrome will offer Install app. You can also use the browser menu → Install app / Add to Home screen.",
+      "mac": "In Safari: File → Add to Dock. In Chrome: Install Ainiconva from the address bar.",
+      "windows": "In Edge or Chrome: Install Ainiconva from the address bar, or Apps → Install this site as an app.",
+      "desktop": "In Chrome, Edge, or a Chromium browser: Install from the address bar, or the browser menu."
+    }
+  },
   "cookies": {
     "noticeAria": "Cookie notice",
     "noticeBody": "We use essential browser storage to keep you signed in and remember preferences. We do not use advertising cookies.",

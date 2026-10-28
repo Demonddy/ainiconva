@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { Download } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
+import { usePwaInstall } from "../hooks/usePwaInstall";
 import { createAccessToken, listAccessTokens, revokeAccessToken } from "../lib/sessions";
 import type { AccessTokenRow } from "../lib/database.types";
 import {
@@ -13,6 +15,7 @@ import {
 
 export function SettingsPage() {
   const { t } = useTranslation();
+  const pwa = usePwaInstall();
   const [tokens, setTokens] = useState<AccessTokenRow[]>([]);
   const [name, setName] = useState("CI");
   const [freshToken, setFreshToken] = useState<string | null>(null);
@@ -48,6 +51,24 @@ export function SettingsPage() {
         <h1 className="text-xl font-semibold">{t("settings.title")}</h1>
         <p className="mt-2 text-sm text-white/70">{t("settings.fastIntro")}</p>
       </section>
+
+      {pwa.standalone ? null : (
+        <section className="glass rounded-3xl p-4 sm:p-5">
+          <h2 className="text-lg font-medium">{t("install.settingsTitle")}</h2>
+          <p className="mt-2 text-sm text-white/70">{t("install.settingsBody")}</p>
+          <p className="mt-2 text-xs leading-relaxed text-white/50">{t(`install.how.${pwa.platform}`)}</p>
+          {pwa.canNativeInstall ? (
+            <button
+              className="glass-strong mt-4 inline-flex items-center rounded-full px-4 py-2.5 text-sm font-medium"
+              type="button"
+              onClick={() => void pwa.install()}
+            >
+              <Download className="me-1.5 h-3.5 w-3.5" />
+              {t("install.cta")}
+            </button>
+          ) : null}
+        </section>
+      )}
 
       <section className="glass rounded-3xl border border-emerald-400/25 p-4 sm:p-5">
         <h2 className="text-lg font-medium text-emerald-100">{t("settings.fastTitle")}</h2>

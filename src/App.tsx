@@ -22,6 +22,7 @@ import { TermsPage } from "./pages/TermsPage";
 import { CookiesPage } from "./pages/CookiesPage";
 import { SupportPage } from "./pages/SupportPage";
 import { CookieNotice } from "./components/CookieNotice";
+import { InstallAppPrompt } from "./components/InstallAppPrompt";
 import { SubdomainLegalGate } from "./components/SubdomainLegalGate";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage";
 import { AuthConfirmPage } from "./pages/AuthConfirmPage";
@@ -71,6 +72,7 @@ export default function App() {
             <BrowserRouter>
             <SubdomainLegalGate>
             <CookieNotice />
+            <InstallAppPrompt />
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/donate" element={<DonatePage />} />
