@@ -41,10 +41,15 @@ async function beginConnectFlow(request: Request, env: AuthEnv, oauthReqInfo: Au
 }
 
 app.get("/authorize", async (c) => {
-  const oauthReqInfo = await c.env.OAUTH_PROVIDER.parseAuthRequest(c.req.raw);
+  let oauthReqInfo: AuthRequest;
+  try {
+    oauthReqInfo = await c.env.OAUTH_PROVIDER.parseAuthRequest(c.req.raw);
+  } catch {
+    return Response.redirect(`${appOrigin(c.req.raw)}/connect`, 302);
+  }
   const { clientId } = oauthReqInfo;
   if (!clientId) {
-    return c.text("Invalid request", 400);
+    return Response.redirect(`${appOrigin(c.req.raw)}/connect`, 302);
   }
 
   if (await isClientApproved(c.req.raw, clientId, c.env.COOKIE_ENCRYPTION_KEY)) {

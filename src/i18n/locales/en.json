@@ -509,6 +509,15 @@
     "missingState": "This link is missing CLI login state. Run npx ainiconva login again.",
     "backToConnect": "Back to Connect settings"
   },
+  "connectLanding": {
+    "title": "MCP is for your AI client",
+    "body": "https://ainiconva.com/mcp is the machine endpoint Cursor, Claude, and other clients call. Opening it in a browser does not start sign-in — that would look like a blank page. Your client starts OAuth when you add this URL.",
+    "step1": "Sign in to Ainiconva in this browser.",
+    "step2": "Copy the MCP URL and paste it into your client’s MCP settings.",
+    "step3": "When the client connects, this site will open an approval page, then ask you to sign in. After that, tools work in the client.",
+    "openSettings": "Open Connect settings",
+    "hint": "Direct OAuth for humans is /authorize, and only after the client registers and sends a login request. Do not bookmark /mcp as a login page."
+  },
   "mcpConnect": {
     "title": "Connecting your AI client",
     "signInHint": "Sign in to your Ainiconva account to finish linking this MCP client.",

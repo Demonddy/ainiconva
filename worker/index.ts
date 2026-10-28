@@ -28,6 +28,29 @@ function isOAuthRoute(pathname: string) {
   return OAUTH_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(prefix));
 }
 
+/** Browser tab navigations — not MCP JSON/SSE clients. */
+function isBrowserDocumentGet(request: Request) {
+  if (request.method !== "GET" && request.method !== "HEAD") return false;
+  const dest = (request.headers.get("Sec-Fetch-Dest") ?? "").toLowerCase();
+  if (dest === "document") return true;
+  const mode = (request.headers.get("Sec-Fetch-Mode") ?? "").toLowerCase();
+  if (mode === "navigate") return true;
+  const accept = request.headers.get("Accept") ?? "";
+  if (!accept.includes("text/html")) return false;
+  if (accept.includes("text/event-stream")) return false;
+  const htmlIdx = accept.indexOf("text/html");
+  const jsonIdx = accept.indexOf("application/json");
+  return jsonIdx === -1 || htmlIdx < jsonIdx;
+}
+
+function shouldShowConnectLanding(request: Request, url: URL) {
+  if (!isBrowserDocumentGet(request)) return false;
+  const path = url.pathname.replace(/\/+$/, "") || "/";
+  if (path === "/mcp") return true;
+  if (path === "/authorize" && !url.searchParams.get("client_id")) return true;
+  return false;
+}
+
 function hostOf(request: Request): string {
   return (request.headers.get("Host") ?? new URL(request.url).hostname).toLowerCase().split(":")[0] ?? "";
 }
@@ -51,6 +74,12 @@ export default {
       // Keep OAuth on the main app host when possible.
       if (legalPath) {
         return Response.redirect(`https://ainiconva.com${url.pathname}${url.search}`, 302);
+      }
+      // Humans opening /mcp in a tab get a blank 401. Send them to the connect guide.
+      // MCP clients (JSON / SSE, no document navigation) still receive the OAuth 401.
+      if (shouldShowConnectLanding(request, url)) {
+        const dest = new URL("/connect", `${url.protocol}//${url.host}`);
+        return Response.redirect(dest.toString(), 302);
       }
       return oauthProvider.fetch(request, env, ctx);
     }

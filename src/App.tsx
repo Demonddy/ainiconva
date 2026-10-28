@@ -12,6 +12,7 @@ import { ChatPage } from "./pages/ChatPage";
 import { SharePage } from "./pages/SharePage";
 import { MergePage } from "./pages/MergePage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { ConnectLandingPage } from "./pages/ConnectLandingPage";
 import { McpConnectPage } from "./pages/McpConnectPage";
 import { CliConnectPage } from "./pages/CliConnectPage";
 import { ProfilePage } from "./pages/ProfilePage";
@@ -84,6 +85,7 @@ export default function App() {
               <Route path="/auth/magic" element={<MagicLinkPage />} />
               <Route path="/auth/reauthenticate" element={<ReauthenticatePage />} />
               <Route path="/share/:id" element={<SharePage />} />
+              <Route path="/connect" element={<ConnectLandingPage />} />
               <Route path="/connect/mcp" element={<McpConnectPage />} />
               <Route path="/connect/cli" element={<CliConnectPage />} />
               <Route element={<RequireAuth />}>

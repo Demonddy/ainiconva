@@ -53,6 +53,8 @@ curl -s "https://<your-worker>.workers.dev/.well-known/oauth-authorization-serve
 
 Use [MCP Inspector](https://github.com/modelcontextprotocol/inspector): connect to `https://<your-worker>/mcp` and complete OAuth.
 
+A browser tab on `/mcp` should redirect to `/connect` (the human guide). A raw `curl` without `Accept: text/html` should still get `401` with `WWW-Authenticate`.
+
 ## User flow (after deploy)
 
 1. User opens **Connect** in the app → copies snippet for their client.

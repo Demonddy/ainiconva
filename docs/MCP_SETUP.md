@@ -41,6 +41,8 @@ Your MCP URL is:
 https://<your-ainiconva-app>/mcp
 ```
 
+That URL is for the AI client, not a login page. Opening it in a browser used to show a blank 401; humans are now sent to `/connect`. OAuth starts when the client connects, then the browser opens `/authorize` → sign-in.
+
 Example Cursor config:
 
 ```json
