@@ -23,6 +23,7 @@ import {
   type ProfileStats,
 } from "../lib/profile";
 import type { ProfileRow } from "../lib/database.types";
+import { MfaEnroll } from "../components/MfaEnroll";
 
 const emptyDraft: ProfileDraft = {
   display_name: "",
@@ -47,6 +48,16 @@ export function ProfilePage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [mfaEnabled, setMfaEnabled] = useState<boolean | null>(null);
+  const [mfaFactorId, setMfaFactorId] = useState<string | null>(null);
+  const [mfaEnrolling, setMfaEnrolling] = useState(false);
+
+  async function refreshMfaStatus() {
+    const { data } = await supabase.auth.mfa.listFactors();
+    const verified = data?.totp.find((factor) => factor.status === "verified");
+    setMfaEnabled(Boolean(verified));
+    setMfaFactorId(verified?.id ?? null);
+  }
 
   useEffect(() => {
     Promise.all([getProfile(), getProfileStats()])
@@ -65,7 +76,26 @@ export function ProfilePage() {
       .catch((err: unknown) => {
         setError(err instanceof Error ? err.message : t("errors.couldNotLoadProfile"));
       });
+    void refreshMfaStatus();
   }, [t]);
+
+  async function onDisableMfa() {
+    if (!mfaFactorId) return;
+    if (!window.confirm(t("mfa.profileDisableConfirm"))) return;
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const { error: unenrollError } = await supabase.auth.mfa.unenroll({ factorId: mfaFactorId });
+      if (unenrollError) throw unenrollError;
+      await refreshMfaStatus();
+      setNotice(t("mfa.profileDisabled"));
+    } catch {
+      setError(t("mfa.profileDisableFailed"));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function onSave(event: React.FormEvent) {
     event.preventDefault();
@@ -290,9 +320,49 @@ export function ProfilePage() {
       </form>
 
       <section className="glass space-y-3 rounded-3xl p-4 sm:p-5">
-        <h2 className="font-medium">{t("mfa.profileTitle")}</h2>
+        <h2 className="flex items-center gap-2 font-medium">
+          <Shield className="h-4 w-4 text-sky-200/90" />
+          {t("mfa.profileTitle")}
+        </h2>
         <p className="text-sm leading-relaxed text-white/65">{t("mfa.profileBody")}</p>
-        <p className="text-sm text-emerald-200/90">{t("mfa.profileEnabled")}</p>
+        {mfaEnabled === null ? (
+          <p className="text-sm text-white/55">{t("common.loading")}</p>
+        ) : mfaEnrolling ? (
+          <MfaEnroll
+            inline
+            allowSkip
+            onSkip={() => setMfaEnrolling(false)}
+            onEnrolled={() => {
+              void refreshMfaStatus();
+              setMfaEnrolling(false);
+              setNotice(t("mfa.profileEnabled"));
+            }}
+          />
+        ) : mfaEnabled ? (
+          <>
+            <p className="text-sm text-emerald-200/90">{t("mfa.profileEnabled")}</p>
+            <button
+              type="button"
+              className="rounded-full border border-white/20 px-4 py-2 text-sm text-white/80 hover:bg-white/10 disabled:opacity-60"
+              disabled={busy}
+              onClick={() => void onDisableMfa()}
+            >
+              {t("mfa.profileDisableCta")}
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="text-sm text-white/55">{t("mfa.profileDisabled")}</p>
+            <button
+              type="button"
+              className="glass-strong rounded-full px-4 py-2 text-sm disabled:opacity-60"
+              disabled={busy}
+              onClick={() => setMfaEnrolling(true)}
+            >
+              {t("mfa.profileEnableCta")}
+            </button>
+          </>
+        )}
       </section>
 
       <form className="glass space-y-4 rounded-3xl p-4 sm:p-5" onSubmit={onEmail}>

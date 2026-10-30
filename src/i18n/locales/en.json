@@ -61,7 +61,8 @@
     "continue": "Continue",
     "done": "Done",
     "select": "Select…",
-    "closeSearch": "Close search"
+    "closeSearch": "Close search",
+    "cancel": "Cancel"
   },
   "toast": {
     "errorTitle": "Something went wrong",
@@ -358,7 +359,7 @@
   },
   "mfa": {
     "enrollTitle": "Protect this account",
-    "enrollBody": "Two-step verification is required. Scan the QR code with an authenticator app (1Password, Authy, Google Authenticator, or Apple Passwords), then enter the 6-digit code. Keep a backup of the secret in a password manager.",
+    "enrollBody": "Optional but recommended. Scan the QR code with an authenticator app (1Password, Authy, Google Authenticator, or Apple Passwords), then enter the 6-digit code. Keep a backup of the secret in a password manager.",
     "qrAlt": "Authenticator QR code",
     "manualSecret": "Can't scan? Enter this secret",
     "code": "Authenticator code",
@@ -371,8 +372,13 @@
     "noFactor": "No authenticator is registered on this account.",
     "skip": "Set up later",
     "profileTitle": "Two-step verification",
-    "profileBody": "Your encrypted sessions are protected with a password plus an authenticator app. This is required on every sign-in.",
-    "profileEnabled": "Authenticator app is enabled for this account."
+    "profileBody": "Add an authenticator app for an extra sign-in step. You can use Ainiconva with password only; enable this when you want stronger protection.",
+    "profileEnabled": "Authenticator app is enabled for this account.",
+    "profileDisabled": "Two-step verification is off. Your account uses your password only.",
+    "profileEnableCta": "Set up authenticator",
+    "profileDisableCta": "Turn off two-step verification",
+    "profileDisableConfirm": "Remove the authenticator from this account? You will sign in with your password only.",
+    "profileDisableFailed": "Could not turn off two-step verification. Sign in again and retry."
   },
   "library": {
     "searchChats": "Search chats",

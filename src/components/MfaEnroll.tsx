@@ -9,9 +9,11 @@ type Props = {
   onEnrolled: () => void;
   allowSkip?: boolean;
   onSkip?: () => void;
+  /** Compact layout for profile/settings instead of full-screen gate. */
+  inline?: boolean;
 };
 
-export function MfaEnroll({ onEnrolled, allowSkip, onSkip }: Props) {
+export function MfaEnroll({ onEnrolled, allowSkip, onSkip, inline }: Props) {
   const { t } = useTranslation();
   const { signOut } = useAuth();
   const [factorId, setFactorId] = useState("");
@@ -76,11 +78,14 @@ export function MfaEnroll({ onEnrolled, allowSkip, onSkip }: Props) {
     }
   }
 
+  const shell = inline ? "space-y-4" : "safe-top safe-bottom mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-8";
+  const formClass = inline ? "space-y-4" : "glass rounded-[32px] p-6 sm:p-8";
+
   return (
-    <div className="safe-top safe-bottom mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-8">
-      <form className="glass rounded-[32px] p-6 sm:p-8" onSubmit={onSubmit}>
-        <BrandLockup size="sm" />
-        <h1 className="mt-4 flex items-center gap-2 text-2xl font-semibold">
+    <div className={shell}>
+      <form className={formClass} onSubmit={onSubmit}>
+        {!inline ? <BrandLockup size="sm" /> : null}
+        <h1 className={`flex items-center gap-2 font-semibold ${inline ? "text-lg" : "mt-4 text-2xl"}`}>
           <Shield className="h-6 w-6 text-sky-200" />
           {t("mfa.enrollTitle")}
         </h1>
@@ -126,9 +131,9 @@ export function MfaEnroll({ onEnrolled, allowSkip, onSkip }: Props) {
               onSkip?.();
             }}
           >
-            {t("mfa.skip")}
+            {inline ? t("common.cancel") : t("mfa.skip")}
           </button>
-        ) : (
+        ) : !inline ? (
           <button
             type="button"
             className="mt-3 w-full text-center text-sm text-white/55 hover:text-white/80"
@@ -139,7 +144,7 @@ export function MfaEnroll({ onEnrolled, allowSkip, onSkip }: Props) {
           >
             {t("nav.signOut")}
           </button>
-        )}
+        ) : null}
       </form>
     </div>
   );
