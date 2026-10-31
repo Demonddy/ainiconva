@@ -10,6 +10,7 @@ import {
   createOAuthState,
   generateCSRFProtection,
   isClientApproved,
+  markOAuthStateComplete,
   renderApprovalDialog,
   validateCSRFToken,
   validateOAuthState,
@@ -155,12 +156,18 @@ app.post("/oauth/complete-supabase", async (c) => {
 
     const validateUrl = new URL(c.req.url);
     validateUrl.searchParams.set("state", stateToken);
-    const { oauthReqInfo, clearCookie } = await validateOAuthState(
+    const { oauthReqInfo, clearCookie, alreadyCompletedRedirect } = await validateOAuthState(
       new Request(validateUrl, { headers: c.req.raw.headers }),
       c.env.OAUTH_KV,
     );
 
-    if (!oauthReqInfo.clientId) {
+    if (alreadyCompletedRedirect) {
+      const headers = new Headers({ Location: alreadyCompletedRedirect, "Content-Type": "application/json" });
+      if (clearCookie) headers.append("Set-Cookie", clearCookie);
+      return new Response(JSON.stringify({ redirectTo: alreadyCompletedRedirect }), { status: 200, headers });
+    }
+
+    if (!oauthReqInfo?.clientId) {
       throw new OAuthError("invalid_request", "Invalid OAuth request data", 400);
     }
 
@@ -196,6 +203,8 @@ app.post("/oauth/complete-supabase", async (c) => {
       scope: oauthReqInfo.scope,
       userId: user.id,
     });
+
+    await markOAuthStateComplete(c.env.OAUTH_KV, stateToken, redirectTo);
 
     const headers = new Headers({ Location: redirectTo, "Content-Type": "application/json" });
     if (clearCookie) {

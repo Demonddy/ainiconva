@@ -76,7 +76,7 @@ AI client ──HTTPS/MCP──► Cloudflare Worker (/mcp, OAuth)
 | --- | --- |
 | OAuth “server misconfigured” | Set `COOKIE_ENCRYPTION_KEY` secret |
 | Sign-in succeeds but tools fail | Check `VITE_MCP_API_URL` on Worker |
-| “Invalid or expired state” | User took >10 min or different browser; restart MCP connect |
+| “Invalid or expired state” | Handshake is one-time. Usually the finish page ran twice (sign-in refresh) or you waited too long. Start Connect again from the AI client. |
 | Claude Desktop only | Use `mcp-remote` snippet from Connect page |
 
 Legacy **local stdio** MCP (`npm run mcp` + PAT) remains in `mcp/src/index.ts` for development.

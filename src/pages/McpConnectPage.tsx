@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { MfaGate } from "../components/MfaGate";
 import { useAuth } from "../hooks/useAuth";
 import { BrandLockup } from "../components/BrandMark";
+import { completeMcpOAuth, isExpiredOAuthStateMessage } from "../lib/mcpOAuthComplete";
 
 type Phase = "working" | "redirecting" | "error";
 
@@ -71,33 +72,18 @@ function McpConnectFinish({ stateToken, accessToken }: { stateToken: string; acc
     let cancelled = false;
     void (async () => {
       try {
-        const response = await fetch("/oauth/complete-supabase", {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ stateToken }),
-        });
-        const data = (await response.json()) as {
-          redirectTo?: string;
-          error?: string;
-          error_description?: string;
-        };
-        if (!response.ok) {
-          throw new Error(data.error_description || data.error || t("mcpConnect.failed"));
+        const redirectTo = await completeMcpOAuth(stateToken, accessToken);
+        if (cancelled) {
+          window.location.assign(redirectTo);
+          return;
         }
-        if (!data.redirectTo) {
-          throw new Error(t("mcpConnect.failed"));
-        }
-        if (cancelled) return;
         setPhase("redirecting");
-        window.location.href = data.redirectTo;
+        window.location.assign(redirectTo);
       } catch (err) {
         if (cancelled) return;
+        const raw = err instanceof Error ? err.message : t("mcpConnect.failed");
         setPhase("error");
-        setError(err instanceof Error ? err.message : t("mcpConnect.failed"));
+        setError(isExpiredOAuthStateMessage(raw) ? t("mcpConnect.expiredState") : raw);
       }
     })();
     return () => {

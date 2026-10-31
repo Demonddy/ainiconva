@@ -520,7 +520,16 @@
     "revoke": "Revoke",
     "snippetTitle": "Cursor MCP snippet",
     "snippetHint": "From the {{brand}} repo root, paste this into Cursor MCP settings. Point args at this repository’s mcp/src/index.ts.",
-    "copySnippet": "Copy snippet"
+    "copySnippet": "Copy snippet",
+    "oauthTitle": "OAuth client ID and secret (optional)",
+    "oauthHint": "Leave empty for automatic registration. Fill these if your client asks for a fixed Client ID, or if you already have credentials. Secret is optional for public clients.",
+    "oauthClientId": "OAuth client ID",
+    "oauthClientSecret": "OAuth client secret",
+    "oauthClientIdPlaceholder": "Optional",
+    "oauthClientSecretPlaceholder": "Optional",
+    "oauthGenerate": "Create credentials",
+    "oauthClear": "Clear",
+    "oauthGenerateFailed": "Could not create OAuth credentials. Try again, or leave the fields empty."
   },
   "cliConnect": {
     "title": "Connecting the Ainiconva CLI",
@@ -547,6 +556,7 @@
     "redirecting": "Success — returning to your AI client…",
     "failed": "Could not complete MCP connection.",
     "missingState": "This link is missing connection state. Start again from your AI client’s MCP settings.",
+    "expiredState": "This connection step was already used or took too long. That can happen if the page refreshed while you were signing in. Start Connect again from your AI client (Cursor, Claude, or the MCP settings), then sign in here.",
     "backToConnect": "Back to Connect settings"
   },
   "profile": {

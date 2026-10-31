@@ -58,12 +58,17 @@ export interface ValidateStateResult {
 	/**
 	 * The original OAuth request information that was stored with the state token
 	 */
-	oauthReqInfo: AuthRequest;
+	oauthReqInfo?: AuthRequest;
 
 	/**
 	 * Set-Cookie header value to clear the state cookie
 	 */
 	clearCookie: string;
+
+	/**
+	 * Present when this state was already completed; return the same redirect.
+	 */
+	alreadyCompletedRedirect?: string;
 }
 
 /**
@@ -243,17 +248,39 @@ export function validateCSRFToken(formData: FormData, request: Request): Validat
 	return { clearCookie };
 }
 
+/** How long the user has to sign in and finish MCP connect after approving the client. */
+export const OAUTH_STATE_TTL_SECONDS = 1800;
+/** Keep a successful redirect so a remounted finish page can retry without looking "expired". */
+export const OAUTH_STATE_DONE_TTL_SECONDS = 600;
+
+export const OAUTH_STATE_PENDING_PREFIX = "oauth:state:";
+export const OAUTH_STATE_DONE_PREFIX = "oauth:done:";
+
+export type OAuthStateLookup =
+	| { kind: "pending"; payload: string }
+	| { kind: "done"; redirectTo: string }
+	| { kind: "missing" };
+
+export function resolveOAuthStateLookup(
+	pendingJson: string | null | undefined,
+	doneRedirect: string | null | undefined,
+): OAuthStateLookup {
+	if (pendingJson) return { kind: "pending", payload: pendingJson };
+	if (doneRedirect) return { kind: "done", redirectTo: doneRedirect };
+	return { kind: "missing" };
+}
+
 /**
  * Creates and stores OAuth state information, returning a state token
  * @param oauthReqInfo - OAuth request information to store with the state
  * @param kv - Cloudflare KV namespace for storing OAuth state data
- * @param stateTTL - Time-to-live for OAuth state in seconds (defaults to 600)
+ * @param stateTTL - Time-to-live for OAuth state in seconds (defaults to 30 minutes)
  * @returns Object containing the state token (KV-only validation, no cookie needed)
  */
 export async function createOAuthState(
 	oauthReqInfo: AuthRequest,
 	kv: KVNamespace,
-	stateTTL = 600,
+	stateTTL = OAUTH_STATE_TTL_SECONDS,
 ): Promise<OAuthStateResult> {
 	const stateToken = crypto.randomUUID();
 
@@ -290,7 +317,7 @@ export async function bindStateToSession(stateToken: string): Promise<BindStateR
 	const hashArray = Array.from(new Uint8Array(hashBuffer));
 	const hashHex = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
 
-	const setCookie = `${consentedStateCookieName}=${hashHex}; HttpOnly; Secure; Path=/; SameSite=Lax; Max-Age=600`;
+	const setCookie = `${consentedStateCookieName}=${hashHex}; HttpOnly; Secure; Path=/; SameSite=Lax; Max-Age=${OAUTH_STATE_TTL_SECONDS}`;
 
 	return { setCookie };
 }
@@ -321,9 +348,23 @@ export async function validateOAuthState(
 	}
 
 	// Validate state exists in KV (secure, one-time use, with TTL)
-	const storedDataJson = await kv.get(`oauth:state:${stateFromQuery}`);
-	if (!storedDataJson) {
-		throw new OAuthError("invalid_request", "Invalid or expired state", 400);
+	const storedDataJson = await kv.get(`${OAUTH_STATE_PENDING_PREFIX}${stateFromQuery}`);
+	const doneRedirect = storedDataJson
+		? null
+		: await kv.get(`${OAUTH_STATE_DONE_PREFIX}${stateFromQuery}`);
+	const lookup = resolveOAuthStateLookup(storedDataJson, doneRedirect);
+	if (lookup.kind === "done") {
+		return {
+			clearCookie: `${consentedStateCookieName}=; HttpOnly; Secure; Path=/; SameSite=Lax; Max-Age=0`,
+			alreadyCompletedRedirect: lookup.redirectTo,
+		};
+	}
+	if (lookup.kind !== "pending") {
+		throw new OAuthError(
+			"invalid_request",
+			"Invalid or expired state. Start Connect again from your AI client.",
+			400,
+		);
 	}
 
 	// SECURITY FIX: Validate that this state token belongs to this browser session
@@ -360,18 +401,29 @@ export async function validateOAuthState(
 
 	let oauthReqInfo: AuthRequest;
 	try {
-		oauthReqInfo = JSON.parse(storedDataJson) as AuthRequest;
+		oauthReqInfo = JSON.parse(lookup.payload) as AuthRequest;
 	} catch (_e) {
 		throw new OAuthError("server_error", "Invalid state data", 500);
 	}
 
-	// Delete state from KV (one-time use)
-	await kv.delete(`oauth:state:${stateFromQuery}`);
+	// Leave pending state in KV until completeAuthorization succeeds so a
+	// remounted finish page can retry instead of looking expired.
 
 	// Clear the session binding cookie (one-time use per OAuth flow)
 	const clearCookie = `${consentedStateCookieName}=; HttpOnly; Secure; Path=/; SameSite=Lax; Max-Age=0`;
 
 	return { oauthReqInfo, clearCookie };
+}
+
+export async function markOAuthStateComplete(
+	kv: KVNamespace,
+	stateToken: string,
+	redirectTo: string,
+): Promise<void> {
+	await kv.put(`${OAUTH_STATE_DONE_PREFIX}${stateToken}`, redirectTo, {
+		expirationTtl: OAUTH_STATE_DONE_TTL_SECONDS,
+	});
+	await kv.delete(`${OAUTH_STATE_PENDING_PREFIX}${stateToken}`);
 }
 
 /**

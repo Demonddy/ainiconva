@@ -12,6 +12,7 @@ import {
   stdioClientSnippet,
   type McpClientId,
 } from "../lib/mcpRemote";
+import { registerMcpOAuthClient } from "../lib/mcpOAuthClient";
 
 export function SettingsPage() {
   const { t } = useTranslation();
@@ -24,12 +25,36 @@ export function SettingsPage() {
   const [showStdio, setShowStdio] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
+  const [oauthClientId, setOauthClientId] = useState("");
+  const [oauthClientSecret, setOauthClientSecret] = useState("");
+  const [oauthBusy, setOauthBusy] = useState(false);
 
   const remoteUrl = mcpRemoteUrl();
   const origin = appOrigin();
-  const clients = useMemo(() => buildMcpClientConfigs(remoteUrl, origin), [remoteUrl, origin]);
+  const oauthCreds = useMemo(
+    () => ({ clientId: oauthClientId, clientSecret: oauthClientSecret }),
+    [oauthClientId, oauthClientSecret],
+  );
+  const clients = useMemo(
+    () => buildMcpClientConfigs(remoteUrl, origin, oauthCreds),
+    [remoteUrl, origin, oauthCreds],
+  );
   const activeClient = clients.find((c) => c.id === selectedClient) ?? clients[0];
-  const stdio = useMemo(() => stdioClientSnippet(origin, remoteUrl), [origin, remoteUrl]);
+  const stdio = useMemo(() => stdioClientSnippet(origin, remoteUrl, oauthCreds), [origin, remoteUrl, oauthCreds]);
+
+  async function generateOAuthClient() {
+    setOauthBusy(true);
+    setError(null);
+    try {
+      const created = await registerMcpOAuthClient(origin);
+      setOauthClientId(created.clientId);
+      setOauthClientSecret(created.clientSecret);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("settings.oauthGenerateFailed"));
+    } finally {
+      setOauthBusy(false);
+    }
+  }
 
   async function refresh() {
     setTokens(await listAccessTokens());
@@ -95,6 +120,58 @@ export function SettingsPage() {
           >
             {copied === "snippet" ? t("settings.copied") : t("settings.copySnippet")}
           </button>
+        </div>
+      </section>
+
+      <section className="glass rounded-3xl p-4 sm:p-5">
+        <h2 className="text-lg font-medium">{t("settings.oauthTitle")}</h2>
+        <p className="mt-2 text-sm text-white/70">{t("settings.oauthHint")}</p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <label className="block text-sm">
+            {t("settings.oauthClientId")}
+            <input
+              className="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 font-mono text-xs outline-none"
+              autoComplete="off"
+              spellCheck={false}
+              value={oauthClientId}
+              onChange={(e) => setOauthClientId(e.target.value)}
+              placeholder={t("settings.oauthClientIdPlaceholder")}
+            />
+          </label>
+          <label className="block text-sm">
+            {t("settings.oauthClientSecret")}
+            <input
+              className="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 font-mono text-xs outline-none"
+              type="password"
+              autoComplete="new-password"
+              spellCheck={false}
+              value={oauthClientSecret}
+              onChange={(e) => setOauthClientSecret(e.target.value)}
+              placeholder={t("settings.oauthClientSecretPlaceholder")}
+            />
+          </label>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button
+            className="glass-strong rounded-full px-4 py-2.5 text-sm font-medium disabled:opacity-60"
+            type="button"
+            disabled={oauthBusy}
+            onClick={() => void generateOAuthClient()}
+          >
+            {oauthBusy ? t("common.working") : t("settings.oauthGenerate")}
+          </button>
+          {oauthClientId || oauthClientSecret ? (
+            <button
+              className="glass rounded-full px-4 py-2.5 text-sm"
+              type="button"
+              onClick={() => {
+                setOauthClientId("");
+                setOauthClientSecret("");
+              }}
+            >
+              {t("settings.oauthClear")}
+            </button>
+          ) : null}
         </div>
       </section>
 
