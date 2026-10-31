@@ -91,7 +91,7 @@ Full guide: **[docs/MCP_SETUP.md](docs/MCP_SETUP.md)** · Deploy remote MCP: **[
 
 Claude Desktop: `npx -y mcp-remote https://YOUR_AINICONVA_APP/mcp`
 
-Tools: `list_sessions`, `add_to_context`, `get_session`, `pull_session`, `push_session`, `search_sessions`, `merge_sessions`, `keep_session`, `delete_session`. Prompt: `continue_session`. Resources: `ainiconva://session/{id}`.
+Tools: `list_sessions`, `add_to_context`, `get_session`, `pull_session`, `push_session`, `attach_session_file`, `search_sessions`, `merge_sessions`, `keep_session`, `delete_session`. Prompt: `continue_session`. Resources: `ainiconva://session/{id}`.
 
 **Developers:** Local stdio via `npx ainiconva login` + `npx ainiconva`, or legacy `npm run mcp` with PAT. See `mcp/README.md`.
 

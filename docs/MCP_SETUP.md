@@ -76,7 +76,8 @@ Claude Desktop (stdio-only) — use the bridge:
 | `search_sessions` | Search by title/content |
 | `get_session` | Full session JSON |
 | `pull_session` | Pull + context block |
-| `push_session` | Save/update conversation |
+| `push_session` | Save/update conversation text (2,000,000 chars per message) |
+| `attach_session_file` | Upload PNG/photo/poster/HTML/binary into a session |
 | `add_to_context` | Load session into **this** chat |
 | `merge_sessions` | Merge two sessions |
 | `keep_session` | Star/keep a session |

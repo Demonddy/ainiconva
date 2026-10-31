@@ -142,7 +142,7 @@ export function registerAiniconvaTools(server: McpServer, callApi: ApiCall) {
     "push_session",
     {
       description:
-        "Save or update the current conversation into Ainiconva cloud. Send only real user prompts and AI replies. Skip context-load wrappers, pull/get recaps, and tool-only noise — those must not be stored as chat AI responses.",
+        "Save or update conversation TEXT into Ainiconva cloud (up to 2,000,000 characters per message). Send only real user prompts and AI replies. Do not base64-encode images or HTML posters into message content — after this returns an id, call attach_session_file for each PNG, photo, poster, or other file. Skip context-load wrappers, pull/get recaps, and tool-only noise.",
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       inputSchema: {
         title: z.string().min(1).max(200),
@@ -160,6 +160,34 @@ export function registerAiniconvaTools(server: McpServer, callApi: ApiCall) {
         );
       }
       return textResult(await callApi("push_session", { ...input, messages }));
+    },
+  );
+
+  server.registerTool(
+    "attach_session_file",
+    {
+      description:
+        "Upload a file into an existing Ainiconva session: PNG posters, photos, HTML posters, PDF, ZIP, or other allowed binaries (max 25 MB). Pass raw base64 of the file bytes (no data: prefix). Do not split images across push_session text messages.",
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+      inputSchema: {
+        id: z.string().uuid().describe("Session UUID from push_session or list_sessions"),
+        name: z.string().min(1).max(240).describe("Filename including extension, e.g. poster.png"),
+        data_base64: z.string().min(8).describe("Raw base64 of the file bytes"),
+        mime: z.string().max(120).optional().describe("MIME type, e.g. image/png or text/html"),
+        message_seq: z.number().int().min(0).optional().describe("Optional message index to hang the file on"),
+      },
+    },
+    async ({ id, name, data_base64, mime, message_seq }) => {
+      const raw = data_base64.includes(",") ? data_base64.slice(data_base64.lastIndexOf(",") + 1) : data_base64;
+      return textResult(
+        await callApi("attach_session_file", {
+          id,
+          name,
+          data_base64: raw.replace(/\s+/g, ""),
+          mime,
+          message_seq,
+        }),
+      );
     },
   );
 
