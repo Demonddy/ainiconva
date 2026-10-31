@@ -519,6 +519,7 @@
     "openReplit": "Open in Replit",
     "configPath": "Config file",
     "copyUrl": "Copy MCP URL",
+    "copy": "Copy",
     "advancedTitle": "Advanced — personal access tokens",
     "advancedHint": "For CI, scripts, or the legacy local stdio server. Not needed for normal remote MCP login.",
     "tokensTitle": "Access tokens",

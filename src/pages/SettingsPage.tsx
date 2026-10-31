@@ -129,26 +129,46 @@ export function SettingsPage() {
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <label className="block text-sm">
             {t("settings.oauthClientId")}
-            <input
-              className="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 font-mono text-xs outline-none"
-              autoComplete="off"
-              spellCheck={false}
-              value={oauthClientId}
-              onChange={(e) => setOauthClientId(e.target.value)}
-              placeholder={t("settings.oauthClientIdPlaceholder")}
-            />
+            <span className="mt-1 flex gap-2">
+              <input
+                className="min-w-0 flex-1 rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 font-mono text-xs outline-none"
+                autoComplete="off"
+                spellCheck={false}
+                value={oauthClientId}
+                onChange={(e) => setOauthClientId(e.target.value)}
+                placeholder={t("settings.oauthClientIdPlaceholder")}
+              />
+              <button
+                className="glass shrink-0 rounded-full px-3 py-2 text-sm disabled:opacity-40"
+                type="button"
+                disabled={!oauthClientId.trim()}
+                onClick={() => void copy(oauthClientId.trim(), "oauth-id")}
+              >
+                {copied === "oauth-id" ? t("settings.copied") : t("settings.copy")}
+              </button>
+            </span>
           </label>
           <label className="block text-sm">
             {t("settings.oauthClientSecret")}
-            <input
-              className="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 font-mono text-xs outline-none"
-              type="password"
-              autoComplete="new-password"
-              spellCheck={false}
-              value={oauthClientSecret}
-              onChange={(e) => setOauthClientSecret(e.target.value)}
-              placeholder={t("settings.oauthClientSecretPlaceholder")}
-            />
+            <span className="mt-1 flex gap-2">
+              <input
+                className="min-w-0 flex-1 select-all rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 font-mono text-xs outline-none"
+                type="text"
+                autoComplete="off"
+                spellCheck={false}
+                value={oauthClientSecret}
+                onChange={(e) => setOauthClientSecret(e.target.value)}
+                placeholder={t("settings.oauthClientSecretPlaceholder")}
+              />
+              <button
+                className="glass shrink-0 rounded-full px-3 py-2 text-sm disabled:opacity-40"
+                type="button"
+                disabled={!oauthClientSecret.trim()}
+                onClick={() => void copy(oauthClientSecret.trim(), "oauth-secret")}
+              >
+                {copied === "oauth-secret" ? t("settings.copied") : t("settings.copy")}
+              </button>
+            </span>
           </label>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
