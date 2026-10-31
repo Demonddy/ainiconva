@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, ChevronUp, Send } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Paperclip, Send, X } from "lucide-react";
+import { assertAttachableFile, isImageMime, MAX_FILES_PER_MESSAGE, MAX_MESSAGE_CHARS, normalizeMime } from "../lib/sessionLimits";
 import { useTranslation } from "react-i18next";
 import {
   isLoopbackAiBaseUrl,
@@ -14,7 +15,7 @@ import {
 
 type Props = {
   busy?: boolean;
-  onContinue: (prompt: string, prefs: AiPreferences) => void | Promise<void>;
+  onContinue: (prompt: string, prefs: AiPreferences, files: File[]) => void | Promise<void>;
 };
 
 const providerIds: AiProvider[] = ["openai", "openrouter", "xai", "custom", "local"];
@@ -68,7 +69,10 @@ export function ChatComposer({ busy, onContinue }: Props) {
   const [prefs, setPrefs] = useState<AiPreferences>(() => loadAiPreferences());
   const [draft, setDraft] = useState<AiPreferences>(() => loadAiPreferences());
   const [showKeys, setShowKeys] = useState(false);
+  const [files, setFiles] = useState<File[]>([]);
+  const [fileError, setFileError] = useState<string | null>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const el = textRef.current;
@@ -96,11 +100,33 @@ export function ChatComposer({ busy, onContinue }: Props) {
     setShowKeys(false);
   }
 
+  function addFiles(list: FileList | File[] | null) {
+    if (!list) return;
+    setFileError(null);
+    const next = [...files];
+    for (const file of Array.from(list)) {
+      try {
+        assertAttachableFile(file);
+      } catch {
+        setFileError(t("errors.fileTypeBlocked"));
+        continue;
+      }
+      if (next.length >= MAX_FILES_PER_MESSAGE) {
+        setFileError(t("errors.tooManyFiles"));
+        break;
+      }
+      next.push(file);
+    }
+    setFiles(next);
+  }
+
   async function submit() {
-    const text = prompt.trim();
-    if (!text || busy) return;
+    const text = prompt.trim().slice(0, MAX_MESSAGE_CHARS);
+    if ((!text && !files.length) || busy) return;
+    const outgoing = files;
     setPrompt("");
-    await onContinue(text, prefs);
+    setFiles([]);
+    await onContinue(text, prefs, outgoing);
   }
 
   const providerLabel = t(`composer.providers.${prefs.provider}`);
@@ -188,15 +214,74 @@ export function ChatComposer({ busy, onContinue }: Props) {
           </div>
         ) : null}
 
-        <div className="flex items-end gap-1 px-1 pb-1">
+        {files.length ? (
+          <div className="flex flex-wrap gap-2 px-2 pb-2">
+            {files.map((file, index) => {
+              const mime = normalizeMime(file);
+              const preview = isImageMime(mime) ? URL.createObjectURL(file) : null;
+              return (
+                <div key={`${file.name}-${index}`} className="relative overflow-hidden rounded-xl bg-white/10">
+                  {preview ? (
+                    <img src={preview} alt={file.name} className="h-16 w-16 object-cover" />
+                  ) : (
+                    <p className="max-w-[9rem] truncate px-2 py-3 text-[11px] text-white/75">{file.name}</p>
+                  )}
+                  <button
+                    type="button"
+                    className="absolute end-0.5 top-0.5 grid h-5 w-5 place-items-center rounded-full bg-black/60"
+                    aria-label={t("common.close")}
+                    onClick={() => setFiles((prev) => prev.filter((_, i) => i !== index))}
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
+        {fileError ? <p className="px-3 pb-1 text-[11px] text-rose-200">{fileError}</p> : null}
+
+        <div
+          className="flex items-end gap-1 px-1 pb-1"
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            addFiles(e.dataTransfer.files);
+          }}
+        >
+          <input
+            ref={fileRef}
+            className="hidden"
+            type="file"
+            multiple
+            accept="image/png,image/jpeg,image/webp,image/gif,image/heic,image/heif,.png,.jpg,.jpeg,.webp,.gif,.pdf,.txt,.md,.json,.csv,.zip,.bin"
+            onChange={(e) => {
+              addFiles(e.target.files);
+              e.target.value = "";
+            }}
+          />
+          <button
+            type="button"
+            className="mb-0.5 grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-white/75 hover:bg-white/10"
+            disabled={busy}
+            onClick={() => fileRef.current?.click()}
+            aria-label={t("composer.attach")}
+            title={t("composer.attach")}
+          >
+            <Paperclip className="h-4 w-4" />
+          </button>
           <textarea
             ref={textRef}
-            className="max-h-36 min-h-[40px] flex-1 resize-none bg-transparent px-3 py-2.5 text-[16px] leading-snug outline-none placeholder:text-white/40 md:min-h-[52px] md:py-3 md:text-[15px] md:leading-relaxed"
+            className="max-h-52 min-h-[40px] flex-1 resize-none bg-transparent px-3 py-2.5 text-[16px] leading-snug outline-none placeholder:text-white/40 md:min-h-[52px] md:py-3 md:text-[15px] md:leading-relaxed"
             placeholder={t("composer.placeholder")}
             rows={1}
+            maxLength={MAX_MESSAGE_CHARS}
             value={prompt}
             disabled={busy}
             onChange={(e) => setPrompt(e.target.value)}
+            onPaste={(e) => {
+              if (e.clipboardData.files.length) addFiles(e.clipboardData.files);
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
@@ -207,7 +292,7 @@ export function ChatComposer({ busy, onContinue }: Props) {
           <button
             type="button"
             className="mb-0.5 grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-sky-400/30 text-sky-50 ring-1 ring-sky-200/30 disabled:opacity-35"
-            disabled={busy || !prompt.trim()}
+            disabled={busy || (!prompt.trim() && !files.length)}
             onClick={() => void submit()}
             aria-label={t("composer.send")}
           >

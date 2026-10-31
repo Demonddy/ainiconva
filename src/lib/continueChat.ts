@@ -7,7 +7,8 @@ import { publicEnv } from "./runtimeEnv";
 import { readJsonBody } from "./userFacingError";
 import i18n from "../i18n";
 
-const MAX_CONTENT = 100_000;
+/** Provider calls still clip context so a 2MB poster caption does not blow the model window. */
+const MAX_MODEL_CHARS = 120_000;
 const LOCAL_TIMEOUT_MS = 60_000;
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -27,9 +28,9 @@ function chatPayload(prompt: string, messages: SessionMessage[]) {
   for (const item of conversationMessages(messages).slice(-80)) {
     if ((item.role !== "user" && item.role !== "assistant") || !item.content) continue;
     if (isContextLoadNoise(item.content)) continue;
-    chatMessages.push({ role: item.role, content: item.content.slice(0, MAX_CONTENT) });
+    chatMessages.push({ role: item.role, content: item.content.slice(0, MAX_MODEL_CHARS) });
   }
-  chatMessages.push({ role: "user", content: prompt.slice(0, MAX_CONTENT) });
+  chatMessages.push({ role: "user", content: prompt.slice(0, MAX_MODEL_CHARS) });
   return chatMessages;
 }
 

@@ -19,6 +19,8 @@ import {
   toggleKeep,
   updateSessionMeta,
 } from "../lib/sessions";
+import { mergeFilesOntoMessages, uploadSessionFiles } from "../lib/sessionFiles";
+import type { SessionFileRef } from "../lib/sessionLimits";
 import type { SessionRow } from "../lib/database.types";
 
 export function SessionPage() {
@@ -31,6 +33,8 @@ export function SessionPage() {
   const [model, setModel] = useState("");
   const [draftRole, setDraftRole] = useState<"user" | "assistant">("user");
   const [draft, setDraft] = useState("");
+  const [draftFiles, setDraftFiles] = useState<File[]>([]);
+  const [looseFiles, setLooseFiles] = useState<SessionFileRef[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -42,14 +46,15 @@ export function SessionPage() {
     setTitle(data.session.title);
     setModel(data.session.source_model ?? "");
     setKept(data.session.status === "kept");
-    setMessages(
-      data.messages.map((m) => ({
-        role: m.role as SessionMessage["role"],
-        content: m.content,
-        model: m.model ?? undefined,
-        created_at: m.created_at,
-      })),
-    );
+    const mapped = data.messages.map((m) => ({
+      role: m.role as SessionMessage["role"],
+      content: m.content,
+      model: m.model ?? undefined,
+      created_at: m.created_at,
+    }));
+    const merged = mergeFilesOntoMessages(mapped, data.files);
+    setMessages(merged.messages);
+    setLooseFiles(merged.looseFiles);
   }
 
   useEffect(() => {
@@ -77,19 +82,34 @@ export function SessionPage() {
     }
   }
 
-  function addDraft() {
+  async function addDraft() {
     const content = draft.trim();
-    if (!content) return;
-    setMessages((prev) => [
-      ...prev,
+    if (!content && !draftFiles.length) return;
+    const nextMessages: SessionMessage[] = [
+      ...messages,
       {
         role: draftRole,
-        content,
+        content: content || `Attached ${draftFiles.length} file${draftFiles.length === 1 ? "" : "s"}`,
         model: draftRole === "assistant" ? model || undefined : undefined,
         created_at: new Date().toISOString(),
       },
-    ]);
+    ];
+    setMessages(nextMessages);
     setDraft("");
+    const pending = draftFiles;
+    setDraftFiles([]);
+    if (id && pending.length) {
+      try {
+        const uploaded = await uploadSessionFiles(id, pending, nextMessages.length - 1);
+        setMessages((prev) =>
+          prev.map((message, index) =>
+            index === nextMessages.length - 1 ? { ...message, attachments: uploaded } : message,
+          ),
+        );
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Could not attach files");
+      }
+    }
   }
 
   function exportFiles() {
@@ -212,7 +232,7 @@ export function SessionPage() {
         </p>
       </div>
 
-      <ChatTranscript messages={messages} />
+      <ChatTranscript messages={messages} looseFiles={looseFiles} />
 
       <div className="glass rounded-3xl p-4">
         <div className="mb-2 flex gap-2 text-sm">
@@ -237,7 +257,20 @@ export function SessionPage() {
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
         />
-        <button className="glass-strong mt-3 rounded-full px-4 py-2 text-sm" type="button" onClick={addDraft}>
+        <input
+          className="mt-3 block w-full text-sm text-white/70"
+          type="file"
+          multiple
+          accept="image/png,image/jpeg,image/webp,image/gif,image/heic,.png,.jpg,.jpeg,.webp,.gif,.pdf,.zip,.txt,.md,.json,.csv,.bin"
+          onChange={(e) => {
+            setDraftFiles(Array.from(e.target.files ?? []));
+            e.target.value = "";
+          }}
+        />
+        {draftFiles.length ? (
+          <p className="mt-2 text-xs text-white/55">{draftFiles.map((f) => f.name).join(", ")}</p>
+        ) : null}
+        <button className="glass-strong mt-3 rounded-full px-4 py-2 text-sm" type="button" onClick={() => void addDraft()}>
           Add to transcript
         </button>
       </div>

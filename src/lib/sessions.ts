@@ -10,6 +10,8 @@ import { looksEncrypted } from "./sessionUrl";
 import type { AccessTokenRow, MessageRow, SessionListRow, SessionRow } from "./database.types";
 import { isPlaceholderSessionTitle } from "../i18n/displayTitle";
 import i18n from "../i18n";
+import { listSessionFiles, removeSessionStorage, uploadSessionFiles } from "./sessionFiles";
+import type { SessionFileRef } from "./sessionLimits";
 
 export async function requireUserId(): Promise<string> {
   const { data, error } = await supabase.auth.getUser();
@@ -44,7 +46,11 @@ export async function listSessions(): Promise<SessionListRow[]> {
   return rows.filter((row) => !row.id || !staleIds.includes(row.id));
 }
 
-export async function getSession(id: string): Promise<{ session: SessionRow; messages: MessageRow[] }> {
+export async function getSession(id: string): Promise<{
+  session: SessionRow;
+  messages: MessageRow[];
+  files: SessionFileRef[];
+}> {
   const { data: session, error: sessionError } = await supabase
     .from("sessions")
     .select("*")
@@ -81,7 +87,8 @@ export async function getSession(id: string): Promise<{ session: SessionRow; mes
     }),
   );
 
-  return { session, messages: rows };
+  const files = await listSessionFiles(id).catch(() => [] as SessionFileRef[]);
+  return { session, messages: rows, files };
 }
 
 export async function createSession(input: {
@@ -121,6 +128,8 @@ export async function updateSessionMeta(
 }
 
 export async function deleteSession(id: string): Promise<void> {
+  const userId = await requireUserId().catch(() => null);
+  if (userId) await removeSessionStorage(id, userId).catch(() => undefined);
   const { error } = await supabase.from("sessions").delete().eq("id", id);
   if (error) throw error;
 }
@@ -139,7 +148,9 @@ export async function replaceMessages(sessionId: string, messages: SessionMessag
     session_id: sessionId,
     user_id: userId,
     role: m.role,
-    content: m.content,
+    content:
+      m.content?.trim() ||
+      (m.attachments?.length ? i18n.t("chat.attachedFiles", { count: m.attachments.length }) : ""),
     model: m.model ?? null,
     seq,
     created_at: m.created_at || new Date().toISOString(),
@@ -220,6 +231,35 @@ export async function importSessionFile(file: SessionFile): Promise<SessionRow> 
     source_model: file.source?.model,
     messages: file.messages,
   });
+}
+
+export function isTranscriptImport(file: File): boolean {
+  const name = file.name.toLowerCase();
+  const type = file.type.toLowerCase();
+  return (
+    name.endsWith(".json") ||
+    name.endsWith(".html") ||
+    name.endsWith(".ainiconva.json") ||
+    name.endsWith(".ainiconva.html") ||
+    type.includes("json") ||
+    type.includes("html")
+  );
+}
+
+export async function importBinaryAsSession(file: File): Promise<SessionRow> {
+  const title = file.name.replace(/\.[^.]+$/, "") || file.name;
+  const session = await createSession({
+    title,
+    source_platform: "import",
+    messages: [
+      {
+        role: "user",
+        content: i18n.t("chat.attachedNamed", { name: file.name }),
+      },
+    ],
+  });
+  await uploadSessionFiles(session.id, [file], 0);
+  return session;
 }
 
 export async function listAccessTokens(): Promise<AccessTokenRow[]> {

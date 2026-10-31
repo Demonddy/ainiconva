@@ -6,7 +6,14 @@ import { CopySessionUrl } from "../components/CopySessionUrl";
 import { useToast } from "../components/Toast";
 import { useCompactOnScroll } from "../hooks/useCompactOnScroll";
 import { parseSessionInput } from "../lib/format";
-import { createSession, getSessionContext, importSessionFile, listSessions } from "../lib/sessions";
+import {
+  createSession,
+  getSessionContext,
+  importBinaryAsSession,
+  importSessionFile,
+  isTranscriptImport,
+  listSessions,
+} from "../lib/sessions";
 import type { SessionListRow } from "../lib/database.types";
 import { displaySessionTitle } from "../i18n/displayTitle";
 
@@ -83,6 +90,11 @@ export function LibraryPage() {
   async function onImport(file: File) {
     setBusy(true);
     try {
+      if (!isTranscriptImport(file)) {
+        const session = await importBinaryAsSession(file);
+        navigate(`/chat/${session.id}`);
+        return;
+      }
       const raw = await file.text();
       const parsed = parseSessionInput(raw, file.name.replace(/\.[^.]+$/, ""));
       const session = await importSessionFile(parsed);
@@ -215,7 +227,7 @@ export function LibraryPage() {
           ref={fileRef}
           className="hidden"
           type="file"
-          accept=".html,.json,.ainiconva.html,.ainiconva.json,application/json,text/html"
+          accept=".html,.json,.ainiconva.html,.ainiconva.json,application/json,text/html,image/png,image/jpeg,image/webp,image/gif,image/*,.png,.jpg,.jpeg,.webp,.gif,.pdf,.zip,.txt,.md,.csv,.bin"
           onChange={(e) => {
             const file = e.target.files?.[0];
             if (file) void onImport(file);

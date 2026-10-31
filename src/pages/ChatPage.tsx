@@ -37,6 +37,8 @@ import {
   toggleKeep,
   updateSessionMeta,
 } from "../lib/sessions";
+import { mergeFilesOntoMessages, uploadSessionFiles } from "../lib/sessionFiles";
+import type { SessionFileRef } from "../lib/sessionLimits";
 import { sessionViewUrl } from "../lib/sessionUrl";
 import { supabase } from "../lib/supabase";
 import type { SessionRow } from "../lib/database.types";
@@ -47,6 +49,7 @@ export function ChatPage() {
   const navigate = useNavigate();
   const [session, setSession] = useState<SessionRow | null>(null);
   const [messages, setMessages] = useState<SessionMessage[]>([]);
+  const [looseFiles, setLooseFiles] = useState<SessionFileRef[]>([]);
   const [kept, setKept] = useState(false);
   const [title, setTitle] = useState("");
   const [model, setModel] = useState("");
@@ -68,14 +71,15 @@ export function ChatPage() {
     setTitle(data.session.title);
     setModel(data.session.source_model ?? "");
     setKept(data.session.status === "kept");
-    setMessages(
-      data.messages.map((m) => ({
-        role: m.role as SessionMessage["role"],
-        content: m.content,
-        model: m.model ?? undefined,
-        created_at: m.created_at,
-      })),
-    );
+    const mapped = data.messages.map((m) => ({
+      role: m.role as SessionMessage["role"],
+      content: m.content,
+      model: m.model ?? undefined,
+      created_at: m.created_at,
+    }));
+    const merged = mergeFilesOntoMessages(mapped, data.files);
+    setMessages(merged.messages);
+    setLooseFiles(merged.looseFiles);
   }
 
   useEffect(() => {
@@ -124,21 +128,43 @@ export function ChatPage() {
     }
   }
 
-  async function handleContinue(prompt: string, prefs: AiPreferences) {
+  async function handleContinue(prompt: string, prefs: AiPreferences, files: File[] = []) {
     if (!id || !session) return;
     setContinuing(true);
     try {
-      const { user, assistant } = await continueChat({
-        sessionId: id,
-        prompt,
-        prefs,
-        messages,
-      });
-      const next = [...messages, user, assistant];
+      const text =
+        prompt.trim() ||
+        (files.length ? t("chat.attachedFiles", { count: files.length }) : "");
+      if (!text && !files.length) return;
+      const canGenerate = prefs.provider === "local" || Boolean(prefs.apiKey.trim());
+      let next = messages;
+      let userIndex = messages.length;
+      if (canGenerate) {
+        const { user, assistant } = await continueChat({
+          sessionId: id,
+          prompt: text,
+          prefs,
+          messages,
+        });
+        next = [...messages, user, assistant];
+        userIndex = next.length - 2;
+        setModel(prefs.model);
+        await updateSessionMeta(id, { source_model: prefs.model });
+      } else {
+        next = [
+          ...messages,
+          { role: "user", content: text, created_at: new Date().toISOString() },
+        ];
+        userIndex = next.length - 1;
+      }
       setMessages(next);
-      setModel(prefs.model);
-      await updateSessionMeta(id, { source_model: prefs.model });
       await replaceMessages(id, next);
+      if (files.length) {
+        const uploaded = await uploadSessionFiles(id, files, userIndex);
+        setMessages((prev) =>
+          prev.map((message, index) => (index === userIndex ? { ...message, attachments: uploaded } : message)),
+        );
+      }
     } catch (err) {
       showError(err, "errors.couldNotContinueChat");
     } finally {
@@ -408,7 +434,7 @@ export function ChatPage() {
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3 md:px-4 md:py-4">
-        <ChatTranscript messages={messages} />
+        <ChatTranscript messages={messages} looseFiles={looseFiles} />
       </div>
 
       <ChatComposer busy={continuing} onContinue={handleContinue} />

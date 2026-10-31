@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
+import { Download } from "lucide-react";
 import { conversationMessages, type SessionMessage } from "../lib/format";
+import { isImageMime, type SessionFileRef } from "../lib/sessionLimits";
 import { looksEncrypted } from "../lib/sessionUrl";
 
 function isUserMessage(message: SessionMessage) {
@@ -44,23 +46,68 @@ export function MessageBubble({ message }: { message: SessionMessage }) {
         <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-white/70">
           {label}
         </div>
-        <pre className="m-0 max-w-full whitespace-pre-wrap break-words [overflow-wrap:anywhere] font-sans text-[15px] leading-relaxed text-white/95">
-          {content}
-        </pre>
+        {content ? (
+          <pre className="m-0 max-w-full whitespace-pre-wrap break-words [overflow-wrap:anywhere] font-sans text-[15px] leading-relaxed text-white/95">
+            {content}
+          </pre>
+        ) : null}
+        {message.attachments?.length ? <AttachmentGrid files={message.attachments} /> : null}
       </div>
     </div>
   );
 }
 
-export function ChatTranscript({ messages }: { messages: SessionMessage[] }) {
+function AttachmentGrid({ files }: { files: SessionFileRef[] }) {
+  return (
+    <div className="mt-2 flex flex-wrap gap-2">
+      {files.map((file) =>
+        file.url && isImageMime(file.mime) ? (
+          <a key={file.id} href={file.url} target="_blank" rel="noopener noreferrer" className="block">
+            <img
+              src={file.url}
+              alt={file.name}
+              className="max-h-64 max-w-full rounded-xl border border-white/15 object-contain"
+            />
+          </a>
+        ) : (
+          <a
+            key={file.id}
+            href={file.url}
+            download={file.name}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-full bg-black/25 px-3 py-1.5 text-xs text-white/85"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span className="max-w-[12rem] truncate">{file.name}</span>
+          </a>
+        ),
+      )}
+    </div>
+  );
+}
+
+export function ChatTranscript({
+  messages,
+  looseFiles,
+}: {
+  messages: SessionMessage[];
+  looseFiles?: SessionFileRef[];
+}) {
   const { t } = useTranslation();
   const turns = conversationMessages(messages);
-  if (!turns.length) {
+  if (!turns.length && !looseFiles?.length) {
     return <div className="glass rounded-3xl px-6 py-16 text-center text-white/70">{t("chat.empty")}</div>;
   }
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-3 overflow-x-hidden">
+      {looseFiles?.length ? (
+        <div className="glass rounded-3xl p-3">
+          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-white/60">{t("chat.sessionFiles")}</p>
+          <AttachmentGrid files={looseFiles} />
+        </div>
+      ) : null}
       {turns.map((message, index) => (
         <MessageBubble key={`${message.role}-${index}-${message.created_at ?? ""}`} message={message} />
       ))}

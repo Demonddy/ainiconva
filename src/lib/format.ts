@@ -1,16 +1,32 @@
 import { z } from "zod";
 import i18n from "../i18n";
+import { MAX_FILES_PER_MESSAGE, MAX_MESSAGE_CHARS } from "./sessionLimits";
 
 export const FORMAT_VERSION = "ainiconva/v1" as const;
 
 export const roleSchema = z.enum(["system", "user", "assistant"]);
 
-export const messageSchema = z.object({
-  role: roleSchema,
-  content: z.string().min(1).max(100_000),
-  model: z.string().max(80).optional(),
-  created_at: z.string().optional(),
+export const attachmentSchema = z.object({
+  id: z.string(),
+  name: z.string().min(1).max(240),
+  mime: z.string().min(1).max(120),
+  byte_size: z.number().int().positive(),
+  storage_path: z.string().optional(),
+  message_seq: z.number().int().nullable().optional(),
+  url: z.string().optional(),
 });
+
+export const messageSchema = z
+  .object({
+    role: roleSchema,
+    content: z.string().max(MAX_MESSAGE_CHARS).default(""),
+    model: z.string().max(80).optional(),
+    created_at: z.string().optional(),
+    attachments: z.array(attachmentSchema).max(MAX_FILES_PER_MESSAGE).optional(),
+  })
+  .refine((m) => m.content.trim().length > 0 || Boolean(m.attachments?.length), {
+    message: "Message needs text or an attachment",
+  });
 
 export const sessionFileSchema = z.object({
   format: z.literal(FORMAT_VERSION).optional(),
@@ -61,7 +77,10 @@ export function isContextLoadNoise(content: string): boolean {
 }
 
 export function conversationMessages(messages: SessionMessage[]): SessionMessage[] {
-  return messages.filter((m) => !isContextLoadNoise(m.content));
+  return messages.filter((m) => {
+    if (m.attachments?.length) return true;
+    return Boolean(m.content?.trim()) && !isContextLoadNoise(m.content);
+  });
 }
 
 /** Paste-ready block so any client AI can continue this session as context. */

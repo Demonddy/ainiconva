@@ -57,6 +57,42 @@ export type Database = {
         };
         Relationships: [];
       };
+      session_files: {
+        Row: {
+          byte_size: number;
+          created_at: string;
+          id: string;
+          message_seq: number | null;
+          mime: string;
+          name: string;
+          session_id: string;
+          storage_path: string;
+          user_id: string;
+        };
+        Insert: {
+          byte_size: number;
+          created_at?: string;
+          id?: string;
+          message_seq?: number | null;
+          mime: string;
+          name: string;
+          session_id: string;
+          storage_path: string;
+          user_id: string;
+        };
+        Update: {
+          byte_size?: number;
+          created_at?: string;
+          id?: string;
+          message_seq?: number | null;
+          mime?: string;
+          name?: string;
+          session_id?: string;
+          storage_path?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       messages: {
         Row: {
           content: string;

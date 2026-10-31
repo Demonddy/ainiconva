@@ -120,6 +120,10 @@
     "emailUnchanged": "Enter a different email address.",
     "mfaRequired": "Enter the code from your authenticator app to continue.",
     "fileEmpty": "File is empty",
+    "fileTooLarge": "That file is larger than 25 MB.",
+    "fileTypeBlocked": "That file type is not allowed.",
+    "fileUploadFailed": "Could not attach the file.",
+    "tooManyFiles": "Too many files for this session.",
     "couldNotParseFile": "Could not parse file. Use .ainiconva.html or .ainiconva.json",
     "unrecognizedFormat": "Unrecognized conversation format"
   },
@@ -386,12 +390,12 @@
     "newTitle": "New session title",
     "create": "Create",
     "pushNew": "Push new",
-    "import": "Import",
+    "import": "Import chat or photo",
     "addToContext": "Add to AI context",
     "copiedContext": "Copied. Paste into Cursor, Claude, or ChatGPT to add this session as context.",
     "empty": "No sessions yet. Push a new one or import a chat file.",
     "emptyTitle": "No sessions yet",
-    "emptyHint": "Push a new conversation to the cloud, or import a chat file to get started.",
+    "emptyHint": "Push a new conversation to the cloud, or import a chat, photo, poster, or file.",
     "noResultsTitle": "No matching sessions",
     "noResultsHint": "Try a different search term, or clear the filter to see all sessions.",
     "clearSearch": "Clear search",
@@ -427,7 +431,11 @@
     "system": "System",
     "ai": "AI",
     "encrypted": "This message is encrypted and could not be shown.",
-    "empty": "No messages yet. Add a prompt or import a conversation."
+    "empty": "No messages yet. Add a prompt or import a conversation.",
+    "sessionFiles": "Files in this session",
+    "attachedFiles": "{{count}} attached file",
+    "attachedFiles_other": "{{count}} attached files",
+    "attachedNamed": "Attached {{name}}"
   },
   "composer": {
     "addKey": "add key",
@@ -440,6 +448,7 @@
     "localHint": "Replies stay on this computer. Default is Ollama at http://127.0.0.1:11434/v1. Allow this site with OLLAMA_ORIGINS if the request is blocked.",
     "save": "Save",
     "placeholder": "Message…",
+    "attach": "Attach photo or file",
     "send": "Send",
     "providers": {
       "openai": "OpenAI",

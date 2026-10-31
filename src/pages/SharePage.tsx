@@ -43,6 +43,7 @@ export function SharePage() {
             content: String(m.content ?? ""),
             model: m.model,
             created_at: m.created_at,
+            attachments: m.attachments,
           })),
         );
       })

@@ -13,7 +13,7 @@ import {
 
 const messageSchema = z.object({
   role: z.enum(["system", "user", "assistant"]),
-  content: z.string().min(1).max(100_000),
+  content: z.string().min(1).max(2_000_000),
   model: z.string().max(80).optional(),
 });
 
