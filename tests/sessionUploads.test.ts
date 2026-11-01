@@ -5,14 +5,21 @@ import {
   bytesMatchMime,
   checkUploadedContent,
   checkUploadedFile,
+  hashUploadToken,
   isUploadExpired,
+  isUploadToken,
   MAX_UPLOAD_BYTES,
+  newUploadToken,
   normalizeSha256,
+  parseUploadPath,
+  publicUploadUrl,
   resolveUploadMime,
   sha256Hex,
   storageObjectName,
   UploadError,
   uploadInstructions,
+  uploadTokensMatch,
+  uploadUrlHostIsAllowed,
   validateUploadRequest,
 } from "../supabase/functions/mcp-api/uploads.ts";
 
@@ -99,10 +106,23 @@ describe("upload completion checks", () => {
 });
 
 describe("uploadInstructions", () => {
-  it("gives curl -T PUT commands with the declared content type", () => {
-    const cmd = uploadInstructions("https://x.supabase.co/storage/v1/object/upload/sign/b/p?token=t", "image/png", "poster.png");
+  it("gives curl -T PUT commands aimed at ainiconva.com, not supabase.co", () => {
+    const url = publicUploadUrl("https://ainiconva.com", "11111111-1111-4111-8111-111111111111", "upl_" + "ab".repeat(32));
+    assert.equal(uploadUrlHostIsAllowed(url), true);
+    assert.equal(uploadUrlHostIsAllowed("https://tbynfezctaigvtyqkkll.supabase.co/storage/v1/object/upload/sign/x"), false);
+    assert.equal(parseUploadPath("/upload/11111111-1111-4111-8111-111111111111"), "11111111-1111-4111-8111-111111111111");
+    const cmd = uploadInstructions(url, "image/png", "poster.png");
     assert.match(cmd.curl, /^curl .*-X PUT -T "poster\.png" -H "Content-Type: image\/png"/);
+    assert.match(cmd.curl, /ainiconva\.com\/upload\//);
+    assert.equal(cmd.curl.includes("supabase.co"), false);
     assert.match(cmd.windows_powershell, /^curl\.exe /);
-    assert.match(cmd.sha256, /Get-FileHash/);
+  });
+
+  it("hashes upload tokens and rejects lookalikes", async () => {
+    const token = newUploadToken();
+    assert.equal(isUploadToken(token), true);
+    const digest = await hashUploadToken(token);
+    assert.equal(await uploadTokensMatch(token, digest), true);
+    assert.equal(await uploadTokensMatch(newUploadToken(), digest), false);
   });
 });

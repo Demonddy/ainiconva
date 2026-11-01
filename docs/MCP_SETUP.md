@@ -77,7 +77,7 @@ Claude Desktop (stdio-only) — use the bridge:
 | `get_session` | Full session JSON |
 | `pull_session` | Pull + context block |
 | `push_session` | Save/update conversation text (2,000,000 chars per message) |
-| `request_session_upload` | Get a 10-minute signed upload URL; then `curl -T` the file from disk |
+| `request_session_upload` | Get a 10-minute `ainiconva.com` upload URL; then `curl -T` the file (never `supabase.co`) |
 | `complete_session_upload` | Verify size + sha256 and attach the uploaded file to the session |
 | `list_session_files` | List files on a session |
 | `attach_session_file` | Tiny files only (inline base64, under ~48 KB) |

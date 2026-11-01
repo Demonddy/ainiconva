@@ -195,7 +195,7 @@ export function registerAiniconvaTools(server: McpServer, callApi: ApiCall) {
     "request_session_upload",
     {
       description:
-        "Step 1 of 3 to add a file (PNG/JPEG/WebP/GIF photo or poster, HTML poster, PDF, ZIP, text, other binaries; max 25 MB) to an Ainiconva session WITHOUT base64. Returns upload_id, upload_url (valid 10 minutes) and ready-made curl commands. Step 2: run the returned curl command in a shell to PUT the file bytes from disk: curl -sS -f -X PUT -T <file> -H \"Content-Type: <mime>\" -H \"x-upsert: true\" \"<upload_url>\" (Windows PowerShell: curl.exe). Step 3: call complete_session_upload with upload_id and the file's sha256. Get size first with wc -c / stat (PowerShell: (Get-Item f).Length).",
+        "Step 1 of 3 to add a file (PNG/JPEG/WebP/GIF photo or poster, HTML poster, PDF, ZIP, text, other binaries; max 25 MB) to an Ainiconva session WITHOUT base64. Returns upload_id and an upload_url on ainiconva.com (same site as MCP; valid 10 minutes). Agent sandboxes often block supabase.co — never PUT to a supabase.co URL. Step 2: curl -sS -f -X PUT -T <file> -H \"Content-Type: <mime>\" \"<upload_url>\" (Windows: curl.exe). If ainiconva.com is blocked, use alternate_upload_url. Step 3: complete_session_upload with upload_id and sha256. Size: wc -c / (Get-Item f).Length.",
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       inputSchema: {
         session_id: z.string().uuid().describe("Session UUID from push_session, create_session, or list_sessions"),

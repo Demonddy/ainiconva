@@ -3,14 +3,20 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import {
   checkUploadedContent,
   checkUploadedFile,
+  DEFAULT_UPLOAD_ORIGINS,
+  hashUploadToken,
   isUploadExpired,
+  isUploadToken,
   MAX_FILES_PER_SESSION,
+  newUploadToken,
   normalizeSha256,
+  publicUploadUrl,
   sha256Hex,
   storageObjectName,
   UPLOAD_TTL_SECONDS,
   UploadError,
   uploadInstructions,
+  uploadTokensMatch,
   validateUploadRequest,
 } from "./uploads.ts";
 
@@ -561,6 +567,57 @@ Deno.serve(async (req) => {
 
   if (req.method !== "POST") return json(405, { error: "GET or POST only" });
 
+  let payload: Record<string, unknown>;
+  try {
+    payload = asRecord(await req.json()) ?? {};
+  } catch {
+    return json(400, { error: "Invalid JSON" });
+  }
+
+  if (payload.action === "resolve_session_upload") {
+    try {
+      const { data: allowed, error: rateError } = await admin.rpc("hit_rate_limit", {
+        p_bucket: `upload-resolve:${ip}`,
+        p_limit: 40,
+        p_window_seconds: 60,
+      });
+      if (rateError) return json(500, { error: "Rate limit failed" });
+      if (!allowed) return json(429, { error: "Too many requests" });
+
+      const uploadId = parseSessionRef(payload.upload_id);
+      const offered = typeof payload.token === "string" ? payload.token.trim() : "";
+      if (!UUID_RE.test(uploadId) || !isUploadToken(offered)) {
+        return json(404, { error: "Upload not found", code: "upload_not_found" });
+      }
+      const { data: pending, error: pErr } = await admin
+        .from("session_uploads")
+        .select("id, mime, declared_size, storage_path, expires_at, token_hash")
+        .eq("id", uploadId)
+        .maybeSingle();
+      if (pErr) throw pErr;
+      if (!pending?.token_hash || !(await uploadTokensMatch(offered, String(pending.token_hash)))) {
+        return json(404, { error: "Upload not found", code: "upload_not_found" });
+      }
+      if (isUploadExpired(pending.expires_at)) {
+        await admin.storage.from(SESSION_FILES_BUCKET).remove([pending.storage_path]);
+        await admin.from("session_uploads").delete().eq("id", uploadId);
+        throw new UploadError("upload_expired", "Upload expired (10 minutes). Call request_session_upload again for a fresh URL.");
+      }
+      const { data: signed, error: sErr } = await admin.storage
+        .from(SESSION_FILES_BUCKET)
+        .createSignedUploadUrl(pending.storage_path, { upsert: true });
+      if (sErr || !signed?.signedUrl) throw sErr ?? new Error("signed upload url missing");
+      return json(200, {
+        storage_upload_url: signed.signedUrl,
+        mime: pending.mime,
+        size: pending.declared_size,
+        headers: { "Content-Type": pending.mime, "x-upsert": "true" },
+      });
+    } catch (err) {
+      return failure(err);
+    }
+  }
+
   const auth = req.headers.get("Authorization") ?? "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
   if (!token) return json(401, { error: "Authorization required" });
@@ -578,13 +635,6 @@ Deno.serve(async (req) => {
   });
   if (rateError) return json(500, { error: "Rate limit failed" });
   if (!allowed) return json(429, { error: "Too many requests" });
-
-  let payload: Record<string, unknown>;
-  try {
-    payload = asRecord(await req.json()) ?? {};
-  } catch {
-    return json(400, { error: "Invalid JSON" });
-  }
 
   const action = payload.action;
   try {
@@ -1072,11 +1122,8 @@ Deno.serve(async (req) => {
           throw new UploadError("too_many_files", `A session can hold at most ${MAX_FILES_PER_SESSION} files`);
         }
         const uploadId = crypto.randomUUID();
+        const uploadToken = newUploadToken();
         const storagePath = `${userId}/${sessionId}/${uploadId}/${storageObjectName(upload.name)}`;
-        const { data: signed, error: sErr } = await admin.storage
-          .from(SESSION_FILES_BUCKET)
-          .createSignedUploadUrl(storagePath, { upsert: true });
-        if (sErr || !signed?.signedUrl) throw sErr ?? new Error("signed upload url missing");
         const expiresAt = new Date(Date.now() + UPLOAD_TTL_SECONDS * 1000).toISOString();
         const { error: iErr } = await admin.from("session_uploads").insert({
           id: uploadId,
@@ -1086,20 +1133,24 @@ Deno.serve(async (req) => {
           mime: upload.mime,
           declared_size: upload.size,
           storage_path: storagePath,
+          token_hash: await hashUploadToken(uploadToken),
           expires_at: expiresAt,
         });
         if (iErr) throw iErr;
+        const uploadUrl = publicUploadUrl(DEFAULT_UPLOAD_ORIGINS[0], uploadId, uploadToken);
+        const alternateUrl = publicUploadUrl(DEFAULT_UPLOAD_ORIGINS[1], uploadId, uploadToken);
         return json(200, {
           upload_id: uploadId,
-          upload_url: signed.signedUrl,
+          upload_url: uploadUrl,
+          alternate_upload_url: alternateUrl,
           method: "PUT",
-          headers: { "Content-Type": upload.mime, "x-upsert": "true" },
+          headers: { "Content-Type": upload.mime },
           name: upload.name,
           mime: upload.mime,
           size: upload.size,
           expires_at: expiresAt,
-          commands: uploadInstructions(signed.signedUrl, upload.mime, upload.name),
-          next: "Upload the file bytes with the curl command (do not paste base64), then call complete_session_upload with upload_id and the file's sha256 before expires_at.",
+          commands: uploadInstructions(uploadUrl, upload.mime, upload.name),
+          next: "PUT the file to upload_url on ainiconva.com (same site as MCP). Agent sandboxes often block supabase.co — do not use any supabase.co URL. Then call complete_session_upload with upload_id and the file's sha256 before expires_at.",
         });
       }
       case "complete_session_upload": {

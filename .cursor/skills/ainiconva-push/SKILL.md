@@ -37,7 +37,7 @@ That reads the latest Cursor chat for this project. Use `--file chat.json` for a
 4. For each PNG, photo, poster, HTML, or other file the user wants stored:
    - Get the exact byte size (`wc -c`, `stat`, or `(Get-Item f).Length`) and SHA-256 (`sha256sum` / `shasum -a 256` / `(Get-FileHash f -Algorithm SHA256).Hash`).
    - Call `request_session_upload` with `session_id`, `name`, `mime`, and `size`.
-   - Run the returned curl command (PowerShell: `curl.exe`) to PUT the file from disk. Do **not** type base64 into a tool.
+   - Run the returned curl command (PowerShell: `curl.exe`) against the **ainiconva.com** `upload_url`. Do **not** PUT to `supabase.co` (agent sandboxes often block it). Do **not** type base64 into a tool.
    - Call `complete_session_upload` with `upload_id` and `sha256`.
    - Only use `attach_session_file` for files under ~48 KB.
 5. Reply with the cloud `id`, `url`, title, and `message_count`.

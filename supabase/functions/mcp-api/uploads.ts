@@ -175,11 +175,59 @@ export async function sha256Hex(bytes: Uint8Array): Promise<string> {
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+export const DEFAULT_UPLOAD_ORIGINS = [
+  "https://ainiconva.com",
+  "https://ainiconva.powchcharles.workers.dev",
+] as const;
+
+const UPLOAD_TOKEN_RE = /^upl_[0-9a-f]{64}$/;
+
+export function newUploadToken(): string {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return `upl_${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}`;
+}
+
+export function isUploadToken(value: unknown): value is string {
+  return typeof value === "string" && UPLOAD_TOKEN_RE.test(value);
+}
+
+export async function hashUploadToken(token: string): Promise<string> {
+  return sha256Hex(new TextEncoder().encode(token));
+}
+
+export async function uploadTokensMatch(token: string, expectedHash: string): Promise<boolean> {
+  if (!isUploadToken(token) || !/^[0-9a-f]{64}$/.test(expectedHash)) return false;
+  const actual = await hashUploadToken(token);
+  if (actual.length !== expectedHash.length) return false;
+  let diff = 0;
+  for (let i = 0; i < actual.length; i++) diff |= actual.charCodeAt(i) ^ expectedHash.charCodeAt(i);
+  return diff === 0;
+}
+
+export function publicUploadUrl(origin: string, uploadId: string, token: string): string {
+  return `${origin.replace(/\/$/, "")}/upload/${uploadId}?t=${encodeURIComponent(token)}`;
+}
+
+export function uploadUrlHostIsAllowed(url: string): boolean {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return host === "ainiconva.com" || host === "www.ainiconva.com" || host.endsWith(".workers.dev");
+  } catch {
+    return false;
+  }
+}
+
+export function parseUploadPath(pathname: string): string | null {
+  const match = pathname.match(/^\/upload\/([0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\/?$/i);
+  return match?.[1] ?? null;
+}
+
 export function uploadInstructions(uploadUrl: string, mime: string, name: string) {
   const quoted = `"${uploadUrl}"`;
   return {
-    curl: `curl -sS -f -X PUT -T "${name}" -H "Content-Type: ${mime}" -H "x-upsert: true" ${quoted}`,
-    windows_powershell: `curl.exe -sS -f -X PUT -T "${name}" -H "Content-Type: ${mime}" -H "x-upsert: true" ${quoted}`,
+    curl: `curl -sS -f -X PUT -T "${name}" -H "Content-Type: ${mime}" ${quoted}`,
+    windows_powershell: `curl.exe -sS -f -X PUT -T "${name}" -H "Content-Type: ${mime}" ${quoted}`,
     sha256: `sha256sum "${name}"  (macOS: shasum -a 256 "${name}"; PowerShell: (Get-FileHash "${name}" -Algorithm SHA256).Hash)`,
   };
 }

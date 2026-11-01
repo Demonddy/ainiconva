@@ -2,6 +2,7 @@ import OAuthProvider from "@cloudflare/workers-oauth-provider";
 import { AiniconvaMCP } from "./mcp/server.ts";
 import { authHandler } from "./mcp/auth-handler.ts";
 import { mcpTokenExchange } from "./mcp/mcp-token.ts";
+import { handleSessionUpload, isSessionUploadPath } from "./session-upload.ts";
 
 const oauthProvider = new OAuthProvider({
   apiHandler: AiniconvaMCP.serve("/mcp"),
@@ -68,6 +69,10 @@ export default {
       const rewritten = new URL(url);
       rewritten.pathname = legalPath;
       return env.ASSETS.fetch(new Request(rewritten.toString(), request));
+    }
+
+    if (isSessionUploadPath(url.pathname)) {
+      return handleSessionUpload(request, env);
     }
 
     if (isOAuthRoute(url.pathname)) {
