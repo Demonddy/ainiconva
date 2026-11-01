@@ -33,7 +33,9 @@
       "/register/*",
       "/oauth/*",
       "/.well-known/*",
-      "/runtime-config.json"
+      "/runtime-config.json",
+      "/upload",
+      "/upload/*"
     ]
   },
   "observability": {
