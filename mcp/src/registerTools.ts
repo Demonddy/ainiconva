@@ -142,7 +142,7 @@ export function registerAiniconvaTools(server: McpServer, callApi: ApiCall) {
     "push_session",
     {
       description:
-        "Save or update conversation TEXT into Ainiconva cloud (up to 2,000,000 characters per message). Send only real user prompts and AI replies. Do not base64-encode images or HTML posters into message content — after this returns an id, call attach_session_file for each PNG, photo, poster, or other file. Skip context-load wrappers, pull/get recaps, and tool-only noise.",
+        "Save or update conversation TEXT into Ainiconva cloud (up to 2,000,000 characters per message). Send only real user prompts and AI replies. Never put base64 images or HTML poster source into message content. After this returns an id, add each PNG, photo, poster, or other file with request_session_upload → curl upload → complete_session_upload. Skip context-load wrappers, pull/get recaps, and tool-only noise.",
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       inputSchema: {
         title: z.string().min(1).max(200),
@@ -167,7 +167,7 @@ export function registerAiniconvaTools(server: McpServer, callApi: ApiCall) {
     "attach_session_file",
     {
       description:
-        "Upload a file into an existing Ainiconva session: PNG posters, photos, HTML posters, PDF, ZIP, or other allowed binaries (max 25 MB). Pass raw base64 of the file bytes (no data: prefix). Do not split images across push_session text messages.",
+        "Attach a TINY file (under ~48 KB) by inline base64. For anything larger, or any file you have on disk, do NOT use this: typing base64 burns output and fails. Use request_session_upload, upload with curl -T, then complete_session_upload. Raw base64 only (no data: prefix).",
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       inputSchema: {
         id: z.string().uuid().describe("Session UUID from push_session or list_sessions"),
@@ -189,6 +189,48 @@ export function registerAiniconvaTools(server: McpServer, callApi: ApiCall) {
         }),
       );
     },
+  );
+
+  server.registerTool(
+    "request_session_upload",
+    {
+      description:
+        "Step 1 of 3 to add a file (PNG/JPEG/WebP/GIF photo or poster, HTML poster, PDF, ZIP, text, other binaries; max 25 MB) to an Ainiconva session WITHOUT base64. Returns upload_id, upload_url (valid 10 minutes) and ready-made curl commands. Step 2: run the returned curl command in a shell to PUT the file bytes from disk: curl -sS -f -X PUT -T <file> -H \"Content-Type: <mime>\" -H \"x-upsert: true\" \"<upload_url>\" (Windows PowerShell: curl.exe). Step 3: call complete_session_upload with upload_id and the file's sha256. Get size first with wc -c / stat (PowerShell: (Get-Item f).Length).",
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+      inputSchema: {
+        session_id: z.string().uuid().describe("Session UUID from push_session, create_session, or list_sessions"),
+        name: z.string().min(1).max(240).describe("Filename with extension, e.g. poster-01.png"),
+        mime: z.string().max(120).optional().describe("MIME type, e.g. image/png or text/html (inferred from the extension if omitted)"),
+        size: z.number().int().min(1).max(25 * 1024 * 1024).describe("Exact file size in bytes"),
+      },
+    },
+    async (input) => textResult(await callApi("request_session_upload", input)),
+  );
+
+  server.registerTool(
+    "complete_session_upload",
+    {
+      description:
+        "Step 3 of 3: after the curl upload succeeded, verify and record the file on the session. The server checks the uploaded size and sha256 and that the bytes match the declared type, then returns the file with a stable private link. Errors come with a code: not_uploaded (run curl first), size_mismatch / hash_mismatch (re-upload to the same URL, then complete again), upload_expired (call request_session_upload again). sha256: sha256sum <file> / shasum -a 256 <file> / (Get-FileHash <file> -Algorithm SHA256).Hash.",
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+      inputSchema: {
+        upload_id: z.string().uuid().describe("upload_id from request_session_upload"),
+        sha256: z.string().regex(/^[0-9a-fA-F]{64}$/).describe("Hex SHA-256 of the file you uploaded"),
+        message_seq: z.number().int().min(0).optional().describe("Optional message index (0-based) to show the file under"),
+      },
+    },
+    async (input) => textResult(await callApi("complete_session_upload", input)),
+  );
+
+  server.registerTool(
+    "list_session_files",
+    {
+      description:
+        "List files attached to an Ainiconva session (name, mime, size, message index) with a stable private link and a 1-hour download URL. Use it to check which posters are already uploaded before uploading again.",
+      annotations: { readOnlyHint: true, openWorldHint: false },
+      inputSchema: { session_id: z.string().uuid() },
+    },
+    async ({ session_id }) => textResult(await callApi("list_session_files", { session_id })),
   );
 
   server.registerTool(

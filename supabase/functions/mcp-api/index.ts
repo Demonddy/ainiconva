@@ -1,5 +1,18 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import {
+  checkUploadedContent,
+  checkUploadedFile,
+  isUploadExpired,
+  MAX_FILES_PER_SESSION,
+  normalizeSha256,
+  sha256Hex,
+  storageObjectName,
+  UPLOAD_TTL_SECONDS,
+  UploadError,
+  uploadInstructions,
+  validateUploadRequest,
+} from "./uploads.ts";
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -8,7 +21,6 @@ const UUID_EXTRACT =
 const TOKEN_RE = /^ain_live_[0-9a-f]{64}$/;
 const MAX_MESSAGES = 1000;
 const MAX_CONTENT = 2_000_000;
-const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const SESSION_FILES_BUCKET = "session-files";
 const PRIVATE_HOST =
   /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[0-1])\.|169\.254\.|0\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|198\.1[89]\.|22[4-9]\.|2[3-5]\d\.|::1|\[::1\])/i;
@@ -223,9 +235,41 @@ type SessionFileRef = {
   url?: string;
 };
 
-function sanitizeFilename(name: string) {
-  const base = (name.split(/[/\\]/).pop() ?? "file").replace(/[^\w.\-()+ ]+/g, "_").trim();
-  return (base.slice(0, 180) || "file").replace(/^\.+/, "") || "file";
+function parseMessageSeq(value: unknown): number | null {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value < MAX_MESSAGES ? value : null;
+}
+
+function sessionFileLink(fileId: string, secret?: string) {
+  const base = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/$/, "");
+  const url = `${base}/functions/v1/mcp-api/file/${fileId}`;
+  return secret ? `${url}?s=${encodeURIComponent(secret)}` : url;
+}
+
+async function shareSecretFor(admin: ReturnType<typeof createClient>, sessionId: string) {
+  const { data, error } = await admin.rpc("session_share_secret", { p_id: sessionId });
+  return !error && typeof data === "string" && data ? data : undefined;
+}
+
+async function countSessionFiles(admin: ReturnType<typeof createClient>, sessionId: string) {
+  const { count, error } = await admin
+    .from("session_files")
+    .select("id", { count: "exact", head: true })
+    .eq("session_id", sessionId);
+  if (error) throw error;
+  return count ?? 0;
+}
+
+/** Drops this user's abandoned uploads and their stored bytes. */
+async function sweepExpiredUploads(admin: ReturnType<typeof createClient>, userId: string) {
+  const { data } = await admin
+    .from("session_uploads")
+    .select("id, storage_path")
+    .eq("user_id", userId)
+    .lte("expires_at", new Date().toISOString())
+    .limit(25);
+  if (!data?.length) return;
+  await admin.storage.from(SESSION_FILES_BUCKET).remove(data.map((r) => String(r.storage_path)));
+  await admin.from("session_uploads").delete().in("id", data.map((r) => String(r.id)));
 }
 
 async function listSessionFileRefs(
@@ -373,6 +417,10 @@ Deno.serve(async (req) => {
   // Database and upstream errors stay in logs; callers only see validation messages.
   const failure = (err: unknown) => {
     if (err instanceof ClientError) return json(400, { error: err.message });
+    if (err instanceof UploadError) {
+      const status = err.code === "upload_expired" ? 410 : err.code === "not_uploaded" ? 409 : 400;
+      return json(status, { error: err.message, code: err.code });
+    }
     console.error("mcp-api request failed", err);
     return json(500, { error: "Request failed" });
   };
@@ -406,6 +454,33 @@ Deno.serve(async (req) => {
       const auth = req.headers.get("Authorization") ?? "";
       const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
       let ownerId: string | null = null;
+
+      if (/\/file\/[0-9a-f-]{36}\/?$/i.test(reqUrl.pathname)) {
+        const { data: file, error: fErr } = await admin
+          .from("session_files")
+          .select("session_id, user_id, storage_path, name, mime")
+          .eq("id", id)
+          .maybeSingle();
+        if (fErr) throw fErr;
+        if (!file) return json(404, { error: "File not found" });
+        let allowedOwner: string | null = null;
+        if (secret) {
+          const { data } = await admin.rpc("verify_session_share", { p_id: file.session_id, p_secret: secret });
+          allowedOwner = typeof data === "string" && data ? data : null;
+        } else if (TOKEN_RE.test(token)) {
+          allowedOwner = await resolveUserId(admin, token, supabaseUrl);
+        }
+        if (!allowedOwner || allowedOwner !== file.user_id) return json(404, { error: "File not found" });
+        const forceDownload = !String(file.mime).startsWith("image/") && file.mime !== "application/pdf";
+        const { data: signed, error: sgErr } = await admin.storage
+          .from(SESSION_FILES_BUCKET)
+          .createSignedUrl(String(file.storage_path), 300, forceDownload ? { download: String(file.name) } : undefined);
+        if (sgErr || !signed?.signedUrl) return json(404, { error: "File not found" });
+        return new Response(null, {
+          status: 302,
+          headers: { ...cors, Location: signed.signedUrl, "Cache-Control": "no-store" },
+        });
+      }
 
       if (secret) {
         const { data } = await admin.rpc("verify_session_share", { p_id: id, p_secret: secret });
@@ -801,6 +876,12 @@ Deno.serve(async (req) => {
           .maybeSingle();
         if (eErr) throw eErr;
         if (!existing) return json(404, { error: "Session not found" });
+        const [{ data: stored }, { data: pendingUploads }] = await Promise.all([
+          admin.from("session_files").select("storage_path").eq("session_id", id).eq("user_id", userId),
+          admin.from("session_uploads").select("storage_path").eq("session_id", id).eq("user_id", userId),
+        ]);
+        const paths = [...(stored ?? []), ...(pendingUploads ?? [])].map((r) => String(r.storage_path));
+        if (paths.length) await admin.storage.from(SESSION_FILES_BUCKET).remove(paths);
         const { error } = await admin.from("sessions").delete().eq("id", id).eq("user_id", userId);
         if (error) throw error;
         return json(200, { id, deleted: true });
@@ -931,16 +1012,6 @@ Deno.serve(async (req) => {
           .maybeSingle();
         if (eErr) throw eErr;
         if (!existing) return json(404, { error: "Session not found" });
-        const rawName = typeof payload.name === "string" ? payload.name : "file.bin";
-        const name = sanitizeFilename(rawName);
-        const lower = name.toLowerCase();
-        if (/\.(exe|bat|cmd|com|msi|dll|scr|js|vbs|ps1|sh)$/.test(lower)) {
-          return json(400, { error: "file type not allowed" });
-        }
-        const mime =
-          typeof payload.mime === "string" && payload.mime.length < 120
-            ? payload.mime
-            : "application/octet-stream";
         const b64 = typeof payload.data_base64 === "string" ? payload.data_base64 : "";
         if (!b64) return json(400, { error: "data_base64 required" });
         let bytes: Uint8Array;
@@ -950,17 +1021,23 @@ Deno.serve(async (req) => {
         } catch {
           return json(400, { error: "invalid data_base64" });
         }
-        if (bytes.byteLength < 1 || bytes.byteLength > MAX_FILE_BYTES) {
-          return json(400, { error: "file too large" });
+        const { name, mime } = validateUploadRequest({
+          name: typeof payload.name === "string" ? payload.name : "file.bin",
+          mime: payload.mime,
+          size: bytes.byteLength,
+        });
+        checkUploadedContent(bytes, mime);
+        if ((await countSessionFiles(admin, id)) >= MAX_FILES_PER_SESSION) {
+          throw new UploadError("too_many_files", `A session can hold at most ${MAX_FILES_PER_SESSION} files`);
         }
         const fileId = crypto.randomUUID();
-        const storagePath = `${userId}/${id}/${fileId}/${name}`;
+        const storagePath = `${userId}/${id}/${fileId}/${storageObjectName(name)}`;
         const { error: upErr } = await admin.storage.from(SESSION_FILES_BUCKET).upload(storagePath, bytes, {
           contentType: mime,
           upsert: false,
         });
         if (upErr) throw upErr;
-        const messageSeq = typeof payload.message_seq === "number" ? payload.message_seq : null;
+        const messageSeq = parseMessageSeq(payload.message_seq);
         const { data: row, error: iErr } = await admin
           .from("session_files")
           .insert({
@@ -973,10 +1050,147 @@ Deno.serve(async (req) => {
             byte_size: bytes.byteLength,
             storage_path: storagePath,
           })
-          .select("id, name, mime, byte_size, storage_path, message_seq")
+          .select("id, name, mime, byte_size, message_seq")
           .single();
         if (iErr) throw iErr;
-        return json(200, { file: row });
+        return json(200, { file: { ...row, url: sessionFileLink(fileId, await shareSecretFor(admin, id)) } });
+      }
+      case "request_session_upload": {
+        const sessionId = parseSessionRef(payload.session_id ?? payload.id);
+        if (!UUID_RE.test(sessionId)) return json(400, { error: "session_id required" });
+        const { data: owned, error: oErr } = await admin
+          .from("sessions")
+          .select("id")
+          .eq("id", sessionId)
+          .eq("user_id", userId)
+          .maybeSingle();
+        if (oErr) throw oErr;
+        if (!owned) return json(404, { error: "Session not found" });
+        const upload = validateUploadRequest({ name: payload.name, mime: payload.mime, size: payload.size });
+        await sweepExpiredUploads(admin, userId);
+        if ((await countSessionFiles(admin, sessionId)) >= MAX_FILES_PER_SESSION) {
+          throw new UploadError("too_many_files", `A session can hold at most ${MAX_FILES_PER_SESSION} files`);
+        }
+        const uploadId = crypto.randomUUID();
+        const storagePath = `${userId}/${sessionId}/${uploadId}/${storageObjectName(upload.name)}`;
+        const { data: signed, error: sErr } = await admin.storage
+          .from(SESSION_FILES_BUCKET)
+          .createSignedUploadUrl(storagePath, { upsert: true });
+        if (sErr || !signed?.signedUrl) throw sErr ?? new Error("signed upload url missing");
+        const expiresAt = new Date(Date.now() + UPLOAD_TTL_SECONDS * 1000).toISOString();
+        const { error: iErr } = await admin.from("session_uploads").insert({
+          id: uploadId,
+          session_id: sessionId,
+          user_id: userId,
+          name: upload.name,
+          mime: upload.mime,
+          declared_size: upload.size,
+          storage_path: storagePath,
+          expires_at: expiresAt,
+        });
+        if (iErr) throw iErr;
+        return json(200, {
+          upload_id: uploadId,
+          upload_url: signed.signedUrl,
+          method: "PUT",
+          headers: { "Content-Type": upload.mime, "x-upsert": "true" },
+          name: upload.name,
+          mime: upload.mime,
+          size: upload.size,
+          expires_at: expiresAt,
+          commands: uploadInstructions(signed.signedUrl, upload.mime, upload.name),
+          next: "Upload the file bytes with the curl command (do not paste base64), then call complete_session_upload with upload_id and the file's sha256 before expires_at.",
+        });
+      }
+      case "complete_session_upload": {
+        const uploadId = parseSessionRef(payload.upload_id);
+        if (!UUID_RE.test(uploadId)) return json(400, { error: "upload_id required" });
+        const expectedSha = normalizeSha256(payload.sha256);
+        const { data: pending, error: pErr } = await admin
+          .from("session_uploads")
+          .select("id, session_id, name, mime, declared_size, storage_path, expires_at")
+          .eq("id", uploadId)
+          .eq("user_id", userId)
+          .maybeSingle();
+        if (pErr) throw pErr;
+        if (!pending) {
+          const { data: done } = await admin
+            .from("session_files")
+            .select("id, session_id, name, mime, byte_size, message_seq")
+            .eq("id", uploadId)
+            .eq("user_id", userId)
+            .maybeSingle();
+          if (done) {
+            return json(200, {
+              file: { ...done, url: sessionFileLink(done.id, await shareSecretFor(admin, done.session_id)) },
+              already_completed: true,
+            });
+          }
+          return json(404, { error: "Upload not found. Call request_session_upload again.", code: "upload_not_found" });
+        }
+        const storage = admin.storage.from(SESSION_FILES_BUCKET);
+        if (isUploadExpired(pending.expires_at)) {
+          await storage.remove([pending.storage_path]);
+          await admin.from("session_uploads").delete().eq("id", uploadId);
+          throw new UploadError("upload_expired", "Upload expired (10 minutes). Call request_session_upload again for a fresh URL.");
+        }
+        const { data: blob, error: dErr } = await storage.download(pending.storage_path);
+        if (dErr || !blob) {
+          throw new UploadError("not_uploaded", "No file has been uploaded to the upload URL yet. Run the curl command first, then complete again.");
+        }
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        checkUploadedFile({
+          declaredSize: pending.declared_size,
+          expectedSha256: expectedSha,
+          actualSize: bytes.byteLength,
+          actualSha256: await sha256Hex(bytes),
+        });
+        checkUploadedContent(bytes, pending.mime);
+        const { data: row, error: iErr } = await admin
+          .from("session_files")
+          .insert({
+            id: uploadId,
+            session_id: pending.session_id,
+            user_id: userId,
+            message_seq: parseMessageSeq(payload.message_seq),
+            name: pending.name,
+            mime: pending.mime,
+            byte_size: bytes.byteLength,
+            storage_path: pending.storage_path,
+          })
+          .select("id, name, mime, byte_size, message_seq")
+          .single();
+        if (iErr) throw iErr;
+        await admin.from("session_uploads").delete().eq("id", uploadId);
+        return json(200, {
+          file: {
+            ...row,
+            sha256: expectedSha,
+            url: sessionFileLink(uploadId, await shareSecretFor(admin, pending.session_id)),
+          },
+        });
+      }
+      case "list_session_files": {
+        const sessionId = parseSessionRef(payload.session_id ?? payload.id);
+        if (!UUID_RE.test(sessionId)) return json(400, { error: "session_id required" });
+        const { data: owned, error: oErr } = await admin
+          .from("sessions")
+          .select("id")
+          .eq("id", sessionId)
+          .eq("user_id", userId)
+          .maybeSingle();
+        if (oErr) throw oErr;
+        if (!owned) return json(404, { error: "Session not found" });
+        const secret = await shareSecretFor(admin, sessionId);
+        const files = await listSessionFileRefs(admin, sessionId, userId);
+        return json(200, {
+          session_id: sessionId,
+          files: files.map(({ storage_path: _path, url, ...f }) => ({
+            ...f,
+            url: sessionFileLink(f.id, secret),
+            download_url: url,
+          })),
+        });
       }
       default:
         return json(400, { error: "Unknown action" });

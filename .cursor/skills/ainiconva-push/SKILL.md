@@ -34,5 +34,10 @@ That reads the latest Cursor chat for this project. Use `--file chat.json` for a
    - `id` when updating
    - `source_platform`: `"cursor"`
    - `messages`: this chat’s user and assistant turns (`role` + `content`). Skip empty tool-only noise, Ainiconva context-load wrappers, and pull/get recaps — those must not be stored as AI responses. At least one real conversation message is required. Do not put image or HTML file bytes in `content`.
-4. For each PNG, photo, poster, or other file the user wants stored, call `attach_session_file` with the session `id`, filename, MIME type, and raw base64 of the file.
+4. For each PNG, photo, poster, HTML, or other file the user wants stored:
+   - Get the exact byte size (`wc -c`, `stat`, or `(Get-Item f).Length`) and SHA-256 (`sha256sum` / `shasum -a 256` / `(Get-FileHash f -Algorithm SHA256).Hash`).
+   - Call `request_session_upload` with `session_id`, `name`, `mime`, and `size`.
+   - Run the returned curl command (PowerShell: `curl.exe`) to PUT the file from disk. Do **not** type base64 into a tool.
+   - Call `complete_session_upload` with `upload_id` and `sha256`.
+   - Only use `attach_session_file` for files under ~48 KB.
 5. Reply with the cloud `id`, `url`, title, and `message_count`.

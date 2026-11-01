@@ -15,6 +15,7 @@ describe("sessionLimits", () => {
   it("accepts png photos and generic binaries with safe names", () => {
     assert.equal(assertAttachableFile({ name: "poster.png", size: 1200, type: "image/png" }), "image/png");
     assert.equal(assertAttachableFile({ name: "notes.bin", size: 80, type: "application/octet-stream" }), "application/octet-stream");
+    assert.equal(assertAttachableFile({ name: "poster.html", size: 400, type: "text/html" }), "text/html");
   });
 
   it("rejects executables and oversized files", () => {

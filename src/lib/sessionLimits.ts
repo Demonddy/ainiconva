@@ -21,6 +21,7 @@ const DOC_MIMES = new Set([
   "text/markdown",
   "application/json",
   "text/csv",
+  "text/html",
   "application/zip",
   "application/octet-stream",
 ]);
@@ -56,6 +57,8 @@ const ALLOWED_EXT = new Set([
   "md",
   "json",
   "csv",
+  "html",
+  "htm",
   "zip",
   "bin",
   "dat",
@@ -106,6 +109,7 @@ export function normalizeMime(file: { type?: string; name: string }): string {
   if (ext === "md") return "text/markdown";
   if (ext === "json") return "application/json";
   if (ext === "csv") return "text/csv";
+  if (ext === "html" || ext === "htm") return "text/html";
   if (ext === "zip") return "application/zip";
   return "application/octet-stream";
 }
