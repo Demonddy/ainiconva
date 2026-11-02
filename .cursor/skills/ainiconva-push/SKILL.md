@@ -41,3 +41,5 @@ That reads the latest Cursor chat for this project. Use `--file chat.json` for a
    - Call `complete_session_upload` with `upload_id` and `sha256`.
    - Only use `attach_session_file` for files under ~48 KB.
 5. Reply with the cloud `id`, `url`, title, and `message_count`.
+
+Pulling (`add_to_context` or `pull_session`) loads that session’s photos into the chat as images, and its HTML, PDF, and ZIP as text. Scripts, hidden instructions, and executables are removed. Do not fetch raw file URLs.

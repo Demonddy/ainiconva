@@ -75,7 +75,7 @@ Claude Desktop (stdio-only) — use the bridge:
 | `list_sessions` | List cloud sessions |
 | `search_sessions` | Search by title/content |
 | `get_session` | Full session JSON |
-| `pull_session` | Pull + context block |
+| `pull_session` | Pull the session into this chat: photos as images; HTML, PDF, and ZIP as text with scripts and executables removed |
 | `push_session` | Save/update conversation text (2,000,000 chars per message) |
 | `request_session_upload` | Get a 10-minute `ainiconva.com` upload URL; then `curl -T` the file (never `supabase.co`) |
 | `complete_session_upload` | Verify size + sha256 and attach the uploaded file to the session |

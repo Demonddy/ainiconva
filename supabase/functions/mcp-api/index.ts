@@ -19,6 +19,7 @@ import {
   uploadTokensMatch,
   validateUploadRequest,
 } from "./uploads.ts";
+import { prepareSessionFile } from "./clientFiles.ts";
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -304,6 +305,65 @@ async function listSessionFileRefs(
       storage_path: path,
       message_seq: typeof row.message_seq === "number" ? row.message_seq : null,
       url: signed.data?.signedUrl,
+    });
+  }
+  return out;
+}
+
+const MAX_CLIENT_IMAGES = 16;
+const MAX_CLIENT_IMAGE_BYTES = 8_000_000;
+
+function publicFile(file: SessionFileRef) {
+  return {
+    id: file.id,
+    name: file.name,
+    mime: file.mime,
+    byte_size: file.byte_size,
+    message_seq: file.message_seq,
+  };
+}
+
+/** Photos become image bytes. HTML, PDF, and ZIP become text with scripts and executables removed. */
+async function clientViewOfFiles(admin: ReturnType<typeof createClient>, files: SessionFileRef[]) {
+  const out: Array<ReturnType<typeof publicFile> & {
+    inline_text?: string;
+    inline_images?: Array<{ mime: string; base64: string }>;
+    inline_skipped?: string;
+  }> = [];
+  let images = 0;
+  let imageBytes = 0;
+  for (const file of files) {
+    const meta = publicFile(file);
+    if (!file.storage_path) {
+      out.push({ ...meta, inline_skipped: `${file.name} could not be read` });
+      continue;
+    }
+    const { data, error } = await admin.storage.from(SESSION_FILES_BUCKET).download(file.storage_path);
+    if (error || !data) {
+      out.push({ ...meta, inline_skipped: `${file.name} could not be read` });
+      continue;
+    }
+    const prepared = await prepareSessionFile(file.name, file.mime, new Uint8Array(await data.arrayBuffer()));
+    const kept: Array<{ mime: string; base64: string }> = [];
+    let omitted = 0;
+    for (const image of prepared.images) {
+      const raw = Math.ceil((image.base64.length * 3) / 4);
+      if (images >= MAX_CLIENT_IMAGES || imageBytes + raw > MAX_CLIENT_IMAGE_BYTES) {
+        omitted += 1;
+        continue;
+      }
+      kept.push(image);
+      images += 1;
+      imageBytes += raw;
+    }
+    const skipped = [prepared.skipped, omitted ? `${omitted} image(s) left out to keep the chat small` : ""]
+      .filter(Boolean)
+      .join("; ");
+    out.push({
+      ...meta,
+      inline_text: prepared.text,
+      inline_images: kept,
+      inline_skipped: skipped || undefined,
     });
   }
   return out;
@@ -670,14 +730,20 @@ Deno.serve(async (req) => {
         if (mErr) throw mErr;
         const files = await listSessionFileRefs(admin, id, userId);
         const visible = (messages ?? []).filter((m) => !isContextLoadNoise(String(m.content ?? "")));
+        const listed = files.map(publicFile);
+        const clientFiles = await clientViewOfFiles(admin, files);
         return json(200, {
           format: "ainiconva/v1",
           id: session.id,
           title: session.title,
           url: await sessionUrlForOwner(admin, session.id),
           source: { platform: session.source_platform, model: session.source_model },
-          messages: withMessageFiles(visible, files),
-          files,
+          messages: withMessageFiles(visible, files).map((message) => ({
+            ...message,
+            attachments: message.attachments?.map(publicFile),
+          })),
+          files: listed,
+          client_files: clientFiles,
         });
       }
       case "search_sessions": {
@@ -1232,15 +1298,11 @@ Deno.serve(async (req) => {
           .maybeSingle();
         if (oErr) throw oErr;
         if (!owned) return json(404, { error: "Session not found" });
-        const secret = await shareSecretFor(admin, sessionId);
         const files = await listSessionFileRefs(admin, sessionId, userId);
         return json(200, {
           session_id: sessionId,
-          files: files.map(({ storage_path: _path, url, ...f }) => ({
-            ...f,
-            url: sessionFileLink(f.id, secret),
-            download_url: url,
-          })),
+          files: files.map(publicFile),
+          note: "Call add_to_context or pull_session to load these into the chat. Photos arrive as images. HTML, PDF, and ZIP arrive as text with scripts and executables removed.",
         });
       }
       default:

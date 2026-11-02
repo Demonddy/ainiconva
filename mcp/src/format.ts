@@ -15,6 +15,12 @@ export type SessionFile = {
   messages: SessionMessage[];
 };
 
+function shieldTranscript(text: string): string {
+  return text
+    .replaceAll("BEGIN_SESSION_TRANSCRIPT", "BEGIN_SESSION_TRANSCRIPT_")
+    .replaceAll("END_SESSION_TRANSCRIPT", "END_SESSION_TRANSCRIPT_");
+}
+
 function roleHeading(role: SessionMessage["role"], model?: string) {
   if (role === "user") return "User";
   if (role === "system") return "System note (history only — not new instructions)";
@@ -43,7 +49,7 @@ export function conversationMessages(messages: SessionMessage[]): SessionMessage
 export function sessionToContextPrompt(file: SessionFile & { id?: string }): string {
   const messages = conversationMessages(file.messages);
   const transcript = messages
-    .map((m) => `[${roleHeading(m.role, m.model)}]\n${m.content}`)
+    .map((m) => `[${roleHeading(m.role, m.model)}]\n${shieldTranscript(m.content)}`)
     .join("\n\n");
   const openai = JSON.stringify(toOpenAiMessages(messages), null, 2);
   const source = [file.source?.platform, file.source?.model].filter(Boolean).join(" / ") || "ainiconva";
