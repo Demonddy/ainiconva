@@ -1,7 +1,0 @@
-{
-  "mcpServers": {
-    "ainiconva": {
-      "url": "https://YOUR_AINICONVA_APP.workers.dev/mcp"
-    }
-  }
-}

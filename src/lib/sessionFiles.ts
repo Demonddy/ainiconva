@@ -1,6 +1,7 @@
 import { supabase } from "./supabase";
 import {
   assertAttachableFile,
+  downloadFileName,
   looksLikeImageBytes,
   MAX_FILES_PER_MESSAGE,
   MAX_FILES_PER_SESSION,
@@ -28,9 +29,10 @@ export async function listSessionFiles(sessionId: string): Promise<SessionFileRe
   const signed = await Promise.all(
     rows.map(async (row) => {
       if (!row.storage_path) return row;
+      const download = downloadFileName(row.name, row.mime);
       const { data: urlData } = await supabase.storage
         .from(SESSION_FILES_BUCKET)
-        .createSignedUrl(row.storage_path, 60 * 60);
+        .createSignedUrl(row.storage_path, 60 * 60, download ? { download } : undefined);
       return { ...row, url: urlData?.signedUrl };
     }),
   );
@@ -93,7 +95,10 @@ export async function uploadSessionFiles(
       await supabase.storage.from(SESSION_FILES_BUCKET).remove([storage_path]).catch(() => undefined);
       throw error;
     }
-    const { data: urlData } = await supabase.storage.from(SESSION_FILES_BUCKET).createSignedUrl(storage_path, 60 * 60);
+    const download = downloadFileName(name, mime);
+    const { data: urlData } = await supabase.storage
+      .from(SESSION_FILES_BUCKET)
+      .createSignedUrl(storage_path, 60 * 60, download ? { download } : undefined);
     uploaded.push({ ...(data as SessionFileRef), url: urlData?.signedUrl });
   }
   return uploaded;

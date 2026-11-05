@@ -42,10 +42,8 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id: num
     <div
       role={isError ? "alert" : "status"}
       aria-live={isError ? "assertive" : "polite"}
-      className={`toast-in glass-strong pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-2xl border px-4 py-3 shadow-[0_16px_40px_rgba(0,0,0,0.45)] ${
-        isError
-          ? "border-rose-300/35 bg-[rgba(36,12,22,0.92)] text-rose-50"
-          : "border-emerald-300/35 bg-[rgba(10,28,22,0.92)] text-emerald-50"
+      className={`toast-in popup-blur pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-2xl px-4 py-3 ${
+        isError ? "popup-blur-error text-rose-50" : "popup-blur-success text-emerald-50"
       }`}
     >
       <div

@@ -8,6 +8,10 @@
   "workers_dev": true,
   "preview_urls": true,
   "keep_vars": true,
+  // Required at runtime (dashboard variables or `.dev.vars`, not this file):
+  // VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_MCP_API_URL,
+  // and secret COOKIE_ENCRYPTION_KEY. See .dev.vars.example and .env.example.
+  // Do not add a "vars" block here — deploy would overwrite the live values.
   // Attach after ainiconva.com is on this Cloudflare account (see docs/CUSTOM_DOMAINS.md).
   // "routes": [
   //   { "pattern": "ainiconva.com", "custom_domain": true },

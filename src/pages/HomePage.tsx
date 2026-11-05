@@ -9,6 +9,7 @@ import { PasswordRequirements } from "../components/PasswordRequirements";
 import { useToast } from "../components/Toast";
 import { useAuth } from "../hooks/useAuth";
 import { BrandLockup } from "../components/BrandMark";
+import { isSafeNextPath } from "../lib/authOtpParse";
 import { isStrongPassword, PASSWORD_MIN_LENGTH } from "../lib/passwordPolicy";
 
 type AuthMode = "in" | "up" | "reset";
@@ -23,9 +24,7 @@ export function HomePage() {
   const { showError, showSuccess } = useToast();
 
   const [searchParams] = useSearchParams();
-  const nextPath = searchParams.get("next");
-  const afterAuth =
-    nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/library";
+  const afterAuth = isSafeNextPath(searchParams.get("next")) ?? "/library";
 
   if (!loading && user) return <Navigate to={afterAuth} replace />;
 

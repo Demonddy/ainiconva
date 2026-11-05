@@ -45,9 +45,13 @@ Domain wiring: **[docs/CUSTOM_DOMAINS.md](docs/CUSTOM_DOMAINS.md)**.
 
 ```bash
 cp .env.example .env
+cp .dev.vars.example .dev.vars
+cp supabase/functions/.env.example supabase/functions/.env
 npm install
 npm run dev
 ```
+
+`.env` is the Vite app. `.dev.vars` is the Worker (`npm run worker:dev`). `supabase/functions/.env` is local `mcp-api` (`ALLOWED_ORIGINS`). Each `*.example` file lists every variable the app, Worker, Edge Function, CLI, and GitHub Action expect, and where the real value belongs. Do not commit the copies.
 
 Open `http://localhost:5173`, create an account, then push a session.
 

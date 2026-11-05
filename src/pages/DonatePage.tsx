@@ -243,7 +243,7 @@ export function DonatePage() {
       ) : null}
 
       {thanksOpen ? (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/55 px-4 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/55 px-4 backdrop-blur-sm">
           <div className="donate-thanks-burst pointer-events-none absolute inset-0 overflow-hidden">
             {burstDots.map((dot, index) => (
               <span
@@ -259,7 +259,7 @@ export function DonatePage() {
               />
             ))}
           </div>
-          <div className="donate-thanks-card glass-strong relative w-full max-w-md rounded-[32px] p-7 text-center">
+          <div className="donate-thanks-card popup-blur relative w-full max-w-md rounded-[32px] p-7 text-center">
             <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-emerald-300/20 text-emerald-100">
               <PartyPopper className="h-8 w-8" />
             </div>
@@ -271,7 +271,7 @@ export function DonatePage() {
               {t("donate.thanksSpark")}
             </p>
             <button
-              className="glass-strong mt-6 w-full rounded-full px-5 py-3 text-sm font-medium"
+              className="mt-6 w-full rounded-full bg-white/15 px-5 py-3 text-sm font-medium hover:bg-white/25"
               type="button"
               onClick={finishThanks}
             >

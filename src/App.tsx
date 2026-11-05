@@ -71,8 +71,10 @@ export default function App() {
           <AuthProvider>
             <BrowserRouter>
             <SubdomainLegalGate>
-            <CookieNotice />
-            <InstallAppPrompt />
+            <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex flex-col items-center gap-2 px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:px-4">
+              <InstallAppPrompt />
+              <CookieNotice />
+            </div>
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/donate" element={<DonatePage />} />

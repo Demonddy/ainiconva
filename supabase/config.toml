@@ -1,5 +1,11 @@
 project_id = "tbynfezctaigvtyqkkll"
 
+[auth]
+# Hosted Auth also needs these in Dashboard → Authentication → Providers → Email.
+# Existing passwords keep working until the user changes them.
+minimum_password_length = 12
+password_requirements = "lower_upper_letters_digits_symbols"
+
 [api]
 enabled = true
 schemas = ["public"]
@@ -9,6 +15,9 @@ max_rows = 1000
 [db]
 major_version = 17
 
+# Local secrets: supabase/functions/.env (from .env.example). Hosted: supabase secrets set.
+# ALLOWED_ORIGINS is read by mcp-api. SUPABASE_URL, SUPABASE_ANON_KEY, and
+# SUPABASE_SERVICE_ROLE_KEY are injected by the platform.
 [functions.mcp-api]
 verify_jwt = false
 

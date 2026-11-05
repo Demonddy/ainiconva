@@ -39,6 +39,8 @@ export function isReauthRequired(err: unknown): boolean {
 }
 
 export function isSafeNextPath(value: string | null | undefined): string | null {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("://")) return null;
+  if (!value || !value.startsWith("/") || value.startsWith("//")) return null;
+  if (value.includes("\\") || value.includes("://") || value.includes("@")) return null;
+  if (/[\u0000-\u001F\u007F\s]/.test(value)) return null;
   return value;
 }

@@ -27,8 +27,11 @@ test("reads token hash and type from auth search params", () => {
 
 test("allows only same-origin next paths", () => {
   assert.equal(isSafeNextPath("/profile"), "/profile");
+  assert.equal(isSafeNextPath("/connect/mcp?st=abc"), "/connect/mcp?st=abc");
   assert.equal(isSafeNextPath("//evil.example"), null);
   assert.equal(isSafeNextPath("https://evil.example"), null);
+  assert.equal(isSafeNextPath("/\\evil.example"), null);
+  assert.equal(isSafeNextPath("/\tevil.example"), null);
   assert.equal(isSafeNextPath("profile"), null);
 });
 

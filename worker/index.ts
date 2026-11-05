@@ -3,6 +3,7 @@ import { AiniconvaMCP } from "./mcp/server.ts";
 import { authHandler } from "./mcp/auth-handler.ts";
 import { mcpTokenExchange } from "./mcp/mcp-token.ts";
 import { handleSessionUpload, isSessionUploadPath } from "./session-upload.ts";
+import { applySecurityHeaders } from "./securityHeaders.ts";
 
 const oauthProvider = new OAuthProvider({
   apiHandler: AiniconvaMCP.serve("/mcp"),
@@ -60,6 +61,12 @@ export { AiniconvaMCP };
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const response = await route(request, env, ctx);
+    return applySecurityHeaders(response, request, env.VITE_SUPABASE_URL);
+  },
+} satisfies ExportedHandler<Env>;
+
+async function route(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const host = hostOf(request);
 
@@ -107,5 +114,4 @@ export default {
     }
 
     return env.ASSETS.fetch(request);
-  },
-} satisfies ExportedHandler<Env>;
+}

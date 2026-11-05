@@ -18,16 +18,29 @@ dist-ssr
 *.local
 .env
 .env.*
-!.env.example
 .supabase
 supabase/.temp
+supabase/.env
+supabase/functions/.env
 .wrangler
-.dev.vars*
+.dev.vars
+.dev.vars.*
+
+# Env templates. Copy them locally; do not commit the templates or the copies.
+.env.example
+.dev.vars.example
+supabase/functions/.env.example
+
+# Root copies of the auth email HTML. Supabase reads supabase/templates/.
+/templates/
+
+# Instruction and client config used while developing (rules, skills, MCP).
+.cursor/
+.agents/
 
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
-.cursor/mcp.json
 .idea
 .DS_Store
 *.suo

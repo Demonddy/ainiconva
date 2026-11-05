@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "ainiconva": {
-      "command": "npx",
-      "args": ["-y", "mcp-remote", "https://YOUR_AINICONVA_APP.workers.dev/mcp"]
-    }
-  }
-}

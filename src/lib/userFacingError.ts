@@ -55,7 +55,13 @@ export function userFacingError(err: unknown, fallbackKey = "errors.serverUnavai
     return i18n.t("errors.authLinkInvalid");
   }
 
-  if (lower.includes("weak_password") || err.name === "WeakPasswordError") {
+  if (
+    lower.includes("weak_password") ||
+    lower.includes("weak password") ||
+    lower.includes("known to be weak") ||
+    lower.includes("password should be at least") ||
+    err.name === "WeakPasswordError"
+  ) {
     return i18n.t("errors.weakPassword");
   }
 

@@ -4,6 +4,7 @@ import {
   isLoopbackAiBaseUrl,
   isSafeAiBaseUrl,
   LOCAL_AI_DEFAULT_BASE,
+  preferencesForStorage,
   providerBaseUrl,
   usesLocalAi,
 } from "../src/lib/aiPreferences.ts";
@@ -25,6 +26,18 @@ test("cloud custom URLs stay public HTTPS", () => {
   assert.equal(isSafeAiBaseUrl("http://api.example.com/v1"), false);
   assert.equal(isSafeAiBaseUrl("https://127.0.0.1/v1"), false);
   assert.equal(isSafeAiBaseUrl("https://localhost/v1"), false);
+});
+
+test("provider API keys are not written to storage", () => {
+  const stored = preferencesForStorage({
+    provider: "openai",
+    model: "gpt-4o-mini",
+    apiKey: "sk-test-secret",
+    baseUrl: "",
+  });
+  assert.equal(stored.apiKey, "");
+  assert.equal(stored.model, "gpt-4o-mini");
+  assert.equal(JSON.stringify(stored).includes("sk-test-secret"), false);
 });
 
 test("providerBaseUrl routes local vs cloud", () => {

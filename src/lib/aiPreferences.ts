@@ -25,23 +25,32 @@ export function isAiProvider(value: unknown): value is AiProvider {
   return typeof value === "string" && providers.includes(value as AiProvider);
 }
 
+/** Provider keys stay in memory for the tab. Never write them to localStorage. */
+export function preferencesForStorage(prefs: AiPreferences): AiPreferences {
+  return { ...prefs, apiKey: "" };
+}
+
 export function loadAiPreferences(): AiPreferences {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return { ...defaults };
     const parsed = JSON.parse(raw) as Partial<AiPreferences>;
-    return {
+    const next = preferencesForStorage({
       ...defaults,
       ...parsed,
       provider: isAiProvider(parsed.provider) ? parsed.provider : defaults.provider,
-    };
+    });
+    if (typeof parsed.apiKey === "string" && parsed.apiKey.length > 0) {
+      localStorage.setItem(KEY, JSON.stringify(next));
+    }
+    return next;
   } catch {
     return { ...defaults };
   }
 }
 
 export function saveAiPreferences(prefs: AiPreferences) {
-  localStorage.setItem(KEY, JSON.stringify(prefs));
+  localStorage.setItem(KEY, JSON.stringify(preferencesForStorage(prefs)));
 }
 
 export function providerBaseUrl(provider: AiProvider, custom?: string) {

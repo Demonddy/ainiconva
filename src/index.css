@@ -99,6 +99,24 @@ option {
   border: 1px solid rgba(255, 255, 255, 0.34);
 }
 
+.popup-blur {
+  background-color: rgba(8, 12, 24, 0.92);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+}
+
+.popup-blur-success {
+  background-color: rgba(8, 28, 22, 0.94);
+  border-color: rgba(110, 231, 183, 0.28);
+}
+
+.popup-blur-error {
+  background-color: rgba(36, 12, 18, 0.94);
+  border-color: rgba(251, 113, 133, 0.32);
+}
+
 .safe-bottom {
   padding-bottom: max(12px, env(safe-area-inset-bottom));
 }
