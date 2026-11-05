@@ -77,7 +77,7 @@ function AttachmentGrid({ files }: { files: SessionFileRef[] }) {
           return (
             <div key={file.id} className="flex min-w-[14rem] max-w-full flex-col gap-1 rounded-xl bg-black/25 px-3 py-2">
               <span className="max-w-[16rem] truncate text-xs text-white/85">{file.name}</span>
-              <audio controls preload="none" src={href} className="h-8 w-full" />
+              <audio controls preload="metadata" src={href} className="h-8 w-full min-w-[14rem]" />
             </div>
           );
         }

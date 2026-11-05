@@ -6,6 +6,7 @@ import { uploadCors } from "../worker/session-upload.ts";
 test("HTML responses gain CSP and frame denial without replacing an existing policy", () => {
   const policy = contentSecurityPolicy("https://example.supabase.co");
   assert.match(policy, /connect-src 'self' https:\/\/example\.supabase\.co wss:\/\/example\.supabase\.co/);
+  assert.match(policy, /media-src 'self' blob: https:\/\/\*\.supabase\.co https:\/\/example\.supabase\.co/);
   assert.doesNotMatch(policy, /(?:^|\s)https:(?:\s|;|$)/);
   const response = applySecurityHeaders(
     new Response("<html></html>", { headers: { "content-type": "text/html; charset=utf-8" } }),

@@ -8,12 +8,14 @@ const BASE_HEADERS: Record<string, string> = {
 export function contentSecurityPolicy(supabaseUrl: string | undefined): string {
   const connect = ["'self'"];
   const img = ["'self'", "data:", "https://*.supabase.co"];
+  const media = ["'self'", "blob:", "https://*.supabase.co"];
   try {
     if (supabaseUrl) {
       const origin = new URL(supabaseUrl).origin;
       const host = new URL(supabaseUrl).host;
       connect.push(origin, `wss://${host}`);
       img.push(origin);
+      media.push(origin);
     }
   } catch {
     connect.push("https://*.supabase.co", "wss://*.supabase.co");
@@ -25,6 +27,7 @@ export function contentSecurityPolicy(supabaseUrl: string | undefined): string {
     "default-src 'self'",
     `connect-src ${connect.join(" ")}`,
     `img-src ${img.join(" ")}`,
+    `media-src ${media.join(" ")}`,
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
     "frame-ancestors 'none'",

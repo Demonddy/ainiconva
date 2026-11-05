@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import { ChatTranscript } from "../components/ChatTranscript";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import type { SessionMessage } from "../lib/format";
+import { mergeFilesOntoMessages } from "../lib/sessionFiles";
+import type { SessionFileRef } from "../lib/sessionLimits";
 import { mcpApiBase } from "../lib/sessionUrl";
 import { displaySessionTitle } from "../i18n/displayTitle";
 import { BrandLockup } from "../components/BrandMark";
@@ -11,6 +13,7 @@ import { BrandLockup } from "../components/BrandMark";
 type SharePayload = {
   title?: string;
   messages?: SessionMessage[];
+  files?: SessionFileRef[];
   error?: string;
 };
 
@@ -21,6 +24,7 @@ export function SharePage() {
   const secret = params.get("s")?.trim() ?? "";
   const [title, setTitle] = useState("");
   const [messages, setMessages] = useState<SessionMessage[] | null>(null);
+  const [looseFiles, setLooseFiles] = useState<SessionFileRef[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -37,15 +41,17 @@ export function SharePage() {
         const body = (await res.json()) as SharePayload;
         if (!res.ok) throw new Error(body.error || t("errors.sessionNotFound"));
         setTitle(typeof body.title === "string" && body.title ? body.title : t("share.fallbackTitle"));
-        setMessages(
-          (body.messages ?? []).map((m) => ({
-            role: m.role === "user" || m.role === "system" ? m.role : "assistant",
-            content: String(m.content ?? ""),
-            model: m.model,
-            created_at: m.created_at,
-            attachments: m.attachments,
-          })),
-        );
+        const mapped = (body.messages ?? []).map((m) => ({
+          role: (m.role === "user" || m.role === "system" ? m.role : "assistant") as SessionMessage["role"],
+          content: String(m.content ?? ""),
+          model: m.model,
+          created_at: m.created_at,
+          attachments: m.attachments,
+        }));
+        const files = body.files ?? [];
+        const merged = mergeFilesOntoMessages(mapped, files);
+        setMessages(merged.messages);
+        setLooseFiles(merged.looseFiles);
       })
       .catch((err: unknown) => {
         setError(err instanceof Error ? err.message : t("errors.couldNotLoadSession"));
@@ -74,7 +80,11 @@ export function SharePage() {
         </div>
       </header>
       {error ? <p className="mb-3 text-sm text-rose-200">{error}</p> : null}
-      {messages ? <ChatTranscript messages={messages} /> : <p className="text-white/65">{t("share.loading")}</p>}
+      {messages ? (
+        <ChatTranscript messages={messages} looseFiles={looseFiles.length ? looseFiles : undefined} />
+      ) : (
+        <p className="text-white/65">{t("share.loading")}</p>
+      )}
     </div>
   );
 }
