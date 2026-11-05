@@ -312,6 +312,8 @@ async function listSessionFileRefs(
 
 const MAX_CLIENT_IMAGES = 16;
 const MAX_CLIENT_IMAGE_BYTES = 8_000_000;
+const MAX_CLIENT_AUDIO = 8;
+const MAX_CLIENT_AUDIO_BYTES = 12_000_000;
 
 function publicFile(file: SessionFileRef) {
   return {
@@ -328,10 +330,13 @@ async function clientViewOfFiles(admin: ReturnType<typeof createClient>, files: 
   const out: Array<ReturnType<typeof publicFile> & {
     inline_text?: string;
     inline_images?: Array<{ mime: string; base64: string }>;
+    inline_audio?: { mime: string; base64: string };
     inline_skipped?: string;
   }> = [];
   let images = 0;
   let imageBytes = 0;
+  let audioCount = 0;
+  let audioBytes = 0;
   for (const file of files) {
     const meta = publicFile(file);
     if (!file.storage_path) {
@@ -356,13 +361,24 @@ async function clientViewOfFiles(admin: ReturnType<typeof createClient>, files: 
       images += 1;
       imageBytes += raw;
     }
-    const skipped = [prepared.skipped, omitted ? `${omitted} image(s) left out to keep the chat small` : ""]
-      .filter(Boolean)
-      .join("; ");
+    let inlineAudio: { mime: string; base64: string } | undefined;
+    const notes: string[] = [prepared.skipped ?? "", omitted ? `${omitted} image(s) left out to keep the chat small` : ""];
+    if (prepared.audio) {
+      const raw = Math.ceil((prepared.audio.base64.length * 3) / 4);
+      if (audioCount >= MAX_CLIENT_AUDIO || audioBytes + raw > MAX_CLIENT_AUDIO_BYTES) {
+        notes.push(`${file.name} is stored, but left out of the chat to keep it small`);
+      } else {
+        inlineAudio = prepared.audio;
+        audioCount += 1;
+        audioBytes += raw;
+      }
+    }
+    const skipped = notes.filter(Boolean).join("; ");
     out.push({
       ...meta,
       inline_text: prepared.text,
       inline_images: kept,
+      inline_audio: inlineAudio,
       inline_skipped: skipped || undefined,
     });
   }
@@ -537,7 +553,8 @@ Deno.serve(async (req) => {
           allowedOwner = await resolveUserId(admin, token, supabaseUrl);
         }
         if (!allowedOwner || allowedOwner !== file.user_id) return json(404, { error: "File not found" });
-        const forceDownload = !String(file.mime).startsWith("image/") && file.mime !== "application/pdf";
+        const mime = String(file.mime);
+        const forceDownload = !mime.startsWith("image/") && !mime.startsWith("audio/") && mime !== "application/pdf";
         const { data: signed, error: sgErr } = await admin.storage
           .from(SESSION_FILES_BUCKET)
           .createSignedUrl(String(file.storage_path), 300, forceDownload ? { download: String(file.name) } : undefined);

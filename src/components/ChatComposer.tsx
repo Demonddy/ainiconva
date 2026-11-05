@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, ChevronUp, Paperclip, Send, X } from "lucide-react";
-import { assertAttachableFile, isImageMime, MAX_FILES_PER_MESSAGE, MAX_MESSAGE_CHARS, normalizeMime } from "../lib/sessionLimits";
+import { assertAttachableFile, isImageMime, MAX_FILES_PER_MESSAGE, MAX_MESSAGE_CHARS, normalizeMime, SESSION_FILE_ACCEPT } from "../lib/sessionLimits";
 import { useTranslation } from "react-i18next";
 import {
   isLoopbackAiBaseUrl,
@@ -254,7 +254,7 @@ export function ChatComposer({ busy, onContinue }: Props) {
             className="hidden"
             type="file"
             multiple
-            accept="image/png,image/jpeg,image/webp,image/gif,image/heic,image/heif,.png,.jpg,.jpeg,.webp,.gif,.pdf,.txt,.md,.json,.csv,.zip,.bin"
+            accept={SESSION_FILE_ACCEPT}
             onChange={(e) => {
               addFiles(e.target.files);
               e.target.value = "";

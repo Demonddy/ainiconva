@@ -227,7 +227,7 @@ export function LibraryPage() {
           ref={fileRef}
           className="hidden"
           type="file"
-          accept=".html,.json,.ainiconva.html,.ainiconva.json,application/json,text/html,image/png,image/jpeg,image/webp,image/gif,image/*,.png,.jpg,.jpeg,.webp,.gif,.pdf,.zip,.txt,.md,.csv,.bin"
+          accept=".html,.json,.ainiconva.html,.ainiconva.json,application/json,text/html,image/png,image/jpeg,image/webp,image/gif,image/*,.png,.jpg,.jpeg,.webp,.gif,.pdf,.zip,.txt,.md,.csv,.bin,.mp3,.wav,.m4a,.aac,.ogg,.opus,.webm,.flac,.amr,.3gp,audio/*"
           onChange={(e) => {
             const file = e.target.files?.[0];
             if (file) void onImport(file);

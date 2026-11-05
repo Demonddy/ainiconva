@@ -1,8 +1,9 @@
 /** Turn stored session files into something an AI client can see, with injection content removed. */
 
-import { bytesMatchMime } from "./uploads.ts";
+import { AUDIO_MIMES, bytesMatchMime } from "./uploads.ts";
 
 export const MAX_INLINE_IMAGE_BYTES = 1_500_000;
+export const MAX_INLINE_AUDIO_BYTES = 8_000_000;
 export const MAX_INLINE_TEXT_CHARS = 120_000;
 export const MAX_ZIP_ENTRIES = 40;
 export const MAX_ZIP_ENTRY_BYTES = 2_000_000;
@@ -19,6 +20,7 @@ export type InlineImage = { mime: string; base64: string };
 export type PreparedFile = {
   text?: string;
   images: InlineImage[];
+  audio?: InlineImage;
   skipped?: string;
 };
 
@@ -139,6 +141,19 @@ export async function prepareSessionFile(name: string, mime: string, bytes: Uint
       ? { images: [image] }
       : { images: [], skipped: `${name} is over the ${MAX_INLINE_IMAGE_BYTES} byte inline limit` };
   }
+  const declaredAudio = AUDIO_MIMES.has(declared) || declared === "audio/mp3";
+  if (declaredAudio) {
+    const canonical = declared === "audio/mp3" ? "audio/mpeg" : declared;
+    if (!bytesMatchMime(bytes, canonical) || bytes.byteLength > MAX_INLINE_AUDIO_BYTES) {
+      return {
+        images: [],
+        skipped: bytes.byteLength > MAX_INLINE_AUDIO_BYTES
+          ? `${name} is stored, but it is over the ${MAX_INLINE_AUDIO_BYTES} byte voice inline limit`
+          : `${name} does not look like ${canonical}`,
+      };
+    }
+    return { images: [], audio: { mime: canonical, base64: bytesToBase64(bytes) } };
+  }
   if (declared === "application/pdf" || bytesMatchMime(bytes, "application/pdf")) {
     const text = await pdfToUntrustedText(name, bytes);
     return text ? { text, images: [] } : { images: [], skipped: `${name} is a PDF with no extractable text` };
@@ -220,6 +235,26 @@ function mimeFromName(name: string): string {
       return "image/webp";
     case "pdf":
       return "application/pdf";
+    case "mp3":
+      return "audio/mpeg";
+    case "wav":
+      return "audio/wav";
+    case "m4a":
+      return "audio/mp4";
+    case "aac":
+      return "audio/aac";
+    case "ogg":
+      return "audio/ogg";
+    case "opus":
+      return "audio/opus";
+    case "webm":
+      return "audio/webm";
+    case "flac":
+      return "audio/flac";
+    case "amr":
+      return "audio/amr";
+    case "3gp":
+      return "audio/3gpp";
     case "html":
     case "htm":
       return "text/html";

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Download } from "lucide-react";
 import { conversationMessages, type SessionMessage } from "../lib/format";
-import { isImageMime, type SessionFileRef } from "../lib/sessionLimits";
+import { isAudioMime, isImageMime, safeHttpUrl, type SessionFileRef } from "../lib/sessionLimits";
 import { looksEncrypted } from "../lib/sessionUrl";
 
 function isUserMessage(message: SessionMessage) {
@@ -60,19 +60,42 @@ export function MessageBubble({ message }: { message: SessionMessage }) {
 function AttachmentGrid({ files }: { files: SessionFileRef[] }) {
   return (
     <div className="mt-2 flex flex-wrap gap-2">
-      {files.map((file) =>
-        file.url && isImageMime(file.mime) ? (
-          <a key={file.id} href={file.url} target="_blank" rel="noopener noreferrer" className="block">
-            <img
-              src={file.url}
-              alt={file.name}
-              className="max-h-64 max-w-full rounded-xl border border-white/15 object-contain"
-            />
-          </a>
-        ) : (
+      {files.map((file) => {
+        const href = safeHttpUrl(file.url);
+        if (href && isImageMime(file.mime)) {
+          return (
+            <a key={file.id} href={href} target="_blank" rel="noopener noreferrer" className="block">
+              <img
+                src={href}
+                alt={file.name}
+                className="max-h-64 max-w-full rounded-xl border border-white/15 object-contain"
+              />
+            </a>
+          );
+        }
+        if (href && isAudioMime(file.mime)) {
+          return (
+            <div key={file.id} className="flex min-w-[14rem] max-w-full flex-col gap-1 rounded-xl bg-black/25 px-3 py-2">
+              <span className="max-w-[16rem] truncate text-xs text-white/85">{file.name}</span>
+              <audio controls preload="none" src={href} className="h-8 w-full" />
+            </div>
+          );
+        }
+        if (!href) {
+          return (
+            <span
+              key={file.id}
+              className="inline-flex items-center gap-1.5 rounded-full bg-black/25 px-3 py-1.5 text-xs text-white/85"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span className="max-w-[12rem] truncate">{file.name}</span>
+            </span>
+          );
+        }
+        return (
           <a
             key={file.id}
-            href={file.url}
+            href={href}
             download={file.name}
             target="_blank"
             rel="noopener noreferrer"
@@ -81,8 +104,8 @@ function AttachmentGrid({ files }: { files: SessionFileRef[] }) {
             <Download className="h-3.5 w-3.5" />
             <span className="max-w-[12rem] truncate">{file.name}</span>
           </a>
-        ),
-      )}
+        );
+      })}
     </div>
   );
 }

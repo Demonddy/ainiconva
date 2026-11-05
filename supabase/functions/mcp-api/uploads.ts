@@ -21,9 +21,37 @@ const MIME_BY_EXT: Record<string, string> = {
   html: "text/html",
   htm: "text/html",
   zip: "application/zip",
+  mp3: "audio/mpeg",
+  wav: "audio/wav",
+  m4a: "audio/mp4",
+  aac: "audio/aac",
+  ogg: "audio/ogg",
+  opus: "audio/opus",
+  webm: "audio/webm",
+  flac: "audio/flac",
+  amr: "audio/amr",
+  "3gp": "audio/3gpp",
   bin: "application/octet-stream",
   dat: "application/octet-stream",
 };
+
+export const AUDIO_MIMES = new Set([
+  "audio/mpeg",
+  "audio/mp3",
+  "audio/wav",
+  "audio/wave",
+  "audio/x-wav",
+  "audio/mp4",
+  "audio/m4a",
+  "audio/x-m4a",
+  "audio/aac",
+  "audio/ogg",
+  "audio/opus",
+  "audio/webm",
+  "audio/flac",
+  "audio/amr",
+  "audio/3gpp",
+]);
 
 /** Must stay in sync with storage.buckets.allowed_mime_types for session-files. */
 export const UPLOAD_MIMES = new Set([...Object.values(MIME_BY_EXT)]);
@@ -65,6 +93,33 @@ export function sanitizeFilename(name: string): string {
   return (base.slice(0, 180) || "file").replace(/^\.+/, "") || "file";
 }
 
+/** Images and PDFs may render inline. HTML and other types must download so the browser does not execute them. */
+export function downloadFileName(name: string, mime: string): string | undefined {
+  const type = mime.toLowerCase().split(";")[0]!.trim();
+  if (type.startsWith("image/") || type === "application/pdf") return undefined;
+  return sanitizeFilename(name);
+}
+
+/** Signed storage redirects must stay on the project host or Supabase storage. */
+export function isTrustedStorageUrl(target: string, supabaseUrl: string): boolean {
+  try {
+    const url = new URL(target);
+    const api = new URL(supabaseUrl);
+    if (url.username || url.password) return false;
+    const localApi = api.hostname === "localhost" || api.hostname === "127.0.0.1";
+    if (url.protocol === "http:") {
+      if (!localApi || url.hostname !== api.hostname) return false;
+    } else if (url.protocol !== "https:") {
+      return false;
+    }
+    const host = url.hostname.toLowerCase();
+    const apiHost = api.hostname.toLowerCase();
+    return host === apiHost || host.endsWith(".supabase.co") || host.endsWith(".supabase.in");
+  } catch {
+    return false;
+  }
+}
+
 /** Storage object names end up in signed URLs, so keep them free of spaces and brackets. */
 export function storageObjectName(name: string): string {
   return sanitizeFilename(name).replace(/[^\w.\-]+/g, "_");
@@ -72,7 +127,15 @@ export function storageObjectName(name: string): string {
 
 export function resolveUploadMime(name: string, mime?: unknown): string {
   const raw = typeof mime === "string" ? mime.toLowerCase().split(";")[0]!.trim() : "";
-  const normalized = raw === "image/jpg" ? "image/jpeg" : raw;
+  const alias: Record<string, string> = {
+    "image/jpg": "image/jpeg",
+    "audio/mp3": "audio/mpeg",
+    "audio/wave": "audio/wav",
+    "audio/x-wav": "audio/wav",
+    "audio/m4a": "audio/mp4",
+    "audio/x-m4a": "audio/mp4",
+  };
+  const normalized = alias[raw] ?? raw;
   if (normalized && normalized !== "application/octet-stream") {
     if (!UPLOAD_MIMES.has(normalized)) {
       throw new UploadError("type_not_allowed", `MIME type ${normalized} is not allowed`);
@@ -153,6 +216,28 @@ export function bytesMatchMime(bytes: Uint8Array, mime: string): boolean {
       return startsWith(bytes, [0x25, 0x50, 0x44, 0x46]);
     case "application/zip":
       return startsWith(bytes, [0x50, 0x4b]);
+    case "audio/mpeg":
+    case "audio/mp3":
+      return startsWith(bytes, [0x49, 0x44, 0x33]) || (bytes.length > 1 && bytes[0] === 0xff && (bytes[1]! & 0xe0) === 0xe0);
+    case "audio/wav":
+    case "audio/wave":
+    case "audio/x-wav":
+      return startsWith(bytes, [0x52, 0x49, 0x46, 0x46]) && startsWith(bytes, [0x57, 0x41, 0x56, 0x45], 8);
+    case "audio/ogg":
+    case "audio/opus":
+      return startsWith(bytes, [0x4f, 0x67, 0x67, 0x53]);
+    case "audio/flac":
+      return startsWith(bytes, [0x66, 0x4c, 0x61, 0x43]);
+    case "audio/amr":
+      return startsWith(bytes, [0x23, 0x21, 0x41, 0x4d, 0x52]);
+    case "audio/webm":
+      return startsWith(bytes, [0x1a, 0x45, 0xdf, 0xa3]);
+    case "audio/mp4":
+    case "audio/m4a":
+    case "audio/x-m4a":
+    case "audio/aac":
+    case "audio/3gpp":
+      return startsWith(bytes, [0x66, 0x74, 0x79, 0x70], 4) || (bytes.length > 1 && bytes[0] === 0xff && (bytes[1] === 0xf1 || bytes[1] === 0xf9));
     case "text/plain":
     case "text/markdown":
     case "text/csv":

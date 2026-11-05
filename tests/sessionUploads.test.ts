@@ -3,6 +3,8 @@ import { createHash } from "node:crypto";
 import { describe, it } from "node:test";
 import {
   bytesMatchMime,
+  downloadFileName,
+  isTrustedStorageUrl,
   checkUploadedContent,
   checkUploadedFile,
   hashUploadToken,
@@ -102,6 +104,9 @@ describe("upload completion checks", () => {
     assert.equal(bytesMatchMime(new TextEncoder().encode("<html>"), "text/html"), true);
     assert.equal(bytesMatchMime(PNG, "text/html"), false);
     assert.equal(code(() => checkUploadedContent(new Uint8Array(12), "image/png")), "content_mismatch");
+    const wav = Uint8Array.from([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x41, 0x56, 0x45]);
+    assert.equal(bytesMatchMime(wav, "audio/wav"), true);
+    assert.equal(bytesMatchMime(new TextEncoder().encode("<html>"), "audio/mpeg"), false);
   });
 });
 
@@ -116,6 +121,17 @@ describe("uploadInstructions", () => {
     assert.match(cmd.curl, /ainiconva\.com\/upload\//);
     assert.equal(cmd.curl.includes("supabase.co"), false);
     assert.match(cmd.windows_powershell, /^curl\.exe /);
+  });
+
+  it("downloads HTML and only redirects to the storage host", () => {
+    assert.equal(downloadFileName("poster.html", "text/html"), "poster.html");
+    assert.equal(downloadFileName("photo.png", "image/png"), undefined);
+    assert.equal(downloadFileName("doc.pdf", "application/pdf"), undefined);
+    const api = "https://example.supabase.co";
+    assert.equal(isTrustedStorageUrl("https://example.supabase.co/storage/v1/object/sign/a", api), true);
+    assert.equal(isTrustedStorageUrl("https://evil.example/steal", api), false);
+    assert.equal(isTrustedStorageUrl("javascript:alert(1)", api), false);
+    assert.equal(isTrustedStorageUrl("http://127.0.0.1:54321/storage/v1/object/sign/a", "http://127.0.0.1:54321"), true);
   });
 
   it("hashes upload tokens and rejects lookalikes", async () => {

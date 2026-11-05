@@ -60,9 +60,78 @@ const ALLOWED_EXT = new Set([
   "html",
   "htm",
   "zip",
+  "mp3",
+  "wav",
+  "m4a",
+  "aac",
+  "ogg",
+  "opus",
+  "webm",
+  "flac",
+  "amr",
+  "3gp",
   "bin",
   "dat",
 ]);
+
+const AUDIO_MIMES = new Set([
+  "audio/mpeg",
+  "audio/mp3",
+  "audio/wav",
+  "audio/wave",
+  "audio/x-wav",
+  "audio/mp4",
+  "audio/m4a",
+  "audio/x-m4a",
+  "audio/aac",
+  "audio/ogg",
+  "audio/opus",
+  "audio/webm",
+  "audio/flac",
+  "audio/amr",
+  "audio/3gpp",
+]);
+
+export const SESSION_FILE_ACCEPT = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif",
+  "image/heic",
+  "image/heif",
+  "audio/mpeg",
+  "audio/wav",
+  "audio/mp4",
+  "audio/aac",
+  "audio/ogg",
+  "audio/webm",
+  "audio/flac",
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".webp",
+  ".gif",
+  ".heic",
+  ".heif",
+  ".pdf",
+  ".txt",
+  ".md",
+  ".json",
+  ".csv",
+  ".html",
+  ".zip",
+  ".mp3",
+  ".wav",
+  ".m4a",
+  ".aac",
+  ".ogg",
+  ".opus",
+  ".webm",
+  ".flac",
+  ".amr",
+  ".3gp",
+  ".bin",
+].join(",");
 
 export type SessionFileRef = {
   id: string;
@@ -90,13 +159,41 @@ export function isImageMime(mime: string): boolean {
   return IMAGE_MIMES.has(mime.toLowerCase().split(";")[0]!.trim());
 }
 
+export function isAudioMime(mime: string): boolean {
+  return AUDIO_MIMES.has(mime.toLowerCase().split(";")[0]!.trim());
+}
+
+/** Images and PDFs may render inline. HTML and other types must download. */
+export function downloadFileName(name: string, mime: string): string | undefined {
+  const type = mime.toLowerCase().split(";")[0]!.trim();
+  if (isImageMime(type) || isAudioMime(type) || type === "application/pdf") return undefined;
+  return sanitizeFilename(name);
+}
+
+/** Attachment links may only be http(s) URLs. javascript: and other schemes are dropped. */
+export function safeHttpUrl(value: string | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    if (url.username || url.password) return null;
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
 export function isBlockedFilename(name: string): boolean {
   return BLOCKED_EXT.has(fileExtension(name));
 }
 
 export function normalizeMime(file: { type?: string; name: string }): string {
   const raw = (file.type ?? "").toLowerCase().split(";")[0]!.trim();
-  if (IMAGE_MIMES.has(raw) || DOC_MIMES.has(raw)) return raw === "image/jpg" ? "image/jpeg" : raw;
+  if (IMAGE_MIMES.has(raw) || DOC_MIMES.has(raw) || AUDIO_MIMES.has(raw)) {
+    if (raw === "image/jpg") return "image/jpeg";
+    if (raw === "audio/mp3") return "audio/mpeg";
+    return raw;
+  }
   const ext = fileExtension(file.name);
   if (ext === "png") return "image/png";
   if (ext === "jpg" || ext === "jpeg") return "image/jpeg";
@@ -111,6 +208,16 @@ export function normalizeMime(file: { type?: string; name: string }): string {
   if (ext === "csv") return "text/csv";
   if (ext === "html" || ext === "htm") return "text/html";
   if (ext === "zip") return "application/zip";
+  if (ext === "mp3") return "audio/mpeg";
+  if (ext === "wav") return "audio/wav";
+  if (ext === "m4a") return "audio/mp4";
+  if (ext === "aac") return "audio/aac";
+  if (ext === "ogg") return "audio/ogg";
+  if (ext === "opus") return "audio/opus";
+  if (ext === "webm") return "audio/webm";
+  if (ext === "flac") return "audio/flac";
+  if (ext === "amr") return "audio/amr";
+  if (ext === "3gp") return "audio/3gpp";
   return "application/octet-stream";
 }
 
@@ -123,7 +230,7 @@ export function assertAttachableFile(file: { name: string; size: number; type?: 
   if (ext && !ALLOWED_EXT.has(ext) && mime === "application/octet-stream") {
     throw new Error("type");
   }
-  if (!IMAGE_MIMES.has(mime) && !DOC_MIMES.has(mime)) throw new Error("type");
+  if (!IMAGE_MIMES.has(mime) && !DOC_MIMES.has(mime) && !AUDIO_MIMES.has(mime)) throw new Error("type");
   return mime;
 }
 

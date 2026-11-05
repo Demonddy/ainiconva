@@ -20,7 +20,7 @@ import {
   updateSessionMeta,
 } from "../lib/sessions";
 import { mergeFilesOntoMessages, uploadSessionFiles } from "../lib/sessionFiles";
-import type { SessionFileRef } from "../lib/sessionLimits";
+import { SESSION_FILE_ACCEPT, type SessionFileRef } from "../lib/sessionLimits";
 import type { SessionRow } from "../lib/database.types";
 
 export function SessionPage() {
@@ -261,7 +261,7 @@ export function SessionPage() {
           className="mt-3 block w-full text-sm text-white/70"
           type="file"
           multiple
-          accept="image/png,image/jpeg,image/webp,image/gif,image/heic,.png,.jpg,.jpeg,.webp,.gif,.pdf,.zip,.txt,.md,.json,.csv,.bin"
+          accept={SESSION_FILE_ACCEPT}
           onChange={(e) => {
             setDraftFiles(Array.from(e.target.files ?? []));
             e.target.value = "";
