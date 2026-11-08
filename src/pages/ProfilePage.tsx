@@ -1,16 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { KeyRound, LogOut, Shield } from "lucide-react";
-import { PasswordInput } from "../components/PasswordInput";
-import { PasswordRequirements } from "../components/PasswordRequirements";
-import { isStrongPassword, PASSWORD_MIN_LENGTH } from "../lib/passwordPolicy";
+import { LogOut, Shield } from "lucide-react";
 import { useIsOperator } from "../hooks/useIsOperator";
 import { useTranslation } from "react-i18next";
 import { UserAvatar } from "../components/UserAvatar";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import { DarkSelect } from "../components/DarkSelect";
 import { useAuth } from "../hooks/useAuth";
-import { isReauthRequired } from "../lib/authOtp";
 import { supabase } from "../lib/supabase";
 import {
   getProfile,
@@ -36,15 +32,12 @@ const emptyDraft: ProfileDraft = {
 
 export function ProfilePage() {
   const { t, i18n } = useTranslation();
-  const { user, signOut, updatePassword, refreshProfile } = useAuth();
+  const { user, signOut, refreshProfile } = useAuth();
   const isOperator = useIsOperator();
   const navigate = useNavigate();
   const [profile, setProfile] = useState<ProfileRow | null>(null);
   const [stats, setStats] = useState<ProfileStats | null>(null);
   const [draft, setDraft] = useState<ProfileDraft>(emptyDraft);
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [newEmail, setNewEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -109,74 +102,6 @@ export function ProfilePage() {
       setNotice(t("profile.saved"));
     } catch (err) {
       setError(err instanceof Error ? err.message : t("errors.couldNotSaveProfile"));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function onPassword(event: React.FormEvent) {
-    event.preventDefault();
-    if (password !== confirm) {
-      setError(t("errors.passwordsMismatch"));
-      return;
-    }
-    if (!isStrongPassword(password, user?.email ?? "")) {
-      setError(t("errors.weakPassword"));
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    setNotice(null);
-    try {
-      await updatePassword(password);
-      setPassword("");
-      setConfirm("");
-      setNotice(t("profile.passwordUpdated"));
-    } catch (err) {
-      if (isReauthRequired(err)) {
-        try {
-          await supabase.auth.reauthenticate();
-        } catch {
-          /* page still collects the code */
-        }
-        navigate("/auth/reauthenticate?next=/profile");
-        return;
-      }
-      setError(err instanceof Error ? err.message : t("errors.couldNotUpdatePassword"));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function onEmail(event: React.FormEvent) {
-    event.preventDefault();
-    const next = newEmail.trim();
-    if (!next || next === user?.email) {
-      setError(t("errors.emailUnchanged"));
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    setNotice(null);
-    try {
-      const { error: updateError } = await supabase.auth.updateUser(
-        { email: next },
-        { emailRedirectTo: `${window.location.origin}/auth/change-email` },
-      );
-      if (updateError) throw updateError;
-      setNewEmail("");
-      setNotice(t("auth.flows.email_change.sent"));
-    } catch (err) {
-      if (isReauthRequired(err)) {
-        try {
-          await supabase.auth.reauthenticate();
-        } catch {
-          /* page still collects the code */
-        }
-        navigate("/auth/reauthenticate?next=/profile");
-        return;
-      }
-      setError(err instanceof Error ? err.message : t("errors.couldNotUpdateEmail"));
     } finally {
       setBusy(false);
     }
@@ -364,67 +289,6 @@ export function ProfilePage() {
           </>
         )}
       </section>
-
-      <form className="glass space-y-4 rounded-3xl p-4 sm:p-5" onSubmit={onEmail}>
-        <div>
-          <h2 className="font-medium">{t("auth.flows.email_change.profileTitle")}</h2>
-          <p className="mt-1 text-sm leading-relaxed text-white/65">{t("auth.flows.email_change.profileBody")}</p>
-          <p className="mt-1 min-w-0 truncate text-sm text-white/55" title={user?.email ?? undefined}>
-            {user?.email}
-          </p>
-        </div>
-        <label className="block text-sm">
-          {t("auth.flows.email_change.newEmail")}
-          <input
-            className="mt-1 w-full rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 outline-none"
-            type="email"
-            autoComplete="email"
-            value={newEmail}
-            onChange={(e) => setNewEmail(e.target.value)}
-            required
-          />
-        </label>
-        <button className="glass-strong rounded-full px-5 py-2.5 text-sm disabled:opacity-60" disabled={busy} type="submit">
-          {t("auth.flows.email_change.profileCta")}
-        </button>
-      </form>
-
-      <form className="glass space-y-4 rounded-3xl p-4 sm:p-5" onSubmit={onPassword}>
-        <div>
-          <h2 className="font-medium">{t("profile.passwordTitle")}</h2>
-          <p className="mt-1 text-sm leading-relaxed text-white/65">{t("profile.passwordHint")}</p>
-          <p className="mt-1 min-w-0 truncate text-sm text-white/55" title={user?.email ?? undefined}>
-            {user?.email}
-          </p>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-sm">
-            {t("profile.newPassword")}
-            <PasswordInput
-              value={password}
-              onChange={setPassword}
-              autoComplete="new-password"
-              minLength={PASSWORD_MIN_LENGTH}
-              required
-            />
-          </label>
-          <label className="block text-sm">
-            {t("profile.confirm")}
-            <PasswordInput
-              value={confirm}
-              onChange={setConfirm}
-              autoComplete="new-password"
-              minLength={PASSWORD_MIN_LENGTH}
-              required
-            />
-          </label>
-        </div>
-        <PasswordRequirements password={password} email={user?.email ?? ""} />
-        <button className="glass-strong rounded-full px-5 py-2.5 text-sm disabled:opacity-60" disabled={busy} type="submit">
-          <KeyRound className="me-1 inline h-3.5 w-3.5" />
-          {t("profile.updatePassword")}
-        </button>
-      </form>
 
       <section className="flex flex-wrap items-center gap-2">
         {isOperator ? (

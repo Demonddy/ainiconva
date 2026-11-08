@@ -134,13 +134,18 @@ export function ChatComposer({ busy, onContinue }: Props) {
 
   return (
     <div className="safe-bottom shrink-0 overflow-visible border-t border-white/10 bg-[#070b18]/80 px-2 pt-2 backdrop-blur-xl md:bg-black/10 md:p-3">
-      <div className="glass-strong overflow-visible rounded-[22px] border border-white/15 p-2 md:rounded-[28px]">
+      <div className="flex flex-col gap-2">
+      <div className="overflow-visible rounded-2xl border border-sky-200/25 bg-sky-400/10">
         <button
           type="button"
-          className="flex min-h-9 w-full items-center justify-between rounded-2xl px-3 py-1.5 text-start text-[11px] text-white/50 hover:bg-white/5 md:mb-1 md:px-3 md:py-2 md:text-xs md:text-white/60"
+          className="flex min-h-11 w-full items-center gap-2 rounded-2xl px-2.5 py-2 text-start text-xs text-white/85 hover:bg-white/5 md:px-3"
+          aria-expanded={showKeys}
           onClick={() => (showKeys ? setShowKeys(false) : openKeys())}
         >
-          <span className="truncate">
+          <span className="shrink-0 rounded-full bg-sky-300/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-sky-100">
+            {t("composer.model")}
+          </span>
+          <span className="min-w-0 flex-1 truncate">
             {providerLabel} · {prefs.model || t("composer.modelFallback")}
             {prefs.apiKey ? "" : ` · ${t("composer.addKey")}`}
           </span>
@@ -148,7 +153,7 @@ export function ChatComposer({ busy, onContinue }: Props) {
         </button>
 
         {showKeys ? (
-          <div className="mb-2 grid gap-3 overflow-visible border-b border-white/10 px-2 pb-3 sm:grid-cols-2">
+          <div className="grid gap-3 overflow-visible border-t border-white/10 px-3 py-3 sm:grid-cols-2">
             <div className="text-xs text-white/55 sm:col-span-2">
               {t("composer.provider")}
               <ProviderSelector
@@ -213,7 +218,9 @@ export function ChatComposer({ busy, onContinue }: Props) {
             </button>
           </div>
         ) : null}
+      </div>
 
+      <div className="glass-strong overflow-visible rounded-[22px] border border-white/15 p-2 md:rounded-[28px]">
         {files.length ? (
           <div className="flex flex-wrap gap-2 px-2 pb-2">
             {files.map((file, index) => {
@@ -299,6 +306,7 @@ export function ChatComposer({ busy, onContinue }: Props) {
             <Send className="h-4 w-4" />
           </button>
         </div>
+      </div>
       </div>
     </div>
   );
