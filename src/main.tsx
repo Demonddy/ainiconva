@@ -7,15 +7,18 @@ import "./index.css";
 
 /** Vite injects this in an inline script. Some embedded browsers skip inline scripts, and then every JSX module throws before paint. */
 async function ensureReactPreamble() {
+  if (!import.meta.env.DEV) return;
   const win = window as Window & {
     __vite_plugin_react_preamble_installed__?: boolean;
     $RefreshReg$?: () => void;
     $RefreshSig$?: () => (type: unknown) => unknown;
   };
   if (win.__vite_plugin_react_preamble_installed__) return;
-  const runtime = await import(/* @vite-ignore */ "/@react-refresh");
-  const refresh = runtime.default as { injectIntoGlobalHook: (target: Window) => void };
-  refresh.injectIntoGlobalHook(window);
+  const specifier = "/@react-refresh";
+  const runtime = (await import(/* @vite-ignore */ specifier)) as {
+    default: { injectIntoGlobalHook: (target: Window) => void };
+  };
+  runtime.default.injectIntoGlobalHook(window);
   win.$RefreshReg$ = () => {};
   win.$RefreshSig$ = () => (type) => type;
   win.__vite_plugin_react_preamble_installed__ = true;
