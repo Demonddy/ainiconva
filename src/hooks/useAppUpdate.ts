@@ -32,7 +32,9 @@ export function useAppUpdate() {
         const installing = registration.installing;
         if (!installing) return;
         installing.addEventListener("statechange", () => {
-          if (installing.state === "installed") mark(registration);
+          if (installing.state !== "installed") return;
+          mark(registration);
+          window.setTimeout(() => mark(registration), 0);
         });
       });
     };
@@ -44,6 +46,11 @@ export function useAppUpdate() {
         void registration.update();
       });
     };
+
+    const onMessage = (event: MessageEvent) => {
+      if (event.data?.type === "UPDATE_READY" && navigator.serviceWorker.controller) setReady(true);
+    };
+    navigator.serviceWorker.addEventListener("message", onMessage);
 
     check();
     const onVisible = () => {
@@ -57,6 +64,7 @@ export function useAppUpdate() {
       ignore = true;
       window.removeEventListener("load", check);
       document.removeEventListener("visibilitychange", onVisible);
+      navigator.serviceWorker.removeEventListener("message", onMessage);
       window.clearInterval(timer);
     };
   }, []);

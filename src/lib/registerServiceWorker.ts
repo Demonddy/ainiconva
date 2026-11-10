@@ -11,7 +11,7 @@ export function registerServiceWorker() {
   if (!allowed) return;
 
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {
+    navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).catch(() => {
       /* private mode or unsupported */
     });
   });

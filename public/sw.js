@@ -27,7 +27,14 @@ function shouldSkip(url) {
 }
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)));
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE);
+      await Promise.all(PRECACHE.map((url) => cache.add(url).catch(() => undefined)));
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      for (const client of windows) client.postMessage({ type: "UPDATE_READY" });
+    })(),
+  );
 });
 
 self.addEventListener("message", (event) => {
