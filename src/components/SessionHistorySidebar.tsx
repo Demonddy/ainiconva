@@ -68,15 +68,15 @@ export function SessionHistorySidebar() {
   );
 
   return (
-    <aside className="glass flex h-full min-h-0 w-full flex-col overflow-hidden rounded-3xl">
+    <aside className="glass glow-violet flex h-full min-h-0 w-full flex-col overflow-hidden rounded-3xl">
       <nav className="flex shrink-0 flex-col gap-0.5 border-b border-white/10 p-2">
         {navLinks.map((link) => (
           <NavLink
             key={link.to}
             to={link.to}
             className={({ isActive }) =>
-              `flex items-center gap-2 rounded-2xl px-3 py-2 text-sm ${
-                isActive ? "bg-white/18 text-white" : "text-white/70 hover:bg-white/10"
+              `flex items-center gap-2 rounded-xl px-3 py-2 text-sm ${
+                isActive ? "btn-mint" : "text-white/65 hover:bg-white/10"
               }`
             }
           >
@@ -91,7 +91,7 @@ export function SessionHistorySidebar() {
           <div className="toolbar-rise flex w-full items-center justify-between px-0.5">
             <button
               type="button"
-              className="grid h-9 w-9 place-items-center rounded-2xl bg-white/16 hover:bg-white/22 disabled:opacity-60"
+              className="btn-mint grid h-9 w-9 place-items-center rounded-xl disabled:opacity-60"
               disabled={busy}
               title={t("session.newSession")}
               onClick={() => void onNewChat()}
@@ -111,7 +111,7 @@ export function SessionHistorySidebar() {
             </button>
           </div>
         ) : searchOpen && compact ? (
-          <div className="toolbar-rise flex items-center gap-1 rounded-2xl bg-white/8 px-2">
+          <div className="toolbar-rise flex items-center gap-1 rounded-full border border-cyan-300/30 bg-black/30 px-2">
             <Search className="h-3.5 w-3.5 shrink-0 text-white/50" />
             <input
               ref={searchRef}
@@ -140,7 +140,7 @@ export function SessionHistorySidebar() {
               <Plus className="h-4 w-4" />
               {t("session.newSession")}
             </button>
-            <div className="flex items-center gap-2 rounded-2xl bg-white/8 px-3">
+            <div className="flex items-center gap-2 rounded-full border border-cyan-300/30 bg-black/30 px-3">
               <Search className="h-3.5 w-3.5 shrink-0 text-white/45" />
               <input
                 className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none"
@@ -167,8 +167,10 @@ export function SessionHistorySidebar() {
               <li key={session.id}>
                 <NavLink
                   to={`/chat/${session.id}`}
-                  className={`block rounded-2xl px-3 py-2 text-sm transition ${
-                    active ? "bg-white/18 text-white" : "text-white/70 hover:bg-white/10"
+                  className={`block rounded-xl px-3 py-2 text-sm transition ${
+                    active
+                      ? "bg-emerald-400/15 text-white shadow-[inset_0_0_0_1px_rgba(52,211,153,0.5)]"
+                      : "text-white/70 hover:bg-white/10"
                   }`}
                   title={label}
                 >

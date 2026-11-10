@@ -58,8 +58,8 @@ export function AppShell() {
               key={link.to}
               to={link.to}
               className={({ isActive }) =>
-                `flex items-center gap-2 rounded-2xl px-3 py-2.5 text-sm ${
-                  isActive ? "bg-white/18" : "text-white/70 hover:bg-white/10"
+                `flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm ${
+                  isActive ? "btn-mint" : "text-white/65 hover:bg-white/10"
                 }`
               }
             >
@@ -73,14 +73,14 @@ export function AppShell() {
         </main>
       </div>
 
-      <nav className="glass safe-bottom fixed inset-x-3 bottom-3 z-20 grid grid-cols-3 rounded-3xl p-1 md:hidden">
+      <nav className="glass safe-bottom fixed inset-x-3 bottom-3 z-20 grid grid-cols-3 rounded-full p-1.5 md:hidden">
         {mobileLinks.map((link) => (
           <NavLink
             key={link.to}
             to={link.to}
             className={({ isActive }) =>
-              `flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] ${
-                isActive ? "bg-white/16" : "text-white/65"
+              `flex flex-col items-center gap-1 rounded-full py-2 text-[11px] ${
+                isActive ? "btn-mint" : "text-white/65"
               }`
             }
           >

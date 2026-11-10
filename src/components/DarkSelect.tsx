@@ -85,7 +85,7 @@ export function DarkSelect({ value, options, onChange, ariaLabel, compact = fals
             ref={menuRef}
             role="listbox"
             style={{ top: pos.top, left: pos.left, width: pos.width, maxHeight: pos.maxHeight }}
-            className="fixed z-[80] overflow-y-auto rounded-2xl border border-white/25 bg-[#10162a] p-1 text-white shadow-[0_16px_40px_rgba(0,0,0,0.55)]"
+            className="fixed z-[80] overflow-y-auto rounded-2xl border border-cyan-300/30 bg-[#071018] p-1 text-white shadow-[0_16px_40px_rgba(0,0,0,0.55),0_0_22px_rgba(34,211,238,0.16)]"
           >
             {options.map((option) => {
               const selected = option.value === value;
@@ -96,7 +96,7 @@ export function DarkSelect({ value, options, onChange, ariaLabel, compact = fals
                     role="option"
                     aria-selected={selected}
                     className={`flex min-h-10 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-start text-sm ${
-                      selected ? "bg-white/16 text-white" : "text-white/85 hover:bg-white/10"
+                      selected ? "bg-emerald-400/18 text-white" : "text-white/85 hover:bg-white/10"
                     }`}
                     onClick={() => {
                       onChange(option.value);
@@ -104,7 +104,7 @@ export function DarkSelect({ value, options, onChange, ariaLabel, compact = fals
                     }}
                   >
                     <span className="min-w-0 truncate">{option.label}</span>
-                    {selected ? <Check className="h-3.5 w-3.5 shrink-0 text-sky-200" /> : null}
+                    {selected ? <Check className="h-3.5 w-3.5 shrink-0 text-emerald-200" /> : null}
                   </button>
                 </li>
               );
@@ -124,8 +124,8 @@ export function DarkSelect({ value, options, onChange, ariaLabel, compact = fals
         aria-haspopup="listbox"
         className={
           compact
-            ? "flex max-w-[7.5rem] items-center gap-1 rounded-2xl border border-white/30 bg-[#10162a] px-2.5 py-1.5 text-xs text-white outline-none"
-            : "flex min-h-11 w-full items-center justify-between rounded-2xl border border-white/20 bg-[#10162a] px-3 py-2.5 text-start text-sm text-white outline-none"
+            ? "flex max-w-[7.5rem] items-center gap-1 rounded-full border border-cyan-300/35 bg-[#071018] px-2.5 py-1.5 text-xs text-white outline-none"
+            : "flex min-h-11 w-full items-center justify-between rounded-2xl border border-cyan-300/30 bg-[#071018] px-3 py-2.5 text-start text-sm text-white outline-none"
         }
         onClick={() => setOpen((v) => !v)}
       >

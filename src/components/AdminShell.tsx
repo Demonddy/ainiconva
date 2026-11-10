@@ -50,15 +50,15 @@ export function AdminShell() {
       </header>
 
       <div className="flex min-h-0 flex-1 gap-4 overflow-hidden">
-        <nav className="glass hidden h-full w-52 shrink-0 flex-col gap-0.5 self-stretch overflow-y-auto rounded-3xl p-2 lg:flex">
+        <nav className="glass glow-violet hidden h-full w-52 shrink-0 flex-col gap-0.5 self-stretch overflow-y-auto rounded-3xl p-2 lg:flex">
           {links.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
               end={link.end}
               className={({ isActive }) =>
-                `flex items-center gap-2 rounded-2xl px-3 py-2 text-sm ${
-                  isActive ? "bg-white/18 text-white" : "text-white/70 hover:bg-white/10"
+                `flex items-center gap-2 rounded-xl px-3 py-2 text-sm ${
+                  isActive ? "btn-mint" : "text-white/65 hover:bg-white/10"
                 }`
               }
             >
@@ -72,15 +72,15 @@ export function AdminShell() {
         </main>
       </div>
 
-      <nav className="tab-bar glass fixed inset-x-3 bottom-3 z-20 flex gap-1 overflow-x-auto rounded-3xl p-1 lg:hidden">
+      <nav className="tab-bar glass fixed inset-x-3 bottom-3 z-20 flex gap-1 overflow-x-auto rounded-full p-1.5 lg:hidden">
         {links.map((link) => (
           <NavLink
             key={link.to}
             to={link.to}
             end={link.end}
             className={({ isActive }) =>
-              `flex min-h-11 min-w-[4.5rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[10px] font-medium ${
-                isActive ? "bg-white/16 text-white" : "text-white/55"
+              `flex min-h-11 min-w-[4.5rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[10px] font-medium ${
+                isActive ? "btn-mint" : "text-white/55"
               }`
             }
           >

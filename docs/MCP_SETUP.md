@@ -4,6 +4,12 @@ Ainiconva offers **remote MCP with login** (recommended). Add one URL in your AI
 
 **Terminal:** `npx ainiconva login`, then `list` / `pull` / `push` / `create` / `merge` / `delete`. `push` saves the current Cursor chat (or a JSON file) without spending client AI tokens. See `mcp/README.md`.
 
+**One agent skill** (create, push, pull, get, merge, keep, delete, files):
+
+```bash
+npx skills add Demonddy/ainiconva --skill ainiconva
+```
+
 **Operator deploy guide:** [MCP_REMOTE_DEPLOY.md](MCP_REMOTE_DEPLOY.md)
 
 ## Recommended: remote MCP + login

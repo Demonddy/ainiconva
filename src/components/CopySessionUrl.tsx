@@ -69,7 +69,7 @@ export function CopySessionUrl({
           title={copied ? t("copyUrl.copied") : t("copyUrl.copy")}
           className={
             iconOnly
-              ? "grid h-11 w-11 place-items-center rounded-2xl bg-white/12 hover:bg-white/18 disabled:opacity-50 md:h-9 md:w-9"
+              ? "grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-black/30 text-white/80 hover:bg-white/10 disabled:opacity-50"
               : `glass-strong rounded-full px-3 py-2 ${size} disabled:opacity-50`
           }
           disabled={!secret}

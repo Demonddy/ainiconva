@@ -40,6 +40,12 @@
       "desktop": "In Chrome, Edge, or a Chromium browser: Install from the address bar, or the browser menu."
     }
   },
+  "update": {
+    "title": "Update available",
+    "body": "A newer version of {{brand}} is ready. Update to get the latest sign-in and library. Your account and saved sessions stay as they are.",
+    "cta": "Update",
+    "later": "Not now"
+  },
   "cookies": {
     "noticeAria": "Cookie notice",
     "noticeBody": "We use essential browser storage to keep you signed in and remember preferences. We do not use advertising cookies.",
@@ -273,6 +279,10 @@
     "bullet1": "Encrypted cloud sessions with a glass chat UI",
     "bullet2": "Export portable files for Cursor, Claude, ChatGPT, or local LLMs",
     "bullet3": "Add to AI context via MCP or paste",
+    "chipEncrypted": "Encrypted cloud",
+    "chipExport": "Export files",
+    "chipMcp": "MCP ready",
+    "chipLocal": "Local LLMs",
     "signIn": "Sign in",
     "createAccount": "Create account",
     "email": "Email",

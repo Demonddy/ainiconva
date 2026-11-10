@@ -34,8 +34,11 @@ supabase/functions/.env.example
 # Root copies of the auth email HTML. Supabase reads supabase/templates/.
 /templates/
 
-# Instruction and client config used while developing (rules, skills, MCP).
-.cursor/
+# Local Cursor config. The public Ainiconva skill is the exception so users can install it.
+.cursor/*
+!.cursor/skills/
+.cursor/skills/*
+!.cursor/skills/ainiconva/
 .agents/
 
 # Editor directories and files

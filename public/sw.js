@@ -1,5 +1,5 @@
 /* Ainiconva app shell — network first, offline fallback. Do not cache MCP/OAuth. */
-const CACHE = "ainiconva-shell-v1";
+const CACHE = "ainiconva-shell-v2";
 const PRECACHE = [
   "/",
   "/favicon.svg",
@@ -27,13 +27,11 @@ function shouldSkip(url) {
 }
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE)
-      .then((cache) => cache.addAll(PRECACHE))
-      .then(() => self.skipWaiting())
-      .catch(() => self.skipWaiting()),
-  );
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)));
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {

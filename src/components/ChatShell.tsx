@@ -90,14 +90,14 @@ export function ChatShell() {
       </div>
 
       {isChat ? null : (
-        <nav className="tab-bar glass fixed inset-x-3 bottom-3 z-20 grid grid-cols-3 rounded-3xl p-1 md:hidden">
+        <nav className="tab-bar glass fixed inset-x-3 bottom-3 z-20 grid grid-cols-3 rounded-full p-1.5 md:hidden">
           {mobileLinks.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
               className={({ isActive }) =>
-                `flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-2xl text-[10px] font-medium ${
-                  isActive ? "bg-white/16 text-white" : "text-white/55"
+                `flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium ${
+                  isActive ? "btn-mint" : "text-white/55"
                 }`
               }
             >

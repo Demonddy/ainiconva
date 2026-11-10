@@ -23,6 +23,7 @@ import { CookiesPage } from "./pages/CookiesPage";
 import { SupportPage } from "./pages/SupportPage";
 import { CookieNotice } from "./components/CookieNotice";
 import { InstallAppPrompt } from "./components/InstallAppPrompt";
+import { UpdatePrompt } from "./components/UpdatePrompt";
 import { SubdomainLegalGate } from "./components/SubdomainLegalGate";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage";
 import { AuthConfirmPage } from "./pages/AuthConfirmPage";
@@ -72,6 +73,7 @@ export default function App() {
             <BrowserRouter>
             <SubdomainLegalGate>
             <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex flex-col items-center gap-2 px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:px-4">
+              <UpdatePrompt />
               <InstallAppPrompt />
               <CookieNotice />
             </div>
