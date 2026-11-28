@@ -7,7 +7,7 @@
 <p align="center"><strong>GitHub for AI conversations</strong></p>
 
 your data, your conversations
-gain your control now. only on ainiconva encrypted,secure and reliable cloud environment a GitHub for AI conversations. Push, pull, keep, merge, and export chat sessions locally on your computer instantly or use any ai model even your local LLM for context and continue chatting anytime, as you want.
+gain your control now. only on ainiconva encrypted,secure and reliable cloud environment a GitHub for AI conversations. Push, pull, keep, merge, and export chat sessions locally on your computer instantly or export them any ai model  even your local LLM for context and continue chatting anytime, as you want.
 
 ## What it does
 
