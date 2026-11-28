@@ -6,8 +6,17 @@
 
 <p align="center"><strong>GitHub for AI conversations</strong></p>
 
-your data, your conversations
-gain your control now. only on ainiconva encrypted,secure and reliable cloud environment a GitHub for AI conversations. Push, pull, keep, merge, and export chat sessions locally on your computer instantly or export them to any ai model  even your local LLM chat sessions for context and continue chatting anytime, as you want.
+## Preview
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Demonddy/ainiconva/main/docs/ainiconva-preview-1.png" alt="Ainiconva login, encrypted cloud, and PWA install preview" />
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Demonddy/ainiconva/main/docs/ainiconva-preview-2.png" alt="Ainiconva browser and install prompt preview" />
+</p>
+
+Your data, your conversations. Gain control of your AI conversations with Ainiconva's encrypted, secure, and reliable cloud environment. Push, pull, keep, merge, and export chat sessions locally on your computer, instantly, or continue in any AI model.
 
 ## What it does
 
@@ -51,11 +60,11 @@ npm install
 npm run dev
 ```
 
-`.env` is the Vite app. `.dev.vars` is the Worker (`npm run worker:dev`). `supabase/functions/.env` is local `mcp-api` (`ALLOWED_ORIGINS`). Each `*.example` file lists every variable the app, Worker, Edge Function, CLI, and GitHub Action expect, and where the real value belongs. Do not commit the copies.
+`.env` is the Vite app. `.dev.vars` is the Worker (`npm run worker:dev`). `supabase/functions/.env` is local `mcp-api` (`ALLOWED_ORIGINS`). Each `*.example` file lists every variable the app, Worker, and MCP API require.
 
 Open `http://localhost:5173`, create an account, then push a session.
 
-The web app is a **Progressive Web App**. After two visits, browsers that support it offer **Install** (Windows, macOS, Linux, Android). On iPhone and iPad use Share → Add to Home Screen. Installed Ainiconva opens as its own window, same account and encrypted library.
+The web app is a **Progressive Web App**. After two visits, browsers that support it offer **Install** (Windows, macOS, Linux, Android). On iPhone and iPad use Share → Add to Home Screen. Installed PWAs open without browser controls and can use the service worker cache.
 
 Operators who run the service can open **`/admin`** for accounts, session metadata, MCP tokens, rate limits, and audit. Encrypted chat bodies are not shown. See [docs/ADMIN.md](docs/ADMIN.md).
 
@@ -75,11 +84,11 @@ For GitHub deploys, add **Actions** repository variables or secrets:
 - `VITE_SUPABASE_PUBLISHABLE_KEY`
 - `VITE_MCP_API_URL`
 
-Plus GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the **same** Cloudflare account that owns `ainiconva.*.workers.dev`. Create the token at [API Tokens](https://dash.cloudflare.com/profile/api-tokens) with the **Edit Cloudflare Workers** template. Worker dashboard variables are not used for `wrangler deploy` authentication.
+Plus GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the **same** Cloudflare account that owns `ainiconva.*.workers.dev`. Create the token at [API Tokens](https://dash.cloudflare.com/profile/api-tokens).
 
 ## MCP
 
-Full guide: **[docs/MCP_SETUP.md](docs/MCP_SETUP.md)** · Deploy remote MCP: **[docs/MCP_REMOTE_DEPLOY.md](docs/MCP_REMOTE_DEPLOY.md)** · **Demo & ads:** **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)**
+Full guide: **[docs/MCP_SETUP.md](docs/MCP_SETUP.md)** · Deploy remote MCP: **[docs/MCP_REMOTE_DEPLOY.md](docs/MCP_REMOTE_DEPLOY.md)** · **Demo & ads:** **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)**.
 
 **Users (recommended):** In the app, open **Connect**, copy the remote MCP snippet for your client, sign in when prompted. No repo clone.
 
@@ -95,7 +104,7 @@ Full guide: **[docs/MCP_SETUP.md](docs/MCP_SETUP.md)** · Deploy remote MCP: **[
 
 Claude Desktop: `npx -y mcp-remote https://YOUR_AINICONVA_APP/mcp`
 
-Tools: `list_sessions`, `add_to_context`, `get_session`, `pull_session`, `push_session`, `request_session_upload`, `complete_session_upload`, `list_session_files`, `attach_session_file` (tiny files only), `search_sessions`, `merge_sessions`, `keep_session`, `delete_session`. Prompt: `continue_session`. Resources: `ainiconva://session/{id}`. Files over a few KB: request an `ainiconva.com` upload URL, `curl -T` the file there (not `supabase.co`), then complete. Do not inline base64.
+Tools: `list_sessions`, `add_to_context`, `get_session`, `pull_session`, `push_session`, `request_session_upload`, `complete_session_upload`, `list_session_files`, `attach_session_file` (tiny files; inline tool context), `start_test_connection`, `complete_test_connection`, `admin_accounts`, `admin_sessions`, `admin_session_delete`, `admin_mcp_tokens`, `admin_rate_limits`, `admin_audit`.
 
 **Developers:** Local stdio via `npx ainiconva login` + `npx ainiconva`, or legacy `npm run mcp` with PAT. See `mcp/README.md`.
 
