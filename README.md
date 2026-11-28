@@ -6,17 +6,8 @@
 
 <p align="center"><strong>GitHub for AI conversations</strong></p>
 
-## Preview
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Demonddy/ainiconva/main/docs/ainiconva-preview-1.png" alt="Ainiconva login, encrypted cloud, and PWA install preview" />
-</p>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Demonddy/ainiconva/main/docs/ainiconva-preview-2.png" alt="Ainiconva browser and install prompt preview" />
-</p>
-
-Your data, your conversations. Gain control of your AI conversations with Ainiconva's encrypted, secure, and reliable cloud environment. Push, pull, keep, merge, and export chat sessions locally on your computer, instantly, or continue in any AI model.
+your data, your conversations
+gain your control now. only on ainiconva encrypted,secure and reliable cloud environment a GitHub for AI conversations. Push, pull, keep, merge, and export chat sessions locally on your computer instantly, or continue in any AI model.
 
 ## What it does
 
