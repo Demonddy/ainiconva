@@ -11,7 +11,7 @@ gain your control now. only on ainiconva encrypted,secure and reliable cloud env
 
 ## What it does
 
-- export your chat session from one ai model to anothers.
+- export your chat session from one ai model to any ai model you want.
 - Store conversation sessions in the cloud (Supabase)
 - View them as a real chat: **your prompts on the left**, **AI replies on the right**
 - Export a portable `.ainiconva.html` file that *looks like chat* and embeds machine-readable JSON
