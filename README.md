@@ -109,3 +109,7 @@ Tools: `list_sessions`, `add_to_context`, `get_session`, `pull_session`, `push_s
 ```
 
 Any model can parse that JSON and continue the conversation.
+
+## License
+
+This project is MIT licensed. See [LICENSE](LICENSE).
