@@ -88,13 +88,13 @@ Full guide: **[docs/MCP_SETUP.md](docs/MCP_SETUP.md)** · Deploy remote MCP: **[
 {
   "mcpServers": {
     "ainiconva": {
-      "url": "https://YOUR_AINICONVA_APP/mcp"
+      "url": "https://ainiconva.com/mcp"
     }
   }
 }
 ```
 
-Claude Desktop: `npx -y mcp-remote https://YOUR_AINICONVA_APP/mcp`
+Claude Desktop: `npx -y mcp-remote https://ainiconva.com/mcp`
 
 Tools: `list_sessions`, `add_to_context`, `get_session`, `pull_session`, `push_session`, `request_session_upload`, `complete_session_upload`, `list_session_files`, `attach_session_file` (tiny files; inline tool context), `start_test_connection`, `complete_test_connection`, `admin_accounts`, `admin_sessions`, `admin_session_delete`, `admin_mcp_tokens`, `admin_rate_limits`, `admin_audit`.
 

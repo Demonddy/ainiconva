@@ -24,7 +24,7 @@ npx skills add Demonddy/ainiconva --skill ainiconva
 ### NPM package (Phase A — stdio clients)
 
 ```bash
-npx ainiconva login --mcp --app-url https://YOUR_AINICONVA_APP.workers.dev
+npx ainiconva login --mcp --app-url https://ainiconva.com
 ```
 
 ```json
@@ -33,7 +33,7 @@ npx ainiconva login --mcp --app-url https://YOUR_AINICONVA_APP.workers.dev
     "ainiconva": {
       "command": "npx",
       "args": ["-y", "ainiconva"],
-      "env": { "AINICONVA_APP_URL": "https://YOUR_AINICONVA_APP.workers.dev" }
+      "env": { "AINICONVA_APP_URL": "https://ainiconva.com" }
     }
   }
 }
@@ -44,7 +44,7 @@ See `mcp/README.md` and `.cursor/mcp.npm.json.example`.
 Your MCP URL is:
 
 ```text
-https://<your-ainiconva-app>/mcp
+https://ainiconva.com/mcp
 ```
 
 That URL is for the AI client, not a login page. Opening it in a browser used to show a blank 401; humans are now sent to `/connect`. OAuth starts when the client connects, then the browser opens `/authorize` → sign-in.
@@ -55,7 +55,7 @@ Example Cursor config:
 {
   "mcpServers": {
     "ainiconva": {
-      "url": "https://ainiconva.example.workers.dev/mcp"
+      "url": "https://ainiconva.com/mcp"
     }
   }
 }
@@ -68,7 +68,7 @@ Claude Desktop (stdio-only) — use the bridge:
   "mcpServers": {
     "ainiconva": {
       "command": "npx",
-      "args": ["-y", "mcp-remote", "https://ainiconva.example.workers.dev/mcp"]
+      "args": ["-y", "mcp-remote", "https://ainiconva.com/mcp"]
     }
   }
 }

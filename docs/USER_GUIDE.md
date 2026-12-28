@@ -1,6 +1,6 @@
 # Ainiconva — user guide, demo script, and advertising copy
 
-Use this when tutoring new users, recording demos, or writing ads. Replace `https://YOUR_APP` with your live Cloudflare Worker URL (shown after `npm run deploy` or in the Cloudflare dashboard).
+Use this when tutoring new users, recording demos, or writing ads. Production is `https://ainiconva.com`.
 
 ---
 
@@ -22,7 +22,7 @@ Use this when tutoring new users, recording demos, or writing ads. Replace `http
 
 ### 1. Sign up (30 s)
 
-1. Open `https://YOUR_APP`
+1. Open `https://ainiconva.com`
 2. **Create account** with email + password (or sign in)
 3. You land in **Library** — your session list
 
@@ -45,7 +45,7 @@ Use this when tutoring new users, recording demos, or writing ads. Replace `http
 ### 3. Connect an AI client via MCP (2 min)
 
 1. **Connect** (Settings) in the sidebar
-2. Copy the **MCP URL**: `https://YOUR_APP/mcp`
+2. Copy the **MCP URL**: `https://ainiconva.com/mcp`
 3. Pick your client (Cursor, Claude Code, VS Code, etc.) → copy snippet
 4. Paste into the client’s MCP settings → restart if needed
 5. Browser opens → **Approve** → sign in to Ainiconva
@@ -68,7 +68,7 @@ Or from the web app:
 ### 5. Push from terminal (optional, 30 s)
 
 ```bash
-npx ainiconva login --app-url https://YOUR_APP
+npx ainiconva login --app-url https://ainiconva.com
 npx ainiconva list
 npx ainiconva push "Demo session from Cursor"
 ```
@@ -126,7 +126,7 @@ Merge my Ainiconva sessions "Part 1" and "Part 2".
 {
   "mcpServers": {
     "ainiconva": {
-      "url": "https://YOUR_APP/mcp"
+      "url": "https://ainiconva.com/mcp"
     }
   }
 }
@@ -139,7 +139,7 @@ Merge my Ainiconva sessions "Part 1" and "Part 2".
   "mcpServers": {
     "ainiconva": {
       "command": "npx",
-      "args": ["-y", "mcp-remote", "https://YOUR_APP/mcp"]
+      "args": ["-y", "mcp-remote", "https://ainiconva.com/mcp"]
     }
   }
 }
@@ -148,7 +148,7 @@ Merge my Ainiconva sessions "Part 1" and "Part 2".
 ### Terminal (no MCP)
 
 ```bash
-npx ainiconva login --app-url https://YOUR_APP
+npx ainiconva login --app-url https://ainiconva.com
 npx ainiconva list
 npx ainiconva pull "Session title" --context
 npx ainiconva merge "Part 1" "Part 2"
@@ -210,7 +210,7 @@ See [MCP_REMOTE_DEPLOY.md](./MCP_REMOTE_DEPLOY.md) for deploy details.
 1. **Can’t sign in** → check Supabase redirect URLs match app origin
 2. **MCP connection fails** → confirm `COOKIE_ENCRYPTION_KEY` on Worker; retry OAuth from client settings
 3. **Empty library** → push or import a session first; confirm same account as MCP login
-4. **CLI “not signed in”** → run `npx ainiconva login --app-url https://YOUR_APP` again
+4. **CLI “not signed in”** → run `npx ainiconva login --app-url https://ainiconva.com` again
 
 ---
 
