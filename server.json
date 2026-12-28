@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Demonddy/ainiconva",
+  "title": "Ainiconva",
+  "description": "Push, pull, keep, merge, and continue AI chat sessions in your Ainiconva cloud.",
+  "version": "0.5.0",
+  "websiteUrl": "https://ainiconva.com",
+  "repository": {
+    "url": "https://github.com/Demonddy/ainiconva",
+    "source": "github",
+    "id": "1337347175"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://ainiconva.com/mcp"
+    }
+  ]
+}
