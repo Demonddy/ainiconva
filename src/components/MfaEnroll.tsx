@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Shield } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { BrandLockup } from "./BrandMark";
+import { Skeleton } from "./Skeleton";
 import { useAuth } from "../hooks/useAuth";
 
 type Props = {
@@ -95,7 +96,9 @@ export function MfaEnroll({ onEnrolled, allowSkip, onSkip, inline }: Props) {
             <img src={qr} alt={t("mfa.qrAlt")} className="h-44 w-44" />
           </div>
         ) : (
-          <p className="mt-4 text-sm text-white/55">{t("common.loading")}</p>
+          <div className="mx-auto mt-5 w-fit" aria-busy="true">
+            <Skeleton className="h-44 w-44 rounded-2xl" />
+          </div>
         )}
         {secret ? (
           <p className="mt-3 break-all text-center font-mono text-[11px] text-white/55">

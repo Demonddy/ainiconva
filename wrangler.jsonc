@@ -39,7 +39,10 @@
       "/.well-known/*",
       "/runtime-config.json",
       "/upload",
-      "/upload/*"
+      "/upload/*",
+      "/session/*",
+      "/file/*",
+      "/chatgpt-openapi.json"
     ]
   },
   "observability": {

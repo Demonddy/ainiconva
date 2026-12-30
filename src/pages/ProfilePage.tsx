@@ -4,6 +4,7 @@ import { LogOut, Shield } from "lucide-react";
 import { useIsOperator } from "../hooks/useIsOperator";
 import { useTranslation } from "react-i18next";
 import { UserAvatar } from "../components/UserAvatar";
+import { FormSkeleton } from "../components/Skeleton";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import { DarkSelect } from "../components/DarkSelect";
 import { useAuth } from "../hooks/useAuth";
@@ -251,7 +252,7 @@ export function ProfilePage() {
         </h2>
         <p className="text-sm leading-relaxed text-white/65">{t("mfa.profileBody")}</p>
         {mfaEnabled === null ? (
-          <p className="text-sm text-white/55">{t("common.loading")}</p>
+          <FormSkeleton />
         ) : mfaEnrolling ? (
           <MfaEnroll
             inline

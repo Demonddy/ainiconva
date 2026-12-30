@@ -1,0 +1,43 @@
+-- Office, EPUB, XML, and video attachments (MarkItDown on pull / CLI convert).
+
+update storage.buckets
+set allowed_mime_types = array[
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+  'image/gif',
+  'image/heic',
+  'image/heif',
+  'application/pdf',
+  'text/plain',
+  'text/markdown',
+  'text/html',
+  'application/json',
+  'text/csv',
+  'application/xml',
+  'text/xml',
+  'application/zip',
+  'application/epub+zip',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'application/msword',
+  'application/vnd.ms-excel',
+  'application/vnd.ms-powerpoint',
+  'application/octet-stream',
+  'audio/mpeg',
+  'audio/wav',
+  'audio/mp4',
+  'audio/aac',
+  'audio/ogg',
+  'audio/opus',
+  'audio/webm',
+  'audio/flac',
+  'audio/amr',
+  'audio/3gpp',
+  'video/mp4',
+  'video/quicktime',
+  'video/webm',
+  'video/x-matroska'
+]
+where id = 'session-files';

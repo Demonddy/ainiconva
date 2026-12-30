@@ -5,6 +5,7 @@ import { MfaGate } from "../components/MfaGate";
 import { useAuth } from "../hooks/useAuth";
 import { BrandLockup } from "../components/BrandMark";
 import { createAccessToken } from "../lib/sessions";
+import { FormSkeleton, ScreenSkeleton } from "../components/Skeleton";
 
 type Phase = "working" | "done" | "error";
 
@@ -22,7 +23,7 @@ export function CliConnectPage() {
   const nextPath = `/connect/cli?port=${encodeURIComponent(String(port || ""))}&st=${encodeURIComponent(stateToken)}`;
 
   if (loading) {
-    return <div className="grid min-h-dvh place-items-center text-white/70">{t("common.loading")}</div>;
+    return <ScreenSkeleton label={t("common.loading")} />;
   }
 
   if (!valid) {
@@ -118,9 +119,9 @@ function CliConnectFinish({ port, stateToken }: { port: number; stateToken: stri
           </Link>
         </>
       ) : (
-        <p className="mt-3 text-sm text-white/70">
-          {phase === "done" ? t("cliConnect.done") : t("cliConnect.working")}
-        </p>
+        <div className="mt-5">
+          <FormSkeleton label={phase === "done" ? t("cliConnect.done") : t("cliConnect.working")} />
+        </div>
       )}
     </CliShell>
   );

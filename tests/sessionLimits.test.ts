@@ -20,6 +20,11 @@ describe("sessionLimits", () => {
     assert.equal(assertAttachableFile({ name: "poster.html", size: 400, type: "text/html" }), "text/html");
     assert.equal(assertAttachableFile({ name: "voice.mp3", size: 40_000, type: "audio/mpeg" }), "audio/mpeg");
     assert.equal(assertAttachableFile({ name: "note.m4a", size: 80_000, type: "" }), "audio/mp4");
+    assert.equal(
+      assertAttachableFile({ name: "brief.docx", size: 8_000, type: "" }),
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    );
+    assert.equal(assertAttachableFile({ name: "clip.mp4", size: 80_000, type: "video/mp4" }), "video/mp4");
   });
 
   it("rejects executables and oversized files", () => {

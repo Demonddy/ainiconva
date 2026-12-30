@@ -1,10 +1,12 @@
 import { readFile } from "node:fs/promises";
 import { sessionToContextPrompt, type SessionFile, type SessionMessage } from "./format.js";
-import { flagValue, hasFlag } from "./config.js";
+import { flagValue, flagValues, hasFlag } from "./config.js";
 import { clearAccountTokens, resolveAccount } from "./account.js";
 import type { ApiCall } from "./apiClient.js";
+import { attachLocalFiles } from "./attachLocalFiles.js";
 import { parseChatInput, titleFromMessages } from "./parseChat.js";
 import { listCursorChats, loadCursorChat } from "./cursorChat.js";
+import { convertLocalFileToMarkdown } from "./markitdownConvert.js";
 
 type ListedSession = {
   id: string;
@@ -153,6 +155,42 @@ export async function runKeep(argv: string[]) {
   printJson(await callApi("keep_session", { id, keep: !off }));
 }
 
+export function parseAttachArgs(argv: string[]): { ref: string; files: string[] } {
+  const files = flagValues(argv, ["--file", "-f", "--attach"]);
+  const skip = new Set(files);
+  const ref = argv.filter((arg) => !arg.startsWith("-") && !skip.has(arg)).join(" ").trim();
+  if (!ref || !files.length) {
+    throw new Error("Usage: npx ainiconva attach <id-or-title> --file poster.png [--file notes.pdf]");
+  }
+  return { ref, files };
+}
+
+export async function runAttach(argv: string[]) {
+  const { ref, files } = parseAttachArgs(argv);
+  const { callApi } = await resolveAccount(argv);
+  const id = await resolveSessionId(callApi, ref);
+  const result = await attachLocalFiles(
+    id,
+    files.map((path) => ({ path })),
+    callApi,
+  );
+  printJson({ id, attached: result.attached, errors: result.errors });
+  if (result.errors.length) throw new Error(result.errors.join("\n"));
+}
+
+export async function runConvert(argv: string[]) {
+  const filePath = flagValue(argv, ["--file", "-f"]) || positional(argv).join(" ").trim();
+  if (!filePath) {
+    throw new Error("Usage: npx ainiconva convert <file>   (PDF, Office, HTML, image, audio, zip, …)");
+  }
+  const { name, markdown } = await convertLocalFileToMarkdown(filePath);
+  if (hasFlag(argv, ["--json"])) {
+    printJson({ name, markdown });
+    return;
+  }
+  console.log(markdown);
+}
+
 export async function runCreate(argv: string[]) {
   const title = positional(argv).join(" ").trim();
   if (!title) throw new Error("Usage: npx ainiconva create <title>");
@@ -232,6 +270,7 @@ export async function runPush(argv: string[]) {
   }
 
   const filePath = flagValue(argv, ["--file", "-f"]);
+  const attachments = flagValues(argv, ["--attach"]);
   const chatId = flagValue(argv, ["--chat"]);
   const explicitId = flagValue(argv, ["--id"]);
   const platform = flagValue(argv, ["--platform"]) || (filePath ? "import" : "cursor");
@@ -255,11 +294,16 @@ export async function runPush(argv: string[]) {
 
   if (!messages.length) {
     throw new Error(
-      "No conversation turns to push. Use --cursor (current Cursor chat), --file chat.json, or pipe JSON.",
+      "No conversation turns to push. Use --cursor (current Cursor chat), --file chat.md / chat.json, or pipe Markdown or JSON.",
     );
   }
 
-  const title = positional(argv).join(" ").trim() || titleFromMessages(messages);
+  const skipTitle = new Set([filePath, chatId, explicitId, ...attachments].filter(Boolean));
+  const title =
+    positional(argv)
+      .filter((word) => !skipTitle.has(word))
+      .join(" ")
+      .trim() || titleFromMessages(messages);
   const { callApi } = await resolveAccount(argv);
   let id = explicitId || undefined;
   if (!id && !forceNew) id = await existingIdByTitle(callApi, title);
@@ -276,4 +320,15 @@ export async function runPush(argv: string[]) {
   if (result.id) console.log(`id:    ${result.id}`);
   if (result.url) console.log(`url:   ${result.url}`);
   console.log(`turns: ${result.message_count ?? messages.length}`);
+
+  const sessionId = result.id;
+  if (attachments.length && sessionId) {
+    const uploaded = await attachLocalFiles(
+      sessionId,
+      attachments.map((path) => ({ path })),
+      callApi,
+    );
+    for (const file of uploaded.attached) console.log(`file:  ${file.name}`);
+    if (uploaded.errors.length) throw new Error(uploaded.errors.join("\n"));
+  }
 }

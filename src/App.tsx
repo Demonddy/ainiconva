@@ -14,6 +14,8 @@ import { MergePage } from "./pages/MergePage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { ConnectLandingPage } from "./pages/ConnectLandingPage";
 import { McpConnectPage } from "./pages/McpConnectPage";
+import { WriteApprovePage } from "./pages/WriteApprovePage";
+import { WriteSavePage } from "./pages/WriteSavePage";
 import { CliConnectPage } from "./pages/CliConnectPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { DonatePage } from "./pages/DonatePage";
@@ -93,6 +95,8 @@ export default function App() {
               <Route path="/share/:id" element={<SharePage />} />
               <Route path="/connect" element={<ConnectLandingPage />} />
               <Route path="/connect/mcp" element={<McpConnectPage />} />
+              <Route path="/approve/:id" element={<WriteApprovePage />} />
+              <Route path="/save/:id" element={<WriteSavePage />} />
               <Route path="/connect/cli" element={<CliConnectPage />} />
               <Route element={<RequireAuth />}>
                 <Route element={<ChatShell />}>

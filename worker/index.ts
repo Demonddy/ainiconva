@@ -3,6 +3,12 @@ import { AiniconvaMCP } from "./mcp/server.ts";
 import { authHandler } from "./mcp/auth-handler.ts";
 import { mcpTokenExchange } from "./mcp/mcp-token.ts";
 import { handleSessionUpload, isSessionUploadPath } from "./session-upload.ts";
+import {
+  chatGptOpenApi,
+  handlePublicSession,
+  hasSessionCapability,
+  isPublicSessionPath,
+} from "./session-proxy.ts";
 import { applySecurityHeaders } from "./securityHeaders.ts";
 
 const oauthProvider = new OAuthProvider({
@@ -80,6 +86,16 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 
     if (isSessionUploadPath(url.pathname)) {
       return handleSessionUpload(request, env);
+    }
+
+    if (url.pathname === "/chatgpt-openapi.json") {
+      return Response.json(chatGptOpenApi(url.origin), {
+        headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" },
+      });
+    }
+
+    if (isPublicSessionPath(url.pathname) && hasSessionCapability(url)) {
+      return handlePublicSession(request, env);
     }
 
     if (isOAuthRoute(url.pathname)) {

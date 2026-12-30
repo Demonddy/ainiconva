@@ -8,8 +8,29 @@ export const MAX_INLINE_TEXT_CHARS = 120_000;
 export const MAX_ZIP_ENTRIES = 40;
 export const MAX_ZIP_ENTRY_BYTES = 2_000_000;
 
-const TEXT_MIMES = new Set(["text/plain", "text/markdown", "text/html", "text/csv", "application/json"]);
+const TEXT_MIMES = new Set([
+  "text/plain",
+  "text/markdown",
+  "text/html",
+  "text/csv",
+  "application/json",
+  "application/xml",
+  "text/xml",
+]);
 const IMAGE_MIMES = new Set(["image/png", "image/jpeg", "image/gif", "image/webp"]);
+const VIDEO_MIMES = new Set(["video/mp4", "video/quicktime", "video/webm", "video/x-matroska"]);
+const OFFICE_DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const OFFICE_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+const OFFICE_PPTX = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+const OFFICE_MIMES = new Set([
+  OFFICE_DOCX,
+  OFFICE_XLSX,
+  OFFICE_PPTX,
+  "application/msword",
+  "application/vnd.ms-excel",
+  "application/vnd.ms-powerpoint",
+  "application/epub+zip",
+]);
 
 const BLOCKED_EXT = new Set([
   "exe", "bat", "cmd", "com", "msi", "dll", "scr", "js", "mjs", "cjs", "vbs", "ps1", "sh", "apk", "ipa", "svg",
@@ -70,6 +91,74 @@ export function htmlToVisibleText(html: string): string {
   return s.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").replace(/[ \t]{2,}/g, " ").trim();
 }
 
+function innerHtmlText(html: string): string {
+  return htmlToVisibleText(html);
+}
+
+/** MarkItDown-style HTML: keep headings/lists/links, drop scripts. */
+export function htmlToMarkdown(html: string): string {
+  let s = html.replace(/<!--[\s\S]*?-->/g, " ");
+  s = s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ");
+  s = s.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ");
+  s = s.replace(/<(iframe|object|embed|svg|noscript|template)\b[^>]*>[\s\S]*?<\/\1>/gi, " ");
+  s = s.replace(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi, (_, t) => `\n# ${innerHtmlText(t)}\n`);
+  s = s.replace(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi, (_, t) => `\n## ${innerHtmlText(t)}\n`);
+  s = s.replace(/<h3\b[^>]*>([\s\S]*?)<\/h3>/gi, (_, t) => `\n### ${innerHtmlText(t)}\n`);
+  s = s.replace(/<h[46]\b[^>]*>([\s\S]*?)<\/h[46]>/gi, (_, t) => `\n#### ${innerHtmlText(t)}\n`);
+  s = s.replace(/<li\b[^>]*>([\s\S]*?)<\/li>/gi, (_, t) => `\n- ${innerHtmlText(t)}`);
+  s = s.replace(/<br\s*\/?>/gi, "\n");
+  s = s.replace(/<p\b[^>]*>([\s\S]*?)<\/p>/gi, (_, t) => `\n\n${innerHtmlText(t)}\n`);
+  s = s.replace(/<a\b[^>]*href=["'](https?:[^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, (_, href, t) => {
+    const label = innerHtmlText(t) || href;
+    return `[${label}](${href})`;
+  });
+  return htmlToVisibleText(s);
+}
+
+export function csvToMarkdown(csv: string): string {
+  const rows = csv
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .slice(0, 200)
+    .map((line) => line.split(",").map((cell) => cell.trim().replace(/\|/g, "\\|")));
+  if (!rows.length) return "";
+  if (rows.length === 1) return rows[0]!.join(" | ");
+  const header = rows[0]!;
+  const body = rows.slice(1);
+  const sep = header.map(() => "---");
+  return [
+    `| ${header.join(" | ")} |`,
+    `| ${sep.join(" | ")} |`,
+    ...body.map((row) => `| ${row.join(" | ")} |`),
+  ].join("\n");
+}
+
+function jsonToMarkdown(raw: string): string {
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (Array.isArray(parsed) && parsed.length && parsed.every((row) => row && typeof row === "object" && !Array.isArray(row))) {
+      const keys = [...new Set(parsed.flatMap((row) => Object.keys(row as object)))].slice(0, 12);
+      const header = keys.join(" | ");
+      const sep = keys.map(() => "---").join(" | ");
+      const body = parsed.slice(0, 80).map((row) => {
+        const rec = row as Record<string, unknown>;
+        return keys.map((key) => String(rec[key] ?? "").replace(/\|/g, "\\|").replace(/\s+/g, " ")).join(" | ");
+      });
+      return [`| ${header} |`, `| ${sep} |`, ...body.map((line) => `| ${line} |`)].join("\n");
+    }
+    return "```json\n" + JSON.stringify(parsed, null, 2).slice(0, MAX_INLINE_TEXT_CHARS) + "\n```";
+  } catch {
+    return stripHiddenChars(raw).trim();
+  }
+}
+
+function officeXmlText(xml: string): string {
+  const tagged = [...xml.matchAll(/<(?:w:t|a:t|t)[^>]*>([^<]*)<\/(?:w:t|a:t|t)>/g)].map((m) => m[1] ?? "");
+  const joined = (tagged.length ? tagged.join(" ") : xml.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+  return stripHiddenChars(decodeEntities(joined));
+}
+
 export function fenceUntrusted(label: string, body: string): string {
   const safe = stripHiddenChars(body)
     .replaceAll("BEGIN_UNTRUSTED_FILE", "BEGIN_UNTRUSTED_FILE_")
@@ -126,7 +215,11 @@ function prepareText(name: string, mime: string, bytes: Uint8Array): PreparedFil
   const raw = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
   const looksHtml = mime === "text/html" || /^\s*(<!doctype html|<html)/i.test(raw);
   const images = looksHtml ? extractEmbeddedImages(raw) : [];
-  const visible = looksHtml ? htmlToVisibleText(raw) : stripHiddenChars(raw).trim();
+  let visible = "";
+  if (looksHtml) visible = htmlToMarkdown(raw);
+  else if (mime === "text/csv" || extOf(name) === "csv") visible = csvToMarkdown(raw);
+  else if (mime === "application/json" || extOf(name) === "json") visible = jsonToMarkdown(raw);
+  else visible = stripHiddenChars(raw).trim();
   const text = fenceUntrusted(`${name} · ${looksHtml ? "text/html" : mime}`, visible);
   if (!text && !images.length) return { images: [], skipped: `${name} had no visible content after safety filtering` };
   return { text, images };
@@ -140,6 +233,12 @@ export async function prepareSessionFile(name: string, mime: string, bytes: Uint
     return image
       ? { images: [image] }
       : { images: [], skipped: `${name} is over the ${MAX_INLINE_IMAGE_BYTES} byte inline limit` };
+  }
+  if (VIDEO_MIMES.has(declared) || ["mp4", "mov", "mkv"].includes(extOf(name))) {
+    return {
+      images: [],
+      skipped: `${name} is stored as video. Convert it locally with npx ainiconva convert (MarkItDown).`,
+    };
   }
   const declaredAudio = AUDIO_MIMES.has(declared) || declared === "audio/mp3";
   if (declaredAudio) {
@@ -157,6 +256,14 @@ export async function prepareSessionFile(name: string, mime: string, bytes: Uint
   if (declared === "application/pdf" || bytesMatchMime(bytes, "application/pdf")) {
     const text = await pdfToUntrustedText(name, bytes);
     return text ? { text, images: [] } : { images: [], skipped: `${name} is a PDF with no extractable text` };
+  }
+  if (OFFICE_MIMES.has(declared) || ["docx", "xlsx", "pptx", "epub"].includes(extOf(name))) {
+    if (!bytesMatchMime(bytes, "application/zip")) {
+      return { images: [], skipped: `${name} is a legacy Office file. Convert it locally with npx ainiconva convert (MarkItDown).` };
+    }
+    const office = await officeZipToMarkdown(name, bytes);
+    if (office) return office;
+    return { images: [], skipped: `${name} had no extractable text. Convert it locally with npx ainiconva convert (MarkItDown).` };
   }
   if (declared === "application/zip" || (bytesMatchMime(bytes, "application/zip") && extOf(name) === "zip")) {
     return unzipForClient(name, bytes);
@@ -180,6 +287,43 @@ async function inflateRaw(data: Uint8Array, maxOut: number): Promise<Uint8Array 
   } catch {
     return null;
   }
+}
+
+async function officeZipToMarkdown(name: string, bytes: Uint8Array): Promise<PreparedFile | null> {
+  const parts: string[] = [];
+  let offset = 0;
+  let seen = 0;
+  while (offset + 30 < bytes.length && seen < MAX_ZIP_ENTRIES) {
+    if (readU32(bytes, offset) !== 0x04034b50) break;
+    const method = bytes[offset + 8]! | (bytes[offset + 9]! << 8);
+    const compSize = readU32(bytes, offset + 18);
+    const uncompSize = readU32(bytes, offset + 22);
+    const nameLen = bytes[offset + 26]! | (bytes[offset + 27]! << 8);
+    const extraLen = bytes[offset + 28]! | (bytes[offset + 29]! << 8);
+    const nameStart = offset + 30;
+    const dataStart = nameStart + nameLen + extraLen;
+    if (compSize === 0xffffffff || dataStart + compSize > bytes.length) break;
+    const entryName = new TextDecoder().decode(bytes.subarray(nameStart, nameStart + nameLen));
+    const payload = bytes.subarray(dataStart, dataStart + compSize);
+    offset = dataStart + compSize;
+    seen += 1;
+    const lower = entryName.replace(/\\/g, "/").toLowerCase();
+    if (!entryName || entryName.endsWith("/") || lower.includes("..")) continue;
+    if (uncompSize < 1 || uncompSize > MAX_ZIP_ENTRY_BYTES) continue;
+    const raw = method === 0 ? payload : method === 8 ? await inflateRaw(payload, MAX_ZIP_ENTRY_BYTES) : null;
+    if (!raw) continue;
+    const xml = new TextDecoder("utf-8", { fatal: false }).decode(raw);
+    if (lower === "word/document.xml" || /ppt\/slides\/slide\d+\.xml$/.test(lower) || lower.endsWith("xl/sharedstrings.xml")) {
+      const text = officeXmlText(xml);
+      if (text) parts.push(/slide\d+\.xml$/.test(lower) ? `## ${entryName}\n\n${text}` : text);
+    } else if (lower.endsWith(".xhtml") || (lower.endsWith(".html") && (lower.includes("epub") || lower.includes("oebps")))) {
+      const text = htmlToMarkdown(xml);
+      if (text) parts.push(text);
+    }
+  }
+  const body = parts.join("\n\n").trim();
+  if (!body) return null;
+  return { text: fenceUntrusted(`${name} · office`, body), images: [] };
 }
 
 async function unzipForClient(zipName: string, bytes: Uint8Array): Promise<PreparedFile> {
@@ -264,6 +408,22 @@ function mimeFromName(name: string): string {
       return "application/json";
     case "csv":
       return "text/csv";
+    case "xml":
+      return "application/xml";
+    case "docx":
+      return OFFICE_DOCX;
+    case "xlsx":
+      return OFFICE_XLSX;
+    case "pptx":
+      return OFFICE_PPTX;
+    case "epub":
+      return "application/epub+zip";
+    case "mp4":
+      return "video/mp4";
+    case "mov":
+      return "video/quicktime";
+    case "mkv":
+      return "video/x-matroska";
     case "txt":
       return "text/plain";
     default:

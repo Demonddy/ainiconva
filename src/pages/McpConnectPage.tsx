@@ -5,6 +5,7 @@ import { MfaGate } from "../components/MfaGate";
 import { useAuth } from "../hooks/useAuth";
 import { BrandLockup } from "../components/BrandMark";
 import { completeMcpOAuth, isExpiredOAuthStateMessage } from "../lib/mcpOAuthComplete";
+import { FormSkeleton, ScreenSkeleton } from "../components/Skeleton";
 
 type Phase = "working" | "redirecting" | "error";
 
@@ -15,7 +16,7 @@ export function McpConnectPage() {
   const stateToken = searchParams.get("st");
 
   if (loading) {
-    return <div className="grid min-h-dvh place-items-center text-white/70">{t("common.loading")}</div>;
+    return <ScreenSkeleton label={t("common.loading")} />;
   }
 
   if (!stateToken) {
@@ -101,9 +102,9 @@ function McpConnectFinish({ stateToken, accessToken }: { stateToken: string; acc
           </Link>
         </>
       ) : (
-        <p className="mt-3 text-sm text-white/70">
-          {phase === "redirecting" ? t("mcpConnect.redirecting") : t("mcpConnect.working")}
-        </p>
+        <div className="mt-5">
+          <FormSkeleton label={phase === "redirecting" ? t("mcpConnect.redirecting") : t("mcpConnect.working")} />
+        </div>
       )}
     </ConnectShell>
   );

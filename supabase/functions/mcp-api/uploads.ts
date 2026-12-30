@@ -21,6 +21,14 @@ const MIME_BY_EXT: Record<string, string> = {
   html: "text/html",
   htm: "text/html",
   zip: "application/zip",
+  xml: "application/xml",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  epub: "application/epub+zip",
+  mp4: "video/mp4",
+  mov: "video/quicktime",
+  mkv: "video/x-matroska",
   mp3: "audio/mpeg",
   wav: "audio/wav",
   m4a: "audio/mp4",
@@ -215,7 +223,21 @@ export function bytesMatchMime(bytes: Uint8Array, mime: string): boolean {
     case "application/pdf":
       return startsWith(bytes, [0x25, 0x50, 0x44, 0x46]);
     case "application/zip":
+    case "application/epub+zip":
+    case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+    case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+    case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
       return startsWith(bytes, [0x50, 0x4b]);
+    case "application/msword":
+    case "application/vnd.ms-excel":
+    case "application/vnd.ms-powerpoint":
+      return startsWith(bytes, [0xd0, 0xcf, 0x11, 0xe0]);
+    case "video/mp4":
+    case "video/quicktime":
+      return startsWith(bytes, [0x66, 0x74, 0x79, 0x70], 4);
+    case "video/webm":
+    case "video/x-matroska":
+      return startsWith(bytes, [0x1a, 0x45, 0xdf, 0xa3]);
     case "audio/mpeg":
     case "audio/mp3":
       return startsWith(bytes, [0x49, 0x44, 0x33]) || (bytes.length > 1 && bytes[0] === 0xff && (bytes[1]! & 0xe0) === 0xe0);
@@ -243,6 +265,8 @@ export function bytesMatchMime(bytes: Uint8Array, mime: string): boolean {
     case "text/csv":
     case "text/html":
     case "application/json":
+    case "application/xml":
+    case "text/xml":
       return !bytes.subarray(0, 8192).includes(0);
     default:
       return true;

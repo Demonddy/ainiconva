@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { KeyRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AuthEmailInput, AuthOtpInput, AuthScreen } from "../components/AuthScreen";
+import { FormSkeleton } from "../components/Skeleton";
 import { PasswordInput } from "../components/PasswordInput";
 import { PasswordRequirements } from "../components/PasswordRequirements";
 import { isStrongPassword, PASSWORD_MIN_LENGTH } from "../lib/passwordPolicy";
@@ -109,7 +110,7 @@ export function ResetPasswordPage() {
       body={checking ? t("auth.flows.verifying") : ready ? t("auth.resetBody") : t("auth.flows.recovery.body")}
     >
       {checking ? (
-        <p className="text-sm text-white/60">{t("common.loading")}</p>
+        <FormSkeleton />
       ) : !ready ? (
         <form className="space-y-4" onSubmit={onVerifyCode}>
           <AuthEmailInput value={email} onChange={setEmail} label={t("auth.email")} />

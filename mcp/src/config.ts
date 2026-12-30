@@ -86,3 +86,17 @@ export function flagValue(argv: string[], names: string[]): string {
 export function hasFlag(argv: string[], names: string[]): boolean {
   return argv.some((arg) => names.includes(arg));
 }
+
+export function flagValues(argv: string[], names: string[]): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < argv.length; i++) {
+    if (names.includes(argv[i]) && argv[i + 1] && !argv[i + 1].startsWith("-")) {
+      out.push(argv[++i].trim());
+      continue;
+    }
+    for (const name of names) {
+      if (argv[i]?.startsWith(`${name}=`)) out.push(argv[i].slice(name.length + 1).trim());
+    }
+  }
+  return out.filter(Boolean);
+}

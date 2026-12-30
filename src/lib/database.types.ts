@@ -57,6 +57,39 @@ export type Database = {
         };
         Relationships: [];
       };
+      session_write_requests: {
+        Row: {
+          approved_until: string | null;
+          created_at: string;
+          decided_at: string | null;
+          id: string;
+          kind: string;
+          session_id: string;
+          status: string;
+          user_id: string;
+        };
+        Insert: {
+          approved_until?: string | null;
+          created_at?: string;
+          decided_at?: string | null;
+          id?: string;
+          kind: string;
+          session_id: string;
+          status?: string;
+          user_id: string;
+        };
+        Update: {
+          approved_until?: string | null;
+          created_at?: string;
+          decided_at?: string | null;
+          id?: string;
+          kind?: string;
+          session_id?: string;
+          status?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       session_files: {
         Row: {
           byte_size: number;
@@ -246,6 +279,8 @@ export type Database = {
       decrypt_message_content: { Args: { p_content: string; p_user_id: string }; Returns: string };
       revoke_access_token: { Args: { p_id: string }; Returns: undefined };
       session_share_secret: { Args: { p_id: string }; Returns: string };
+      session_write_secret: { Args: { p_id: string }; Returns: string };
+      decide_session_write_request: { Args: { p_id: string; p_approve: boolean }; Returns: Json };
       admin_gate: { Args: Record<string, never>; Returns: Json };
       admin_bootstrap: { Args: Record<string, never>; Returns: Json };
       admin_overview: { Args: Record<string, never>; Returns: Json };

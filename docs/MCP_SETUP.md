@@ -2,7 +2,7 @@
 
 Ainiconva offers **remote MCP with login** (recommended). Add one URL in your AI client, sign in when prompted — no repo clone, no manual tokens.
 
-**Terminal:** `npx ainiconva login`, then `list` / `pull` / `push` / `create` / `merge` / `delete`. `push` saves the current Cursor chat (or a JSON file) without spending client AI tokens. See `mcp/README.md`.
+**Terminal:** `npx ainiconva login`, then `list` / `pull` / `push` / `create` / `merge` / `delete` / `convert`. `push` saves the current Cursor chat (or a Markdown/JSON file) without spending client AI tokens. `convert` turns a local PDF/Office/HTML file into Markdown via Microsoft MarkItDown. See `mcp/README.md`.
 
 **One agent skill** (create, push, pull, get, merge, keep, delete, files):
 
@@ -80,9 +80,9 @@ Claude Desktop (stdio-only) — use the bridge:
 | --- | --- |
 | `list_sessions` | List cloud sessions |
 | `search_sessions` | Search by title/content |
-| `get_session` | Full session JSON |
-| `pull_session` | Pull the session into this chat: photos as images, voice as audio; HTML, PDF, and ZIP as text with scripts and executables removed |
-| `push_session` | Save/update conversation text (2,000,000 chars per message) |
+| `get_session` | Full session as Markdown (`## User` / `## Assistant`) |
+| `pull_session` | Pull the session into this chat as Markdown; photos as images, voice as audio; HTML, PDF, and ZIP as text with scripts and executables removed |
+| `push_session` | Save Markdown chat and `files` (local paths). Remote MCP may return `attach_cli` |
 | `request_session_upload` | Get a 10-minute `ainiconva.com` upload URL; then `curl -T` the file (never `supabase.co`) |
 | `complete_session_upload` | Verify size + sha256 and attach the uploaded file to the session |
 | `list_session_files` | List files on a session |

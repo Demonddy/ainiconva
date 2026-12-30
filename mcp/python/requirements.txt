@@ -1,0 +1,3 @@
+# Microsoft MarkItDown — local file → Markdown for LLM push/pull.
+# No YouTube / Azure extras (those fetch the network).
+markitdown[pdf,docx,pptx,xlsx,xls]>=0.1.0

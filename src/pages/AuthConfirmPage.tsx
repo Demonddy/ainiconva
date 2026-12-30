@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AuthEmailInput, AuthOtpInput, AuthScreen } from "../components/AuthScreen";
+import { FormSkeleton } from "../components/Skeleton";
 import { PasswordInput } from "../components/PasswordInput";
 import { PasswordRequirements } from "../components/PasswordRequirements";
 import { useAuth } from "../hooks/useAuth";
@@ -104,7 +105,7 @@ export function AuthConfirmPage({ flow }: { flow: AuthEmailFlow }) {
   if (status === "working") {
     return (
       <AuthScreen title={t(`auth.flows.${flow}.title`)} body={t("auth.flows.verifying")}>
-        <p className="text-sm text-white/60">{t("common.loading")}</p>
+        <FormSkeleton />
       </AuthScreen>
     );
   }

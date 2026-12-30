@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useToast } from "../../components/Toast";
 import { fetchAdminHealth, formatAdminCount, formatAdminDate, type AdminHealth } from "../../lib/admin";
 import { AdminPageHeader, AdminTable, StatCard, StatusPill } from "./adminUi";
+import { AdminSkeleton } from "../../components/Skeleton";
 
 export function AdminHealthPage() {
   const { t, i18n } = useTranslation();
@@ -16,7 +17,7 @@ export function AdminHealthPage() {
   }, [showError]);
 
   if (!data) {
-    return <p className="text-sm text-white/55">{t("common.loading")}</p>;
+    return <AdminSkeleton />;
   }
 
   const keysCoverage =

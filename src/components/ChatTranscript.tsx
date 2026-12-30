@@ -3,6 +3,7 @@ import { Download } from "lucide-react";
 import { conversationMessages, type SessionMessage } from "../lib/format";
 import { isAudioMime, isImageMime, safeHttpUrl, type SessionFileRef } from "../lib/sessionLimits";
 import { looksEncrypted } from "../lib/sessionUrl";
+import { PendingReplySkeleton } from "./Skeleton";
 
 function isUserMessage(message: SessionMessage) {
   const role = String(message.role ?? "").toLowerCase().trim();
@@ -113,13 +114,15 @@ function AttachmentGrid({ files }: { files: SessionFileRef[] }) {
 export function ChatTranscript({
   messages,
   looseFiles,
+  pending,
 }: {
   messages: SessionMessage[];
   looseFiles?: SessionFileRef[];
+  pending?: boolean;
 }) {
   const { t } = useTranslation();
   const turns = conversationMessages(messages);
-  if (!turns.length && !looseFiles?.length) {
+  if (!turns.length && !looseFiles?.length && !pending) {
     return <div className="glass rounded-3xl px-6 py-16 text-center text-white/70">{t("chat.empty")}</div>;
   }
 
@@ -134,6 +137,7 @@ export function ChatTranscript({
       {turns.map((message, index) => (
         <MessageBubble key={`${message.role}-${index}-${message.created_at ?? ""}`} message={message} />
       ))}
+      {pending ? <PendingReplySkeleton /> : null}
     </div>
   );
 }

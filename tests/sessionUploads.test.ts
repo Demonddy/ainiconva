@@ -46,6 +46,11 @@ describe("validateUploadRequest", () => {
     });
     assert.equal(validateUploadRequest({ name: "poster.html", size: 336_000 }).mime, "text/html");
     assert.equal(validateUploadRequest({ name: "photo.jpg", mime: "image/jpg", size: 10 }).mime, "image/jpeg");
+    assert.equal(
+      validateUploadRequest({ name: "brief.docx", size: 8_000 }).mime,
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    );
+    assert.equal(validateUploadRequest({ name: "clip.mp4", size: 80_000 }).mime, "video/mp4");
   });
 
   it("rejects bad names, blocked types, empty and oversized files", () => {

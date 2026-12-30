@@ -19,7 +19,11 @@ npx ainiconva delete <uuid> --yes
 npx ainiconva logout
 ```
 
-`push` saves a chat without asking Cursor/Claude (useful when you are out of client tokens). In a project folder it defaults to the latest Cursor chat. Or pass `--file session.json` / pipe JSON.
+`push` saves a chat without asking Cursor/Claude (useful when you are out of client tokens). In a project folder it defaults to the latest Cursor chat. Or pass `--file session.md` / `session.json` / pipe Markdown or JSON.
+
+`npx ainiconva convert notes.pdf` turns a local PDF, Office file, HTML, image, or zip into Markdown via [Microsoft MarkItDown](https://github.com/microsoft/markitdown) (`pip install -r mcp/python/requirements.txt`). Remote URLs are rejected.
+
+`npx ainiconva push "Title" --attach poster.png` stores the chat and the file together. `npx ainiconva attach <id> --file notes.pdf` adds files to an existing session.
 
 `login` opens the browser. Sign in, then the CLI stores tokens in your user config (`~/.config/ainiconva` or `%APPDATA%\ainiconva`) — not in git.
 

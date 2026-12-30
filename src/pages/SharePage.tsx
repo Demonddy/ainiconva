@@ -9,6 +9,7 @@ import type { SessionFileRef } from "../lib/sessionLimits";
 import { mcpApiBase } from "../lib/sessionUrl";
 import { displaySessionTitle } from "../i18n/displayTitle";
 import { BrandLockup } from "../components/BrandMark";
+import { ChatThreadSkeleton } from "../components/Skeleton";
 
 type SharePayload = {
   title?: string;
@@ -83,7 +84,7 @@ export function SharePage() {
       {messages ? (
         <ChatTranscript messages={messages} looseFiles={looseFiles.length ? looseFiles : undefined} />
       ) : (
-        <p className="text-white/65">{t("share.loading")}</p>
+        <ChatThreadSkeleton label={t("share.loading")} />
       )}
     </div>
   );

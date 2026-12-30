@@ -1,4 +1,4 @@
-import { conversationMessages, isContextLoadNoise, type SessionMessage } from "./format.js";
+import { conversationMessages, isContextLoadNoise, markdownToMessages, type SessionMessage } from "./format.js";
 
 const ROLES = new Set(["user", "assistant", "system"]);
 
@@ -132,6 +132,9 @@ export function parseChatInput(raw: string): SessionMessage[] {
   } catch {
     /* not JSON */
   }
+
+  const markdown = markdownToMessages(trimmed);
+  if (markdown.length) return conversationMessages(mergeConsecutive(markdown));
 
   const jsonl = parseJsonl(trimmed);
   return conversationMessages(mergeConsecutive(jsonl));

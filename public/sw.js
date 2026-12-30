@@ -1,5 +1,5 @@
 /* Ainiconva app shell — network first, offline fallback. Do not cache MCP/OAuth. */
-const CACHE = "ainiconva-shell-v2";
+const CACHE = "ainiconva-shell-v3";
 const PRECACHE = [
   "/",
   "/favicon.svg",
@@ -18,6 +18,11 @@ const SKIP_CACHE = [
   "/oauth/",
   "/.well-known/",
   "/runtime-config.json",
+  "/chatgpt-openapi.json",
+  "/session/",
+  "/file/",
+  "/save/",
+  "/approve/",
   "/sw.js",
 ];
 

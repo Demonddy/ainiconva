@@ -96,7 +96,7 @@ Full guide: **[docs/MCP_SETUP.md](docs/MCP_SETUP.md)** · Deploy remote MCP: **[
 
 Claude Desktop: `npx -y mcp-remote https://ainiconva.com/mcp`
 
-Tools: `list_sessions`, `add_to_context`, `get_session`, `pull_session`, `push_session`, `request_session_upload`, `complete_session_upload`, `list_session_files`, `attach_session_file` (tiny files; inline tool context), `start_test_connection`, `complete_test_connection`, `admin_accounts`, `admin_sessions`, `admin_session_delete`, `admin_mcp_tokens`, `admin_rate_limits`, `admin_audit`.
+Tools: `list_sessions`, `add_to_context`, `get_session`, `pull_session`, `push_session`, `request_session_upload`, `complete_session_upload`, `list_session_files`, `attach_session_file` (tiny files; inline tool context), `search_sessions`, `merge_sessions`, `keep_session`, `delete_session`, `start_test_connection`, `complete_test_connection`, `admin_accounts`, `admin_sessions`, `admin_session_delete`, `admin_mcp_tokens`, `admin_rate_limits`, `admin_audit`. Prompt: `continue_session`. Resources: `ainiconva://session/{id}`. Push and pull use Markdown (`## User` / `## Assistant`) so the client AI does not pay for a JSON duplicate. Attachments go on the same `push_session` / `pull_session` call (`files` local paths on push; `## Attachment` plus photos/voice on pull). Local PDF/Office convert with `npx ainiconva convert` (Microsoft MarkItDown). Do not inline base64.
 
 **Developers:** Local stdio via `npx ainiconva login` + `npx ainiconva`, or legacy `npm run mcp` with PAT. See `mcp/README.md`.
 

@@ -22,7 +22,16 @@ const DOC_MIMES = new Set([
   "application/json",
   "text/csv",
   "text/html",
+  "application/xml",
+  "text/xml",
   "application/zip",
+  "application/epub+zip",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  "application/msword",
+  "application/vnd.ms-excel",
+  "application/vnd.ms-powerpoint",
   "application/octet-stream",
 ]);
 
@@ -60,6 +69,14 @@ const ALLOWED_EXT = new Set([
   "html",
   "htm",
   "zip",
+  "xml",
+  "docx",
+  "xlsx",
+  "pptx",
+  "epub",
+  "mp4",
+  "mov",
+  "mkv",
   "mp3",
   "wav",
   "m4a",
@@ -73,6 +90,8 @@ const ALLOWED_EXT = new Set([
   "bin",
   "dat",
 ]);
+
+const VIDEO_MIMES = new Set(["video/mp4", "video/quicktime", "video/webm", "video/x-matroska"]);
 
 const AUDIO_MIMES = new Set([
   "audio/mpeg",
@@ -119,7 +138,15 @@ export const SESSION_FILE_ACCEPT = [
   ".json",
   ".csv",
   ".html",
+  ".xml",
   ".zip",
+  ".docx",
+  ".xlsx",
+  ".pptx",
+  ".epub",
+  ".mp4",
+  ".mov",
+  ".mkv",
   ".mp3",
   ".wav",
   ".m4a",
@@ -189,7 +216,7 @@ export function isBlockedFilename(name: string): boolean {
 
 export function normalizeMime(file: { type?: string; name: string }): string {
   const raw = (file.type ?? "").toLowerCase().split(";")[0]!.trim();
-  if (IMAGE_MIMES.has(raw) || DOC_MIMES.has(raw) || AUDIO_MIMES.has(raw)) {
+  if (IMAGE_MIMES.has(raw) || DOC_MIMES.has(raw) || AUDIO_MIMES.has(raw) || VIDEO_MIMES.has(raw)) {
     if (raw === "image/jpg") return "image/jpeg";
     if (raw === "audio/mp3") return "audio/mpeg";
     return raw;
@@ -207,7 +234,15 @@ export function normalizeMime(file: { type?: string; name: string }): string {
   if (ext === "json") return "application/json";
   if (ext === "csv") return "text/csv";
   if (ext === "html" || ext === "htm") return "text/html";
+  if (ext === "xml") return "application/xml";
   if (ext === "zip") return "application/zip";
+  if (ext === "docx") return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  if (ext === "xlsx") return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  if (ext === "pptx") return "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+  if (ext === "epub") return "application/epub+zip";
+  if (ext === "mp4") return "video/mp4";
+  if (ext === "mov") return "video/quicktime";
+  if (ext === "mkv") return "video/x-matroska";
   if (ext === "mp3") return "audio/mpeg";
   if (ext === "wav") return "audio/wav";
   if (ext === "m4a") return "audio/mp4";
@@ -230,7 +265,7 @@ export function assertAttachableFile(file: { name: string; size: number; type?: 
   if (ext && !ALLOWED_EXT.has(ext) && mime === "application/octet-stream") {
     throw new Error("type");
   }
-  if (!IMAGE_MIMES.has(mime) && !DOC_MIMES.has(mime) && !AUDIO_MIMES.has(mime)) throw new Error("type");
+  if (!IMAGE_MIMES.has(mime) && !DOC_MIMES.has(mime) && !AUDIO_MIMES.has(mime) && !VIDEO_MIMES.has(mime)) throw new Error("type");
   return mime;
 }
 

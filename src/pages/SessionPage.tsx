@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowDownToLine, CloudUpload, MessageSquarePlus, RefreshCcw, Star, Trash2 } from "lucide-react";
+import { ArrowDownToLine, CloudUpload, Link2, MessageSquarePlus, RefreshCcw, Star, Trash2 } from "lucide-react";
 import { ChatTranscript } from "../components/ChatTranscript";
 import { CopySessionUrl } from "../components/CopySessionUrl";
 import {
@@ -21,7 +21,10 @@ import {
 } from "../lib/sessions";
 import { mergeFilesOntoMessages, uploadSessionFiles } from "../lib/sessionFiles";
 import { SESSION_FILE_ACCEPT, type SessionFileRef } from "../lib/sessionLimits";
+import { sessionUpdatePaste, sessionUpdateUrl } from "../lib/sessionUrl";
+import { supabase } from "../lib/supabase";
 import type { SessionRow } from "../lib/database.types";
+import { ChatSkeleton } from "../components/Skeleton";
 
 export function SessionPage() {
   const { id } = useParams();
@@ -133,7 +136,11 @@ export function SessionPage() {
   }
 
   if (!session) {
-    return <div className="glass rounded-3xl p-8 text-white/70">{error ?? "Pulling session…"}</div>;
+    return error ? (
+      <div className="glass rounded-3xl p-8 text-white/70">{error}</div>
+    ) : (
+      <ChatSkeleton />
+    );
   }
 
   return (
@@ -154,6 +161,22 @@ export function SessionPage() {
         </div>
         <div className="mt-2 flex gap-1.5 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <CopySessionUrl id={session.id} hint={false} />
+          <button
+            className="glass-strong rounded-full px-3 py-2 text-sm"
+            type="button"
+            onClick={async () => {
+              const { data, error: rpcError } = await supabase.rpc("session_write_secret", { p_id: session.id });
+              if (rpcError || typeof data !== "string" || !data) {
+                setError(rpcError?.message ?? "Could not create an update link");
+                return;
+              }
+              await navigator.clipboard.writeText(sessionUpdatePaste(sessionUpdateUrl(session.id, data)));
+              setNotice("Copied update link. Paste it into an AI chat, then approve the request in this session.");
+            }}
+          >
+            <Link2 className="mr-1 inline h-4 w-4" />
+            Copy update link
+          </button>
           <button className="glass-strong rounded-full px-3 py-2 text-sm" disabled={busy} onClick={() => void push()}>
             <CloudUpload className="mr-1 inline h-4 w-4" />
             Push

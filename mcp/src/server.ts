@@ -1,5 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { attachLocalFiles } from "./attachLocalFiles.js";
 import { createApiClient } from "./apiClient.js";
 import { registerAiniconvaTools } from "./registerTools.js";
 
@@ -17,7 +18,7 @@ export async function runLocalMcpServer() {
     version: "0.5.0",
   });
 
-  registerAiniconvaTools(server, createApiClient(apiUrl, token));
+  registerAiniconvaTools(server, createApiClient(apiUrl, token), { attachLocalFiles });
 
   const transport = new StdioServerTransport();
   await server.connect(transport);

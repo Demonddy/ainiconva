@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useToast } from "../../components/Toast";
 import { fetchAdminOverview, formatAdminCount, type AdminOverview } from "../../lib/admin";
 import { AdminPageHeader, StatCard } from "./adminUi";
+import { AdminSkeleton } from "../../components/Skeleton";
 
 function BarChart({
   days,
@@ -64,7 +65,7 @@ export function AdminOverviewPage() {
   }, [showError]);
 
   if (!data) {
-    return <p className="text-sm text-white/55">{t("common.loading")}</p>;
+    return <AdminSkeleton />;
   }
 
   const platformMax = Math.max(1, ...data.platforms.map((p) => p.count));

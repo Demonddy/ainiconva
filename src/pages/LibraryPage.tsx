@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ChevronRight, CloudUpload, MessageSquarePlus, Plus, Search, Star, Upload, X } from "lucide-react";
+import { ChevronRight, CloudUpload, Link2, MessageSquarePlus, Plus, Search, Star, Upload, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { CopySessionUrl } from "../components/CopySessionUrl";
 import { useToast } from "../components/Toast";
+import { sessionUpdatePaste, sessionUpdateUrl } from "../lib/sessionUrl";
+import { supabase } from "../lib/supabase";
 import { parseSessionInput } from "../lib/format";
 import {
   createSession,
@@ -15,6 +17,7 @@ import {
 } from "../lib/sessions";
 import type { SessionListRow } from "../lib/database.types";
 import { displaySessionTitle } from "../i18n/displayTitle";
+import { LibrarySkeleton } from "../components/Skeleton";
 
 const cardTones = [
   { glow: "glow-emerald", icon: "bg-emerald-400/15 text-emerald-300" },
@@ -38,11 +41,16 @@ export function LibraryPage() {
   const [title, setTitle] = useState("");
   const [busy, setBusy] = useState(false);
   const [naming, setNaming] = useState(false);
+  const [loading, setLoading] = useState(true);
   const { showError, showSuccess } = useToast();
 
   async function refresh() {
-    const rows = await listSessions();
-    setSessions(rows);
+    try {
+      const rows = await listSessions();
+      setSessions(rows);
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
@@ -163,7 +171,9 @@ export function LibraryPage() {
       </div>
 
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4">
-        {filtered.length ? (
+        {loading ? (
+          <LibrarySkeleton />
+        ) : filtered.length ? (
           <div className="grid gap-3">
             {filtered.map((session, index) => {
               const tone = session.kept ? keptTone : cardTones[index % cardTones.length];
@@ -201,6 +211,25 @@ export function LibraryPage() {
                   {session.id ? (
                     <div className="mt-3 flex items-center gap-2 ps-[3.75rem]">
                       <CopySessionUrl id={session.id} hint={false} variant="icon" showOpenChat={false} />
+                      <button
+                        className={iconButtonClass}
+                        type="button"
+                        title={t("chat.copyUpdateUrl")}
+                        onClick={async () => {
+                          const sessionId = session.id;
+                          if (!sessionId) return;
+                          try {
+                            const { data, error } = await supabase.rpc("session_write_secret", { p_id: sessionId });
+                            if (error || typeof data !== "string" || !data) throw error ?? new Error(t("errors.couldNotShare"));
+                            await navigator.clipboard.writeText(sessionUpdatePaste(sessionUpdateUrl(sessionId, data)));
+                            showSuccess(t("chat.copiedUpdateUrl"));
+                          } catch (err) {
+                            showError(err, "errors.couldNotShare");
+                          }
+                        }}
+                      >
+                        <Link2 className="h-4 w-4" />
+                      </button>
                       <button
                         className={iconButtonClass}
                         type="button"

@@ -4,6 +4,8 @@ import { openConnectPage, runOAuthLogin, runRemoteMcpProxy } from "./oauth-proxy
 import { runAccountLogin } from "./cli-login.js";
 import { hasFlag } from "./config.js";
 import {
+  runAttach,
+  runConvert,
   runCreate,
   runDelete,
   runGet,
@@ -35,10 +37,11 @@ Sign in once, then use your cloud account from this terminal.
   npx ainiconva pull "Session title"
   npx ainiconva get <id>
   npx ainiconva search <text>
-  npx ainiconva push "Session title"
+  npx ainiconva push "Session title" --attach poster.png
   npx ainiconva create "New chat"
   npx ainiconva merge "Part 1" "Part 2"
   npx ainiconva keep <id>
+  npx ainiconva convert notes.pdf
   npx ainiconva delete <id> --yes
   npx ainiconva whoami
   npx ainiconva logout
@@ -51,14 +54,17 @@ Commands:
   list [--json]             List your cloud sessions
   search <text>             Search titles and messages
   get <id-or-title>         Print a session as JSON
-  pull <id-or-title>        Same as get; add --context to print paste-ready context
+  pull <id-or-title>        Same as get; add --context to print paste-ready Markdown context
   push [title]              Save a chat to the cloud without using client AI tokens
                             --cursor (default in a terminal): this Cursor workspace chat
-                            --file chat.json | --chat <uuid> | pipe JSON on stdin
+                            --file chat.md | chat.json | --chat <uuid> | pipe Markdown or JSON
+                            --attach poster.png (repeatable) with the same push
                             --id <uuid> to update, --new to always create, --list-chats
+  attach <id> --file <path> Add attachments to an existing session (used by push too)
   create <title>            Create an empty cloud session
   merge <a> <b>             Merge two sessions into a new one (--title)
   keep <id-or-title>        Star a session (--off to unstar)
+  convert <file>            File → Markdown via Microsoft MarkItDown (local files only)
   delete <id-or-title>      Permanently delete a session (requires --yes)
   whoami                    Show the signed-in account
   logout                    Forget CLI tokens (does not revoke MCP)
@@ -121,6 +127,14 @@ async function runCli() {
     }
     if (cmd === "create") {
       await runCreate(rest);
+      return;
+    }
+    if (cmd === "convert") {
+      await runConvert(rest);
+      return;
+    }
+    if (cmd === "attach") {
+      await runAttach(rest);
       return;
     }
     if (cmd === "merge") {

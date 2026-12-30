@@ -18,6 +18,7 @@ import {
 import { ActionSheet, ActionSheetItem } from "../components/ActionSheet";
 import { ChatTranscript } from "../components/ChatTranscript";
 import { ChatComposer } from "../components/ChatComposer";
+import { ChatSkeleton } from "../components/Skeleton";
 import { useToast } from "../components/Toast";
 import type { AiPreferences } from "../lib/aiPreferences";
 import { continueChat } from "../lib/continueChat";
@@ -39,7 +40,7 @@ import {
 } from "../lib/sessions";
 import { mergeFilesOntoMessages, uploadSessionFiles } from "../lib/sessionFiles";
 import type { SessionFileRef } from "../lib/sessionLimits";
-import { sessionViewUrl } from "../lib/sessionUrl";
+import { sessionUpdatePaste, sessionUpdateUrl, sessionViewUrl } from "../lib/sessionUrl";
 import { supabase } from "../lib/supabase";
 import type { SessionRow } from "../lib/database.types";
 
@@ -56,6 +57,8 @@ export function ChatPage() {
   const [busy, setBusy] = useState(false);
   const [continuing, setContinuing] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [writeRequest, setWriteRequest] = useState<{ id: string; kind: string } | null>(null);
+  const [writeBusy, setWriteBusy] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
   const { showSuccess, showError } = useToast();
 
@@ -97,6 +100,48 @@ export function ChatPage() {
     document.addEventListener("mousedown", onPointer);
     return () => document.removeEventListener("mousedown", onPointer);
   }, []);
+
+  useEffect(() => {
+    if (!id) return;
+    const sessionId = id;
+    let cancelled = false;
+    async function loadWriteRequest() {
+      const { data } = await supabase
+        .from("session_write_requests")
+        .select("id, kind, status")
+        .eq("session_id", sessionId)
+        .eq("status", "pending")
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (cancelled) return;
+      setWriteRequest(data?.id ? { id: data.id, kind: data.kind } : null);
+    }
+    void loadWriteRequest();
+    const timer = window.setInterval(() => void loadWriteRequest(), 4000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [id]);
+
+  async function decideWriteRequest(approve: boolean) {
+    if (!writeRequest) return;
+    setWriteBusy(true);
+    try {
+      const { error } = await supabase.rpc("decide_session_write_request", {
+        p_id: writeRequest.id,
+        p_approve: approve,
+      });
+      if (error) throw error;
+      setWriteRequest(null);
+      flash(approve ? t("chat.writeApproved") : t("chat.writeDenied"));
+    } catch (err) {
+      showError(err, "errors.couldNotShare");
+    } finally {
+      setWriteBusy(false);
+    }
+  }
 
   async function saveTitle() {
     if (!id || !session) return;
@@ -215,15 +260,24 @@ export function ChatPage() {
     flash(t("chat.copiedUrl"));
   }
 
+  async function copyUpdateUrl() {
+    if (!session) return;
+    const { data, error: rpcError } = await supabase.rpc("session_write_secret", { p_id: session.id });
+    if (rpcError || typeof data !== "string" || !data) {
+      showError(rpcError ?? new Error(t("errors.couldNotShare")), "errors.couldNotShare");
+      return;
+    }
+    await navigator.clipboard.writeText(sessionUpdatePaste(sessionUpdateUrl(session.id, data)));
+    flash(t("chat.copiedUpdateUrl"));
+  }
+
   async function copyJson() {
     await navigator.clipboard.writeText(JSON.stringify(toOpenAiMessages(messages), null, 2));
     flash(t("chat.copiedJson"));
   }
 
   if (!session) {
-    return (
-      <div className="grid h-full place-items-center px-6 text-sm text-white/70">{t("chat.pulling")}</div>
-    );
+    return <ChatSkeleton label={t("chat.pulling")} />;
   }
 
   const iconBtn =
@@ -237,6 +291,14 @@ export function ChatPage() {
         onClick={() => {
           setMoreOpen(false);
           void copyShareUrl();
+        }}
+      />
+      <ActionSheetItem
+        icon={CloudUpload}
+        label={t("chat.copyUpdateUrl")}
+        onClick={() => {
+          setMoreOpen(false);
+          void copyUpdateUrl();
         }}
       />
       <ActionSheetItem
@@ -379,6 +441,17 @@ export function ChatPage() {
                 type="button"
                 onClick={() => {
                   setMoreOpen(false);
+                  void copyUpdateUrl();
+                }}
+              >
+                <CloudUpload className="h-4 w-4" />
+                {t("chat.copyUpdateUrl")}
+              </button>
+              <button
+                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 hover:bg-white/10"
+                type="button"
+                onClick={() => {
+                  setMoreOpen(false);
                   void copyContext();
                 }}
               >
@@ -433,8 +506,32 @@ export function ChatPage() {
         </div>
       </header>
 
+      {writeRequest ? (
+        <div className="glass mx-3 mt-3 rounded-2xl px-3 py-3 text-sm text-white/90 md:mx-4">
+          <p>{writeRequest.kind === "write" ? t("chat.writeRequestWrite") : t("chat.writeRequestRead")}</p>
+          <div className="mt-3 flex gap-2">
+            <button
+              className="btn-mint rounded-full px-3 py-1.5 text-sm disabled:opacity-50"
+              type="button"
+              disabled={writeBusy}
+              onClick={() => void decideWriteRequest(true)}
+            >
+              {t("chat.writeApprove")}
+            </button>
+            <button
+              className="rounded-full px-3 py-1.5 text-sm text-white/80 hover:bg-white/10 disabled:opacity-50"
+              type="button"
+              disabled={writeBusy}
+              onClick={() => void decideWriteRequest(false)}
+            >
+              {t("chat.writeDeny")}
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3 md:px-4 md:py-4">
-        <ChatTranscript messages={messages} looseFiles={looseFiles} />
+        <ChatTranscript messages={messages} looseFiles={looseFiles} pending={continuing} />
       </div>
 
       <ChatComposer busy={continuing} onContinue={handleContinue} />

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AuthEmailInput, AuthOtpInput, AuthScreen } from "../components/AuthScreen";
+import { FormSkeleton } from "../components/Skeleton";
 import { useToast } from "../components/Toast";
 import { useAuth } from "../hooks/useAuth";
 import { readAuthSearchParams, verifyEmailOtp } from "../lib/authOtp";
@@ -90,7 +91,7 @@ export function MagicLinkPage() {
   if (verifying) {
     return (
       <AuthScreen title={t("auth.flows.magic.title")} body={t("auth.flows.verifying")}>
-        <p className="text-sm text-white/60">{t("common.loading")}</p>
+        <FormSkeleton />
       </AuthScreen>
     );
   }
